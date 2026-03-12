@@ -11,8 +11,10 @@ use Psr\Http\Message\StreamInterface;
  */
 class GetBlobResult
 {
-    private $properties;
-    private $metadata;
+    private BlobProperties $properties;
+
+    private array $metadata;
+
     private $contentStream;
 
     /**
@@ -30,11 +32,12 @@ class GetBlobResult
         array $headers,
         StreamInterface $body,
         array $metadata,
-    ) {
+    ): GetBlobResult
+    {
         $result = new GetBlobResult();
         $result->setContentStream($body->detach());
         $result->setProperties(BlobProperties::createFromHttpHeaders($headers));
-        $result->setMetadata(null === $metadata ? [] : $metadata);
+        $result->setMetadata($metadata);
 
         return $result;
     }
@@ -44,7 +47,7 @@ class GetBlobResult
      *
      * @return array
      */
-    public function getMetadata()
+    public function getMetadata(): array
     {
         return $this->metadata;
     }
@@ -54,7 +57,7 @@ class GetBlobResult
      *
      * @param array $metadata value.
      */
-    protected function setMetadata(array $metadata)
+    protected function setMetadata(array $metadata): void
     {
         $this->metadata = $metadata;
     }
@@ -64,7 +67,7 @@ class GetBlobResult
      *
      * @return BlobProperties
      */
-    public function getProperties()
+    public function getProperties(): BlobProperties
     {
         return $this->properties;
     }
@@ -74,7 +77,7 @@ class GetBlobResult
      *
      * @param BlobProperties $properties value.
      */
-    protected function setProperties(BlobProperties $properties)
+    protected function setProperties(BlobProperties $properties): void
     {
         $this->properties = $properties;
     }
@@ -94,7 +97,7 @@ class GetBlobResult
      *
      * @param resource $contentStream The stream handle.
      */
-    protected function setContentStream($contentStream)
+    protected function setContentStream($contentStream): void
     {
         $this->contentStream = $contentStream;
     }

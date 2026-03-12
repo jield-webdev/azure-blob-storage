@@ -4,17 +4,20 @@ namespace AzureOSS\Storage\Blob\Models;
 
 class Container
 {
-    private $_name;
-    private $_url;
-    private $_metadata;
-    private $_properties;
+    private string $_name;
+
+    private string $_url;
+
+    private array $_metadata;
+
+    private ContainerProperties $_properties;
 
     /**
      * Gets container name.
      *
      * @return string
      */
-    public function getName()
+    public function getName(): string
     {
         return $this->_name;
     }
@@ -24,7 +27,7 @@ class Container
      *
      * @param string $name value.
      */
-    public function setName($name)
+    public function setName($name): void
     {
         $this->_name = $name;
     }
@@ -34,7 +37,7 @@ class Container
      *
      * @return string
      */
-    public function getUrl()
+    public function getUrl(): string
     {
         return $this->_url;
     }
@@ -44,7 +47,7 @@ class Container
      *
      * @param string $url value.
      */
-    public function setUrl($url)
+    public function setUrl($url): void
     {
         $this->_url = $url;
     }
@@ -54,7 +57,7 @@ class Container
      *
      * @return array
      */
-    public function getMetadata()
+    public function getMetadata(): array
     {
         return $this->_metadata;
     }
@@ -64,7 +67,7 @@ class Container
      *
      * @param array|null $metadata value.
      */
-    public function setMetadata(?array $metadata = null)
+    public function setMetadata(?array $metadata = null): void
     {
         $this->_metadata = $metadata;
     }
@@ -74,7 +77,7 @@ class Container
      *
      * @return ContainerProperties
      */
-    public function getProperties()
+    public function getProperties(): ContainerProperties
     {
         return $this->_properties;
     }
@@ -84,7 +87,7 @@ class Container
      *
      * @param ContainerProperties $properties container properties
      */
-    public function setProperties(ContainerProperties $properties)
+    public function setProperties(ContainerProperties $properties): void
     {
         $this->_properties = $properties;
     }

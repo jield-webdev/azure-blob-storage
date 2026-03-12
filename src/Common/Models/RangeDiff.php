@@ -4,8 +4,6 @@ namespace AzureOSS\Storage\Common\Models;
 
 class RangeDiff extends Range
 {
-    private $isClearedPageRange;
-
     /**
      * Constructor
      *
@@ -13,10 +11,9 @@ class RangeDiff extends Range
      * @param int  $end                the resource end value
      * @param bool $isClearedPageRange true if the page range is a cleared range, false otherwise.
      */
-    public function __construct($start, $end = null, $isClearedPageRange = false)
+    public function __construct($start, $end = null, private bool $isClearedPageRange = false)
     {
         parent::__construct($start, $end);
-        $this->isClearedPageRange = $isClearedPageRange;
     }
 
     /**
@@ -24,7 +21,7 @@ class RangeDiff extends Range
      *
      * @return bool
      */
-    public function isClearedPageRange()
+    public function isClearedPageRange(): bool
     {
         return $this->isClearedPageRange;
     }
@@ -34,9 +31,9 @@ class RangeDiff extends Range
      *
      * @param bool $isClearedPageRange
      *
-     * @return bool
+     * @return void
      */
-    public function setIsClearedPageRange($isClearedPageRange)
+    public function setIsClearedPageRange(bool $isClearedPageRange): void
     {
         $this->isClearedPageRange = $isClearedPageRange;
     }

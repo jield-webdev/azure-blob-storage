@@ -15,7 +15,7 @@ class GetServicePropertiesResult
      *
      * @return \AzureOSS\Storage\Common\Models\GetServicePropertiesResult
      */
-    public static function create(array $parsedResponse)
+    public static function create(array $parsedResponse): GetServicePropertiesResult
     {
         $result = new GetServicePropertiesResult();
         $result->setValue(ServiceProperties::create($parsedResponse));
@@ -28,7 +28,7 @@ class GetServicePropertiesResult
      *
      * @return \AzureOSS\Storage\Common\Models\ServiceProperties
      */
-    public function getValue()
+    public function getValue(): ServiceProperties
     {
         return $this->_serviceProperties;
     }
@@ -38,7 +38,7 @@ class GetServicePropertiesResult
      *
      * @param ServiceProperties $serviceProperties object to use.
      */
-    protected function setValue($serviceProperties)
+    protected function setValue($serviceProperties): void
     {
         $this->_serviceProperties = clone $serviceProperties;
     }

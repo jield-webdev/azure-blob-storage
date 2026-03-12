@@ -6,15 +6,16 @@ use AzureOSS\Storage\Common\Models\ServiceOptions;
 
 class BlobServiceOptions extends ServiceOptions
 {
-    private $_leaseId;
-    private $_accessConditions;
+    private string $_leaseId;
+
+    private array $_accessConditions;
 
     /**
      * Gets lease Id for the blob
      *
      * @return string
      */
-    public function getLeaseId()
+    public function getLeaseId(): string
     {
         return $this->_leaseId;
     }
@@ -24,7 +25,7 @@ class BlobServiceOptions extends ServiceOptions
      *
      * @param string $leaseId the blob lease id.
      */
-    public function setLeaseId($leaseId)
+    public function setLeaseId($leaseId): void
     {
         $this->_leaseId = $leaseId;
     }
@@ -34,7 +35,7 @@ class BlobServiceOptions extends ServiceOptions
      *
      * @return \AzureOSS\Storage\Blob\Models\AccessCondition[]
      */
-    public function getAccessConditions()
+    public function getAccessConditions(): array
     {
         return $this->_accessConditions;
     }
@@ -44,7 +45,7 @@ class BlobServiceOptions extends ServiceOptions
      *
      * @param mixed $accessConditions value to use.
      */
-    public function setAccessConditions($accessConditions)
+    public function setAccessConditions($accessConditions): void
     {
         if (
             null !== $accessConditions

@@ -4,18 +4,22 @@ namespace AzureOSS\Storage\Blob\Models;
 
 class Blob
 {
-    private $_name;
-    private $_url;
-    private $_snapshot;
-    private $_metadata;
-    private $_properties;
+    private string $_name;
+
+    private string $_url;
+
+    private string $_snapshot;
+
+    private array $_metadata;
+
+    private BlobProperties $_properties;
 
     /**
      * Gets blob name.
      *
      * @return string
      */
-    public function getName()
+    public function getName(): string
     {
         return $this->_name;
     }
@@ -25,7 +29,7 @@ class Blob
      *
      * @param string $name value.
      */
-    public function setName($name)
+    public function setName($name): void
     {
         $this->_name = $name;
     }
@@ -35,7 +39,7 @@ class Blob
      *
      * @return string
      */
-    public function getSnapshot()
+    public function getSnapshot(): string
     {
         return $this->_snapshot;
     }
@@ -45,7 +49,7 @@ class Blob
      *
      * @param string $snapshot value.
      */
-    public function setSnapshot($snapshot)
+    public function setSnapshot($snapshot): void
     {
         $this->_snapshot = $snapshot;
     }
@@ -55,7 +59,7 @@ class Blob
      *
      * @return string
      */
-    public function getUrl()
+    public function getUrl(): string
     {
         return $this->_url;
     }
@@ -65,7 +69,7 @@ class Blob
      *
      * @param string $url value.
      */
-    public function setUrl($url)
+    public function setUrl($url): void
     {
         $this->_url = $url;
     }
@@ -75,7 +79,7 @@ class Blob
      *
      * @return array
      */
-    public function getMetadata()
+    public function getMetadata(): array
     {
         return $this->_metadata;
     }
@@ -85,7 +89,7 @@ class Blob
      *
      * @param array|null $metadata value.
      */
-    public function setMetadata(?array $metadata = null)
+    public function setMetadata(?array $metadata = null): void
     {
         $this->_metadata = $metadata;
     }
@@ -95,7 +99,7 @@ class Blob
      *
      * @return BlobProperties
      */
-    public function getProperties()
+    public function getProperties(): BlobProperties
     {
         return $this->_properties;
     }
@@ -105,7 +109,7 @@ class Blob
      *
      * @param BlobProperties $properties value.
      */
-    public function setProperties($properties)
+    public function setProperties($properties): void
     {
         $this->_properties = $properties;
     }

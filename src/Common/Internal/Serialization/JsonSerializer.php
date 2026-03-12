@@ -14,7 +14,7 @@ class JsonSerializer implements ISerializer
      *
      * @return string
      */
-    public static function objectSerialize($targetObject, $rootName)
+    public static function objectSerialize($targetObject, $rootName): string
     {
         Validate::notNull($targetObject, 'targetObject');
         Validate::canCastAsString($rootName, 'rootName');
@@ -35,7 +35,7 @@ class JsonSerializer implements ISerializer
      *
      * @return string
      */
-    public function serialize(?array $array = null, ?array $properties = null)
+    public function serialize(?array $array = null, ?array $properties = null): string
     {
         Validate::isArray($array, 'array');
 
@@ -49,7 +49,7 @@ class JsonSerializer implements ISerializer
      *
      * @return array
      */
-    public function unserialize($serialized)
+    public function unserialize($serialized): array
     {
         Validate::canCastAsString($serialized, 'serialized');
 
@@ -57,6 +57,7 @@ class JsonSerializer implements ISerializer
         if ($json && !is_array($json)) {
             return get_object_vars($json);
         }
+
         return $json;
     }
 }

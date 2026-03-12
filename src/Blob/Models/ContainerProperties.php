@@ -7,19 +7,24 @@ use AzureOSS\Storage\Common\Internal\Validate;
 
 class ContainerProperties
 {
-    private $etag;
-    private $lastModified;
-    private $leaseDuration;
-    private $leaseStatus;
-    private $leaseState;
-    private $publicAccess;
+    private string $etag;
+
+    private \DateTime $lastModified;
+
+    private string $leaseDuration;
+
+    private string $leaseStatus;
+
+    private string $leaseState;
+
+    private string $publicAccess;
 
     /**
      * Gets container lastModified.
      *
      * @return \DateTime
      */
-    public function getLastModified()
+    public function getLastModified(): \DateTime
     {
         return $this->lastModified;
     }
@@ -29,7 +34,7 @@ class ContainerProperties
      *
      * @param \DateTime $lastModified value.
      */
-    public function setLastModified(\DateTime $lastModified)
+    public function setLastModified(\DateTime $lastModified): void
     {
         $this->lastModified = $lastModified;
     }
@@ -39,7 +44,7 @@ class ContainerProperties
      *
      * @return string
      */
-    public function getETag()
+    public function getETag(): string
     {
         return $this->etag;
     }
@@ -49,7 +54,7 @@ class ContainerProperties
      *
      * @param string $etag value.
      */
-    public function setETag($etag)
+    public function setETag($etag): void
     {
         $this->etag = $etag;
     }
@@ -59,7 +64,7 @@ class ContainerProperties
      *
      * @return string
      */
-    public function getLeaseStatus()
+    public function getLeaseStatus(): string
     {
         return $this->leaseStatus;
     }
@@ -69,7 +74,7 @@ class ContainerProperties
      *
      * @param string $leaseStatus value.
      */
-    public function setLeaseStatus($leaseStatus)
+    public function setLeaseStatus($leaseStatus): void
     {
         $this->leaseStatus = $leaseStatus;
     }
@@ -79,7 +84,7 @@ class ContainerProperties
      *
      * @return string
      */
-    public function getLeaseState()
+    public function getLeaseState(): string
     {
         return $this->leaseState;
     }
@@ -89,7 +94,7 @@ class ContainerProperties
      *
      * @param string $leaseState value.
      */
-    public function setLeaseState($leaseState)
+    public function setLeaseState($leaseState): void
     {
         $this->leaseState = $leaseState;
     }
@@ -99,7 +104,7 @@ class ContainerProperties
      *
      * @return string
      */
-    public function getLeaseDuration()
+    public function getLeaseDuration(): string
     {
         return $this->leaseDuration;
     }
@@ -109,7 +114,7 @@ class ContainerProperties
      *
      * @param string $leaseDuration value.
      */
-    public function setLeaseDuration($leaseDuration)
+    public function setLeaseDuration($leaseDuration): void
     {
         $this->leaseDuration = $leaseDuration;
     }
@@ -119,7 +124,7 @@ class ContainerProperties
      *
      * @return string
      */
-    public function getPublicAccess()
+    public function getPublicAccess(): string
     {
         return $this->publicAccess;
     }
@@ -129,7 +134,7 @@ class ContainerProperties
      *
      * @param string $publicAccess value.
      */
-    public function setPublicAccess($publicAccess)
+    public function setPublicAccess($publicAccess): void
     {
         Validate::isTrue(
             PublicAccessType::isValid($publicAccess),

@@ -11,18 +11,19 @@ use Psr\Http\Message\ResponseInterface;
 
 class HistoryMiddleware extends MiddlewareBase
 {
-    private $history;
-    private $path;
-    private $count;
+    private array $history = [];
 
-    public const TITLE_LENGTH = 120;
+
+    private int $count = 0;
+
+    public const int TITLE_LENGTH = 120;
 
     /**
      * Gets the saved paried history.
      *
      * @return array
      */
-    public function getHistory()
+    public function getHistory(): array
     {
         return $this->history;
     }
@@ -35,11 +36,8 @@ class HistoryMiddleware extends MiddlewareBase
      *                     entries are going to be serialized and saved to given
      *                     path.
      */
-    public function __construct($path = '')
+    public function __construct(private $path = '')
     {
-        $this->history = [];
-        $this->path = $path;
-        $this->count = 0;
     }
 
     /**
@@ -47,7 +45,7 @@ class HistoryMiddleware extends MiddlewareBase
      *
      * @param array $entry the entry to be added.
      */
-    public function addHistory(array $entry)
+    public function addHistory(array $entry): void
     {
         if ($this->path !== '') {
             $this->appendNewEntryToPath($entry);
@@ -61,13 +59,14 @@ class HistoryMiddleware extends MiddlewareBase
             );
             $this->history[] = $entry;
         }
+
         ++$this->count;
     }
 
     /**
      * Clear the history
      */
-    public function clearHistory()
+    public function clearHistory(): void
     {
         $this->history = [];
         $this->count = 0;
@@ -82,7 +81,8 @@ class HistoryMiddleware extends MiddlewareBase
      *
      * @return callable
      */
-    protected function onFulfilled(RequestInterface $request, array $options)
+    #[\Override]
+    protected function onFulfilled(RequestInterface $request, array $options): callable
     {
         $reflection = $this;
         return static function (ResponseInterface $response) use (
@@ -108,7 +108,8 @@ class HistoryMiddleware extends MiddlewareBase
      *
      * @return callable
      */
-    protected function onRejected(RequestInterface $request, array $options)
+    #[\Override]
+    protected function onRejected(RequestInterface $request, array $options): callable
     {
         $reflection = $this;
         return static function ($reason) use (
@@ -130,7 +131,7 @@ class HistoryMiddleware extends MiddlewareBase
      *
      * @param array $entry the entry to be added.
      */
-    private function appendNewEntryToPath(array $entry)
+    private function appendNewEntryToPath(array $entry): void
     {
         $entryNoString = 'Entry ' . $this->count;
         $delimiter = str_pad(

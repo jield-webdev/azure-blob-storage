@@ -7,8 +7,9 @@ use AzureOSS\Storage\Common\Internal\Utilities;
 
 class PutBlockResult
 {
-    private $contentMD5;
-    private $requestServerEncrypted;
+    private string $contentMD5;
+
+    private bool $requestServerEncrypted;
 
     /**
      * Creates PutBlockResult object from the response of the put block request.
@@ -19,7 +20,7 @@ class PutBlockResult
      *
      * @return PutBlockResult
      */
-    public static function create(array $headers)
+    public static function create(array $headers): PutBlockResult
     {
         $result = new PutBlockResult();
 
@@ -45,7 +46,7 @@ class PutBlockResult
      *
      * @return string
      */
-    public function getContentMD5()
+    public function getContentMD5(): string
     {
         return $this->contentMD5;
     }
@@ -55,7 +56,7 @@ class PutBlockResult
      *
      * @param string $contentMD5 conent MD5 as a string.
      */
-    protected function setContentMD5($contentMD5)
+    protected function setContentMD5($contentMD5): void
     {
         $this->contentMD5 = $contentMD5;
     }
@@ -65,7 +66,7 @@ class PutBlockResult
      *
      * @return bool
      */
-    public function getRequestServerEncrypted()
+    public function getRequestServerEncrypted(): bool
     {
         return $this->requestServerEncrypted;
     }
@@ -75,7 +76,7 @@ class PutBlockResult
      *
      * @param bool $requestServerEncrypted
      */
-    public function setRequestServerEncrypted($requestServerEncrypted)
+    public function setRequestServerEncrypted($requestServerEncrypted): void
     {
         $this->requestServerEncrypted = $requestServerEncrypted;
     }

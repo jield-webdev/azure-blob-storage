@@ -7,14 +7,14 @@ trait TransactionalMD5Trait
     /**
      * @var bool
      */
-    private $useTransactionalMD5;
+    private bool $useTransactionalMD5;
 
     /**
      * Gets whether using transactional MD5 validation.
      *
      * @return bool
      */
-    public function getUseTransactionalMD5()
+    public function getUseTransactionalMD5(): bool
     {
         return $this->useTransactionalMD5;
     }
@@ -25,7 +25,7 @@ trait TransactionalMD5Trait
      * @param bool $useTransactionalMD5 whether enable transactional
      *                                  MD5 validation.
      */
-    public function setUseTransactionalMD5($useTransactionalMD5)
+    public function setUseTransactionalMD5($useTransactionalMD5): void
     {
         $this->useTransactionalMD5 = $useTransactionalMD5;
     }

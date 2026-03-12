@@ -8,17 +8,20 @@ use AzureOSS\Storage\Common\Internal\Validate;
 
 abstract class AccessPolicy
 {
-    private $start;
-    private $expiry;
-    private $permission;
-    private $resourceType;
+    private \DateTime $start;
+
+    private \DateTime $expiry;
+
+    private string $permission;
+
+    private string $resourceType;
 
     /**
      * Get the valid permissions for the given resource.
      *
      * @return array
      */
-    abstract protected static function getResourceValidPermissions();
+    abstract protected static function getResourceValidPermissions(): array;
 
     /**
      * Constructor
@@ -44,9 +47,9 @@ abstract class AccessPolicy
     /**
      * Gets start.
      *
-     * @return \DateTime.
+     * @return \DateTime
      */
-    public function getStart()
+    public function getStart(): \DateTime
     {
         return $this->start;
     }
@@ -56,20 +59,21 @@ abstract class AccessPolicy
      *
      * @param \DateTime|null $start value.
      */
-    public function setStart(?\DateTime $start = null)
+    public function setStart(?\DateTime $start = null): void
     {
         if ($start != null) {
             Validate::isDate($start);
         }
+
         $this->start = $start;
     }
 
     /**
      * Gets expiry.
      *
-     * @return \DateTime.
+     * @return \DateTime
      */
-    public function getExpiry()
+    public function getExpiry(): \DateTime
     {
         return $this->expiry;
     }
@@ -79,7 +83,7 @@ abstract class AccessPolicy
      *
      * @param \DateTime $expiry value.
      */
-    public function setExpiry($expiry)
+    public function setExpiry($expiry): void
     {
         Validate::isDate($expiry);
         $this->expiry = $expiry;
@@ -88,9 +92,9 @@ abstract class AccessPolicy
     /**
      * Gets permission.
      *
-     * @return string.
+     * @return string
      */
-    public function getPermission()
+    public function getPermission(): string
     {
         return $this->permission;
     }
@@ -102,7 +106,7 @@ abstract class AccessPolicy
      *
      * @throws \InvalidArgumentException
      */
-    public function setPermission($permission)
+    public function setPermission($permission): void
     {
         $this->permission = $this->validatePermission($permission);
     }
@@ -110,9 +114,9 @@ abstract class AccessPolicy
     /**
      * Gets resource type.
      *
-     * @return string.
+     * @return string
      */
-    public function getResourceType()
+    public function getResourceType(): string
     {
         return $this->resourceType;
     }
@@ -126,12 +130,12 @@ abstract class AccessPolicy
      *
      * @return string
      */
-    private function validatePermission($permission)
+    private function validatePermission($permission): string
     {
         $validPermissions = static::getResourceValidPermissions();
         $result = '';
         foreach ($validPermissions as $validPermission) {
-            if (strpos($permission, $validPermission) !== false) {
+            if (str_contains($permission, (string) $validPermission)) {
                 //append the valid permission to result.
                 $result .= $validPermission;
                 //remove all the character that represents the permission.
@@ -142,6 +146,7 @@ abstract class AccessPolicy
                 );
             }
         }
+
         //After filtering all the permissions, if there is still characters
         //left in the given permission, throw exception.
         Validate::isTrue(
@@ -163,7 +168,7 @@ abstract class AccessPolicy
      *
      * @return array
      */
-    public function toArray()
+    public function toArray(): array
     {
         $array = [];
 
@@ -171,6 +176,7 @@ abstract class AccessPolicy
             $array[Resources::XTAG_SIGNED_START] =
                 Utilities::convertToEdmDateTime($this->getStart());
         }
+
         $array[Resources::XTAG_SIGNED_EXPIRY] =
             Utilities::convertToEdmDateTime($this->getExpiry());
         $array[Resources::XTAG_SIGNED_PERMISSION] = $this->getPermission();

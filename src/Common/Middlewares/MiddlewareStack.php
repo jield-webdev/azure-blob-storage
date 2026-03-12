@@ -4,14 +4,14 @@ namespace AzureOSS\Storage\Common\Middlewares;
 
 class MiddlewareStack
 {
-    private $middlewares = [];
+    private array $middlewares = [];
 
     /**
      * Push the given middleware into the middleware stack.
      *
      * @param callable|IMiddleware $middleware The middleware to be pushed.
      */
-    public function push($middleware)
+    public function push($middleware): void
     {
         array_unshift($this->middlewares, $middleware);
     }
@@ -23,7 +23,7 @@ class MiddlewareStack
      *
      * @return callable
      */
-    public function apply(callable $handler)
+    public function apply(callable $handler): callable
     {
         $result = $handler;
         foreach ($this->middlewares as $middleware) {

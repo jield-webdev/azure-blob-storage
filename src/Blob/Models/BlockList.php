@@ -8,17 +8,18 @@ use AzureOSS\Storage\Common\Internal\Validate;
 
 class BlockList
 {
-    private $entries;
-    private static $xmlRootName = 'BlockList';
+    private array $entries;
+
+    private static string $xmlRootName = 'BlockList';
 
     /**
      * Creates block list from array of blocks.
      *
-     * @param Block[] The blocks array.
+     * @param Block[] $array The blocks array.
      *
      * @return BlockList
      */
-    public static function create(array $array)
+    public static function create(array $array): BlockList
     {
         $blockList = new BlockList();
 
@@ -35,12 +36,12 @@ class BlockList
      * @param string $blockId The block id.
      * @param string $type    The entry type, you can use BlobBlockType.
      */
-    public function addEntry($blockId, $type)
+    public function addEntry($blockId, $type): void
     {
         Validate::canCastAsString($blockId, 'blockId');
         Validate::isTrue(
             BlobBlockType::isValid($type),
-            sprintf(Resources::INVALID_BTE_MSG, get_class(new BlobBlockType())),
+            sprintf(Resources::INVALID_BTE_MSG, (new BlobBlockType())::class),
         );
         $block = new Block();
         $block->setBlockId($blockId);
@@ -54,7 +55,7 @@ class BlockList
      *
      * @param string $blockId The block id.
      */
-    public function addCommittedEntry($blockId)
+    public function addCommittedEntry($blockId): void
     {
         $this->addEntry($blockId, BlobBlockType::COMMITTED_TYPE);
     }
@@ -64,7 +65,7 @@ class BlockList
      *
      * @param string $blockId The block id.
      */
-    public function addUncommittedEntry($blockId)
+    public function addUncommittedEntry($blockId): void
     {
         $this->addEntry($blockId, BlobBlockType::UNCOMMITTED_TYPE);
     }
@@ -74,7 +75,7 @@ class BlockList
      *
      * @param string $blockId The block id.
      */
-    public function addLatestEntry($blockId)
+    public function addLatestEntry($blockId): void
     {
         $this->addEntry($blockId, BlobBlockType::LATEST_TYPE);
     }
@@ -86,7 +87,7 @@ class BlockList
      *
      * @return Block
      */
-    public function getEntry($blockId)
+    public function getEntry($blockId): ?Block
     {
         foreach ($this->entries as $value) {
             if ($blockId == $value->getBlockId()) {
@@ -102,7 +103,7 @@ class BlockList
      *
      * @return Block[]
      */
-    public function getEntries()
+    public function getEntries(): array
     {
         return $this->entries;
     }
@@ -116,7 +117,7 @@ class BlockList
      *
      * @return string
      */
-    public function toXml(XmlSerializer $xmlSerializer)
+    public function toXml(XmlSerializer $xmlSerializer): string
     {
         $properties = [XmlSerializer::ROOT_NAME => self::$xmlRootName];
         $array = [];

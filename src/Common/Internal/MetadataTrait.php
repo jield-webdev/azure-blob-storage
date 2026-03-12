@@ -4,18 +4,20 @@ namespace AzureOSS\Storage\Common\Internal;
 
 trait MetadataTrait
 {
-    private $lastModified;
-    private $etag;
-    private $metadata;
+    private \DateTime $lastModified;
+
+    private string $etag;
+
+    private array $metadata;
 
     /**
      * Any operation that modifies the share or its properties or metadata
      * updates the last modified time. Operations on files do not affect the
      * last modified time of the share.
      *
-     * @return \DateTime.
+     * @return \DateTime
      */
-    public function getLastModified()
+    public function getLastModified(): \DateTime
     {
         return $this->lastModified;
     }
@@ -25,7 +27,7 @@ trait MetadataTrait
      *
      * @param \DateTime $lastModified value.
      */
-    protected function setLastModified(\DateTime $lastModified)
+    protected function setLastModified(\DateTime $lastModified): void
     {
         $this->lastModified = $lastModified;
     }
@@ -36,7 +38,7 @@ trait MetadataTrait
      *
      * @return string
      */
-    public function getETag()
+    public function getETag(): string
     {
         return $this->etag;
     }
@@ -46,7 +48,7 @@ trait MetadataTrait
      *
      * @param string $etag value.
      */
-    protected function setETag($etag)
+    protected function setETag($etag): void
     {
         $this->etag = $etag;
     }
@@ -56,7 +58,7 @@ trait MetadataTrait
      *
      * @return array
      */
-    public function getMetadata()
+    public function getMetadata(): array
     {
         return $this->metadata;
     }
@@ -67,7 +69,7 @@ trait MetadataTrait
      *
      * @param array $metadata user defined metadata object in array form.
      */
-    protected function setMetadata(array $metadata)
+    protected function setMetadata(array $metadata): void
     {
         $this->metadata = $metadata;
     }
@@ -79,17 +81,18 @@ trait MetadataTrait
      *
      * @internal
      *
-     * @return GetShareMetadataResult
+     * @return self
      */
-    public static function createMetadataResult(array $responseHeaders)
+    public static function createMetadataResult(array $responseHeaders): self
     {
-        $result = new static();
+        $result = new self();
         $metadata = Utilities::getMetadataArray($responseHeaders);
         $date = Utilities::tryGetValueInsensitive(
             Resources::LAST_MODIFIED,
             $responseHeaders,
         );
         $date = Utilities::rfc1123ToDateTime($date);
+
         $result->setETag(Utilities::tryGetValueInsensitive(
             Resources::ETAG,
             $responseHeaders,

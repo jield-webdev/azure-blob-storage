@@ -4,14 +4,14 @@ namespace AzureOSS\Storage\Blob\Models;
 
 class GetBlobPropertiesOptions extends BlobServiceOptions
 {
-    private $_snapshot;
+    private string $_snapshot;
 
     /**
      * Gets blob snapshot.
      *
      * @return string
      */
-    public function getSnapshot()
+    public function getSnapshot(): string
     {
         return $this->_snapshot;
     }
@@ -21,7 +21,7 @@ class GetBlobPropertiesOptions extends BlobServiceOptions
      *
      * @param string $snapshot value.
      */
-    public function setSnapshot($snapshot)
+    public function setSnapshot($snapshot): void
     {
         $this->_snapshot = $snapshot;
     }

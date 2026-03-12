@@ -7,7 +7,7 @@ use AzureOSS\Storage\Common\Internal\Utilities;
 
 class BreakLeaseResult
 {
-    private $_leaseTime;
+    private string $_leaseTime;
 
     /**
      * Creates BreakLeaseResult from response headers
@@ -16,7 +16,7 @@ class BreakLeaseResult
      *
      * @return BreakLeaseResult
      */
-    public static function create($headers)
+    public static function create($headers): BreakLeaseResult
     {
         $result = new BreakLeaseResult();
 
@@ -32,7 +32,7 @@ class BreakLeaseResult
      *
      * @return string
      */
-    public function getLeaseTime()
+    public function getLeaseTime(): string
     {
         return $this->_leaseTime;
     }
@@ -42,7 +42,7 @@ class BreakLeaseResult
      *
      * @param string $leaseTime the blob lease time.
      */
-    protected function setLeaseTime($leaseTime)
+    protected function setLeaseTime($leaseTime): void
     {
         $this->_leaseTime = $leaseTime;
     }

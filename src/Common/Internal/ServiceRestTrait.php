@@ -21,7 +21,8 @@ trait ServiceRestTrait
      */
     public function getServiceProperties(
         ?ServiceOptions $options = null,
-    ) {
+    ): GetServicePropertiesResult
+    {
         return $this->getServicePropertiesAsync($options)->wait();
     }
 
@@ -36,14 +37,15 @@ trait ServiceRestTrait
      */
     public function getServicePropertiesAsync(
         ?ServiceOptions $options = null,
-    ) {
+    ): \GuzzleHttp\Promise\PromiseInterface
+    {
         $method = Resources::HTTP_GET;
         $headers = [];
         $queryParams = [];
         $postParams = [];
         $path = Resources::EMPTY_STRING;
 
-        if (null === $options) {
+        if (!$options instanceof \AzureOSS\Storage\Common\Models\ServiceOptions) {
             $options = new ServiceOptions();
         }
 
@@ -89,7 +91,8 @@ trait ServiceRestTrait
     public function setServiceProperties(
         ServiceProperties $serviceProperties,
         ?ServiceOptions $options = null,
-    ) {
+    ): void
+    {
         $this->setServicePropertiesAsync($serviceProperties, $options)->wait();
     }
 
@@ -109,7 +112,8 @@ trait ServiceRestTrait
     public function setServicePropertiesAsync(
         ServiceProperties $serviceProperties,
         ?ServiceOptions $options = null,
-    ) {
+    ): \GuzzleHttp\Promise\PromiseInterface
+    {
         Validate::isTrue(
             $serviceProperties instanceof ServiceProperties,
             Resources::INVALID_SVC_PROP_MSG,
@@ -122,7 +126,7 @@ trait ServiceRestTrait
         $path = Resources::EMPTY_STRING;
         $body = $serviceProperties->toXml($this->dataSerializer);
 
-        if (null === $options) {
+        if (!$options instanceof \AzureOSS\Storage\Common\Models\ServiceOptions) {
             $options = new ServiceOptions();
         }
 
@@ -164,7 +168,7 @@ trait ServiceRestTrait
      *
      * @return GetServiceStatsResult
      */
-    public function getServiceStats(?ServiceOptions $options = null)
+    public function getServiceStats(?ServiceOptions $options = null): GetServiceStatsResult
     {
         return $this->getServiceStatsAsync($options)->wait();
     }
@@ -177,7 +181,7 @@ trait ServiceRestTrait
      *
      * @return \GuzzleHttp\Promise\PromiseInterface
      */
-    public function getServiceStatsAsync(?ServiceOptions $options = null)
+    public function getServiceStatsAsync(?ServiceOptions $options = null): \GuzzleHttp\Promise\PromiseInterface
     {
         $method = Resources::HTTP_GET;
         $headers = [];
@@ -185,7 +189,7 @@ trait ServiceRestTrait
         $postParams = [];
         $path = Resources::EMPTY_STRING;
 
-        if (null === $options) {
+        if (!$options instanceof \AzureOSS\Storage\Common\Models\ServiceOptions) {
             $options = new ServiceOptions();
         }
 

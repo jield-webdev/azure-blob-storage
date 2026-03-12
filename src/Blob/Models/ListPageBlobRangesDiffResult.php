@@ -18,13 +18,15 @@ class ListPageBlobRangesDiffResult extends ListPageBlobRangesResult
      *@internal
      *
      */
-    public static function create(array $headers, ?array $parsed = null)
+    #[\Override]
+    public static function create(array $headers, ?array $parsed = null): ListPageBlobRangesDiffResult
     {
         $result = new ListPageBlobRangesDiffResult();
         $headers = array_change_key_case($headers);
 
         $date = $headers[Resources::LAST_MODIFIED];
         $date = Utilities::rfc1123ToDateTime($date);
+
         $blobLength = (int) ($headers[Resources::X_MS_BLOB_CONTENT_LENGTH]);
 
         $result->setContentLength($blobLength);

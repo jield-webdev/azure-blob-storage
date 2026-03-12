@@ -9,31 +9,28 @@ use Psr\Http\Message\RequestInterface;
 
 class CommonRequestMiddleware extends MiddlewareBase
 {
-    private $authenticationScheme;
-    private $headers;
-    private $msVersion;
-    private $userAgent;
+
+
+
+    private string $userAgent;
 
     /**
      * Creates CommonRequestMiddleware with the passed scheme and headers to
      * be added.
      *
      * @param IAuthScheme|null $authenticationScheme The authentication scheme.
-     * @param string $storageAPIVersion Azure Storage Service API version,
+     * @param string $msVersion Azure Storage Service API version,
      *                                          like '2016-05-31'.
      * @param string $serviceSDKVersion Like '1.0.1' or '1.2.0'.
      * @param array $headers The headers to be added.
      */
     public function __construct(
-        ?IAuthScheme $authenticationScheme,
-        $storageAPIVersion,
+        private readonly ?IAuthScheme $authenticationScheme,
+        private $msVersion,
         $serviceSDKVersion,
-        array $headers = [],
+        private readonly array $headers = [],
     ) {
-        $this->authenticationScheme = $authenticationScheme;
-        $this->msVersion            = $storageAPIVersion;
-        $this->userAgent            = self::getUserAgent($serviceSDKVersion);
-        $this->headers              = $headers;
+        $this->userAgent            = $this->getUserAgent($serviceSDKVersion);
     }
 
     /**
@@ -44,7 +41,8 @@ class CommonRequestMiddleware extends MiddlewareBase
      *
      * @return RequestInterface
      */
-    protected function onRequest(RequestInterface $request)
+    #[\Override]
+    protected function onRequest(RequestInterface $request): RequestInterface
     {
         $result = $request;
 
@@ -74,6 +72,7 @@ class CommonRequestMiddleware extends MiddlewareBase
         if (!$result->hasHeader(Resources::X_MS_CLIENT_REQUEST_ID)) {
             $result = $result->withHeader(Resources::X_MS_CLIENT_REQUEST_ID, \uniqid());
         }
+
         //Sign the request if authentication scheme is not null.
         return $this->authenticationScheme == null ?
             $request : $this->authenticationScheme->signRequest($result);
@@ -84,7 +83,7 @@ class CommonRequestMiddleware extends MiddlewareBase
      *
      * @return string
      */
-    private static function getUserAgent($serviceSDKVersion)
+    private function getUserAgent($serviceSDKVersion): string
     {
         // e.g. User-Agent: Azure-Storage/1.0.1-1.1.1 (PHP 5.5.32)/WINNT
         return 'Azure-Storage/' . $serviceSDKVersion . '-' .

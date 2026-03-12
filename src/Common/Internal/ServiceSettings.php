@@ -17,6 +17,24 @@ namespace AzureOSS\Storage\Common\Internal;
 abstract class ServiceSettings
 {
     /**
+     * Indicates whether static members have been initialized.
+     *
+     * @internal
+     */
+    protected static bool $isInitialized = false;
+
+    /**
+     * Valid setting keys for the service.
+     *
+     * @internal
+     */
+    protected static array $validSettingKeys = [];
+
+    /**
+     * Initializes static members of the class.
+     */
+    abstract protected static function init(): void;
+    /**
      * Throws an exception if the connection string format does not match any of the
      * available formats.
      *
@@ -41,7 +59,7 @@ abstract class ServiceSettings
      *
      * @return array The tokenized connection string keys.
      */
-    protected static function parseAndValidateKeys($connectionString)
+    protected static function parseAndValidateKeys($connectionString): array
     {
         // Initialize the static values if they are not initialized yet.
         if (!static::$isInitialized) {
@@ -85,31 +103,29 @@ abstract class ServiceSettings
         array $requirements,
         $isRequired,
         $atLeastOne,
-    ) {
+    ): callable
+    {
         // @codingStandardsIgnoreStart
 
         return static function ($userSettings) use ($requirements, $isRequired, $atLeastOne) {
             $oneFound = false;
             $result = array_change_key_case($userSettings);
             foreach ($requirements as $requirement) {
-                $settingName = strtolower($requirement[Resources::SETTING_NAME]);
+                $settingName = strtolower((string) $requirement[Resources::SETTING_NAME]);
 
                 // Check if the setting name exists in the provided user settings.
                 if (array_key_exists($settingName, $result)) {
                     // Check if the provided user setting value is valid.
                     $validationFunc = $requirement[Resources::SETTING_CONSTRAINT];
                     $isValid = $validationFunc($result[$settingName]);
-
                     if ($isValid) {
                         // Remove the setting as indicator for successful validation.
                         unset($result[$settingName]);
                         $oneFound = true;
                     }
-                } else {
+                } elseif ($isRequired) {
                     // If required then fail because the setting does not exist
-                    if ($isRequired) {
-                        return null;
-                    }
+                    return null;
                 }
             }
 
@@ -117,6 +133,7 @@ abstract class ServiceSettings
                 // At least one requirement must succeed, otherwise fail.
                 return $oneFound ? $result : null;
             }
+
             return $result;
         };
 
@@ -128,9 +145,8 @@ abstract class ServiceSettings
      *
      * @return callable
      */
-    protected static function atLeastOne()
+    protected static function atLeastOne(...$allSettings): callable
     {
-        $allSettings = func_get_args();
         return self::getValidator($allSettings, false, true);
     }
 
@@ -139,9 +155,8 @@ abstract class ServiceSettings
      *
      * @return callable
      */
-    protected static function optional()
+    protected static function optional(...$optionalSettings): callable
     {
-        $optionalSettings = func_get_args();
         return self::getValidator($optionalSettings, false, false);
     }
 
@@ -150,9 +165,8 @@ abstract class ServiceSettings
      *
      * @return callable
      */
-    protected static function allRequired()
+    protected static function allRequired(...$requiredSettings): callable
     {
-        $requiredSettings = func_get_args();
         return self::getValidator($requiredSettings, true, false);
     }
 
@@ -164,13 +178,9 @@ abstract class ServiceSettings
      *
      * @return array
      */
-    protected static function settingWithFunc($name, $predicate)
+    protected static function settingWithFunc($name, $predicate): array
     {
-        $requirement = [];
-        $requirement[Resources::SETTING_NAME] = $name;
-        $requirement[Resources::SETTING_CONSTRAINT] = $predicate;
-
-        return $requirement;
+        return [Resources::SETTING_NAME => $name, Resources::SETTING_CONSTRAINT => $predicate];
     }
 
     /**
@@ -181,7 +191,7 @@ abstract class ServiceSettings
      *
      * @return array
      */
-    protected static function setting($name)
+    protected static function setting($name): array
     {
         $validValues = func_get_args();
 
@@ -191,7 +201,7 @@ abstract class ServiceSettings
         $validValuesCount = func_num_args();
 
         $predicate = static function ($settingValue) use ($validValuesCount, $validValues) {
-            if (empty($validValues)) {
+            if ($validValues === []) {
                 // No restrictions, succeed,
                 return true;
             }
@@ -229,7 +239,7 @@ abstract class ServiceSettings
      * @return bool If any filter returns null, false. If there are any settings
      *              left over after all filters are processed, false. Otherwise true.
      */
-    protected static function matchedSpecification(array $settings)
+    protected static function matchedSpecification(array $settings): bool
     {
         $constraints = func_get_args();
 
@@ -242,13 +252,9 @@ abstract class ServiceSettings
             if (null === $remainingSettings) {
                 return false;
             }
+
             $settings = $remainingSettings;
         }
-
-        if (empty($settings)) {
-            return true;
-        }
-
-        return false;
+        return empty($settings);
     }
 }

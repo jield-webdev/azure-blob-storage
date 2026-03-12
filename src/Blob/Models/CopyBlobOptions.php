@@ -4,14 +4,14 @@ namespace AzureOSS\Storage\Blob\Models;
 
 class CopyBlobOptions extends CopyBlobFromURLOptions
 {
-    private $sourceSnapshot;
+    private string $sourceSnapshot;
 
     /**
      * Gets source snapshot.
      *
      * @return string
      */
-    public function getSourceSnapshot()
+    public function getSourceSnapshot(): string
     {
         return $this->sourceSnapshot;
     }
@@ -21,7 +21,7 @@ class CopyBlobOptions extends CopyBlobFromURLOptions
      *
      * @param string $sourceSnapshot value.
      */
-    public function setSourceSnapshot($sourceSnapshot)
+    public function setSourceSnapshot($sourceSnapshot): void
     {
         $this->sourceSnapshot = $sourceSnapshot;
     }

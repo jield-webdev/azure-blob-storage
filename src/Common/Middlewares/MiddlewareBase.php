@@ -15,11 +15,11 @@ class MiddlewareBase implements IMiddleware
      * http://docs.guzzlephp.org/en/latest/handlers-and-middleware.html#middleware
      * for more detailed information.
      *
-     * @param  callable  The handler function.
+     * @param callable $handler The handler function.
      *
      * @return callable The function that accepts the next handler to invoke.
      */
-    public function __invoke(callable $handler)
+    public function __invoke(callable $handler): callable
     {
         $reflection = $this;
         return static function ($request, $options) use ($handler, $reflection) {
@@ -38,7 +38,7 @@ class MiddlewareBase implements IMiddleware
      *
      * @return RequestInterface the request after altered.
      */
-    protected function onRequest(RequestInterface $request)
+    protected function onRequest(RequestInterface $request): RequestInterface
     {
         //do nothing
         return $request;
@@ -53,12 +53,11 @@ class MiddlewareBase implements IMiddleware
      *
      * @return callable
      */
-    protected function onFulfilled(RequestInterface $request, array $options)
+    protected function onFulfilled(RequestInterface $request, array $options): callable
     {
-        return static function (ResponseInterface $response) {
+        return static fn(ResponseInterface $response) =>
             //do nothing
-            return $response;
-        };
+            $response;
     }
 
     /**
@@ -70,11 +69,10 @@ class MiddlewareBase implements IMiddleware
      *
      * @return callable
      */
-    protected function onRejected(RequestInterface $request, array $options)
+    protected function onRejected(RequestInterface $request, array $options): callable
     {
-        return static function ($reason) {
+        return static fn($reason) =>
             //do nothing
-            return new RejectedPromise($reason);
-        };
+            new RejectedPromise($reason);
     }
 }

@@ -1,10 +1,9 @@
 services:
-  phpfpm:
-    build:
-      context: .
-      args:
-        UID: ${USER_ID:-1000}
-        GID: ${GROUP_ID:-1000}
-    user: "${UID:-1000}:${GID:-1000}"
+  php:
+    image: php:8.5-cli
+    working_dir: /app
     volumes:
       - .:/app
+    environment:
+      COMPOSER_ALLOW_SUPERUSER: "1"
+    tty: true

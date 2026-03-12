@@ -4,19 +4,15 @@ namespace AzureOSS\Storage\Blob\Models;
 
 class Block
 {
-    private $_blockId;
-    private $_type;
 
     /**
      * Constructor.
      *
-     * @param string $blockId The ID of this block.
-     * @param string $type    The type of the block.
+     * @param string $_blockId The ID of this block.
+     * @param string $_type The type of the block.
      */
-    public function __construct($blockId = '', $type = '')
+    public function __construct(private $_blockId = '', private $_type = '')
     {
-        $this->_blockId = $blockId;
-        $this->_type = $type;
     }
 
     /**
@@ -24,7 +20,7 @@ class Block
      *
      * @param string $blockId The id of the block.
      */
-    public function setBlockId($blockId)
+    public function setBlockId($blockId): void
     {
         $this->_blockId = $blockId;
     }
@@ -34,7 +30,7 @@ class Block
      *
      * @return string
      */
-    public function getBlockId()
+    public function getBlockId(): string
     {
         return $this->_blockId;
     }
@@ -44,7 +40,7 @@ class Block
      *
      * @param string $type The type of the block.
      */
-    public function setType($type)
+    public function setType($type): void
     {
         $this->_type = $type;
     }
@@ -54,7 +50,7 @@ class Block
      *
      * @return string
      */
-    public function getType()
+    public function getType(): string
     {
         return $this->_type;
     }

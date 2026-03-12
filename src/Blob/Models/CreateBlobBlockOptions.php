@@ -4,15 +4,16 @@ namespace AzureOSS\Storage\Blob\Models;
 
 class CreateBlobBlockOptions extends BlobServiceOptions
 {
-    private $_contentMD5;
-    private $_numberOfConcurrency;
+    private string $_contentMD5;
+
+    private int $_numberOfConcurrency;
 
     /**
      * Gets blob contentMD5.
      *
      * @return string
      */
-    public function getContentMD5()
+    public function getContentMD5(): string
     {
         return $this->_contentMD5;
     }
@@ -22,7 +23,7 @@ class CreateBlobBlockOptions extends BlobServiceOptions
      *
      * @param string $contentMD5 value.
      */
-    public function setContentMD5($contentMD5)
+    public function setContentMD5($contentMD5): void
     {
         $this->_contentMD5 = $contentMD5;
     }
@@ -32,7 +33,8 @@ class CreateBlobBlockOptions extends BlobServiceOptions
      *
      * @return int
      */
-    public function getNumberOfConcurrency()
+    #[\Override]
+    public function getNumberOfConcurrency(): int
     {
         return $this->_numberOfConcurrency;
     }
@@ -42,7 +44,8 @@ class CreateBlobBlockOptions extends BlobServiceOptions
      *
      * @param int $numberOfConcurrency the number of concurrent requests.
      */
-    public function setNumberOfConcurrency($numberOfConcurrency)
+    #[\Override]
+    public function setNumberOfConcurrency($numberOfConcurrency): void
     {
         $this->_numberOfConcurrency = $numberOfConcurrency;
     }
@@ -52,7 +55,7 @@ class CreateBlobBlockOptions extends BlobServiceOptions
      *
      * @return CreateBlobBlockOptions
      */
-    public static function create(CreateBlobOptions $createBlobOptions)
+    public static function create(CreateBlobOptions $createBlobOptions): CreateBlobBlockOptions
     {
         $result = new CreateBlobBlockOptions();
         $result->setTimeout($createBlobOptions->getTimeout());

@@ -12,7 +12,7 @@ class BlobAccessPolicy extends AccessPolicy
      *
      * @return array
      */
-    public static function getResourceValidPermissions()
+    protected static function getResourceValidPermissions(): array
     {
         return BlobResources::ACCESS_PERMISSIONS[BlobResources::RESOURCE_TYPE_BLOB];
     }

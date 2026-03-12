@@ -8,7 +8,7 @@ use AzureOSS\Storage\Common\LocationMode;
 
 class ContinuationToken
 {
-    private $location;
+    private string $location;
 
     public function __construct(
         $location = '',
@@ -21,7 +21,7 @@ class ContinuationToken
      *
      * @param string $location the location to be set.
      */
-    public function setLocation($location)
+    public function setLocation($location): void
     {
         Validate::canCastAsString($location, 'location');
         Validate::isTrue(
@@ -43,7 +43,7 @@ class ContinuationToken
      *
      * @return string
      */
-    public function getLocation()
+    public function getLocation(): string
     {
         return $this->location;
     }

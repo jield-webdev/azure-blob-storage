@@ -4,29 +4,38 @@ namespace AzureOSS\Storage\Common\Internal;
 
 class StorageServiceSettings extends ServiceSettings
 {
-    private $name;
-    private $key;
-    private $sas;
-    private $blobEndpointUri;
-    private $queueEndpointUri;
-    private $tableEndpointUri;
-    private $fileEndpointUri;
-    private $blobSecondaryEndpointUri;
-    private $queueSecondaryEndpointUri;
-    private $tableSecondaryEndpointUri;
-    private $fileSecondaryEndpointUri;
+
+
+
+
+
+
+
+
+
 
     private static $devStoreAccount;
+
     private static $useDevelopmentStorageSetting;
+
     private static $developmentStorageProxyUriSetting;
+
     private static $defaultEndpointsProtocolSetting;
+
     private static $accountNameSetting;
+
     private static $accountKeySetting;
+
     private static $sasTokenSetting;
+
     private static $blobEndpointSetting;
+
     private static $queueEndpointSetting;
+
     private static $tableEndpointSetting;
+
     private static $fileEndpointSetting;
+
     private static $endpointSuffixSetting;
 
     /**
@@ -34,19 +43,19 @@ class StorageServiceSettings extends ServiceSettings
      *
      * @internal
      */
-    protected static $isInitialized = false;
+    protected static bool $isInitialized = false;
 
     /**
      * Valid setting keys
      *
      * @internal
      */
-    protected static $validSettingKeys = [];
+    protected static array $validSettingKeys = [];
 
     /**
      * Initializes static members of the class.
      */
-    protected static function init()
+    protected static function init(): void
     {
         self::$useDevelopmentStorageSetting = self::setting(
             Resources::USE_DEVELOPMENT_STORAGE_NAME,
@@ -74,6 +83,7 @@ class StorageServiceSettings extends ServiceSettings
                 if ($isValidBase64String) {
                     return true;
                 }
+
                 throw new \RuntimeException(
                     sprintf(Resources::INVALID_ACCOUNT_KEY_FORMAT, $key),
                 );
@@ -143,30 +153,8 @@ class StorageServiceSettings extends ServiceSettings
      *                                          file endpoint.
      * @param string $sas                       The storage service SAS token.
      */
-    public function __construct(
-        $name,
-        $key,
-        $blobEndpointUri,
-        $queueEndpointUri,
-        $tableEndpointUri,
-        $fileEndpointUri,
-        $blobSecondaryEndpointUri = null,
-        $queueSecondaryEndpointUri = null,
-        $tableSecondaryEndpointUri = null,
-        $fileSecondaryEndpointUri = null,
-        $sas = null,
-    ) {
-        $this->name = $name;
-        $this->key = $key;
-        $this->sas = $sas;
-        $this->blobEndpointUri = $blobEndpointUri;
-        $this->queueEndpointUri = $queueEndpointUri;
-        $this->tableEndpointUri = $tableEndpointUri;
-        $this->fileEndpointUri = $fileEndpointUri;
-        $this->blobSecondaryEndpointUri = $blobSecondaryEndpointUri;
-        $this->queueSecondaryEndpointUri = $queueSecondaryEndpointUri;
-        $this->tableSecondaryEndpointUri = $tableSecondaryEndpointUri;
-        $this->fileSecondaryEndpointUri = $fileSecondaryEndpointUri;
+    public function __construct(private $name, private $key, private $blobEndpointUri, private $queueEndpointUri, private $tableEndpointUri, private $fileEndpointUri, private $blobSecondaryEndpointUri = null, private $queueSecondaryEndpointUri = null, private $tableSecondaryEndpointUri = null, private $fileSecondaryEndpointUri = null, private $sas = null)
+    {
     }
 
     /**
@@ -177,7 +165,7 @@ class StorageServiceSettings extends ServiceSettings
      *
      * @return StorageServiceSettings
      */
-    private static function getDevelopmentStorageAccount($proxyUri)
+    private static function getDevelopmentStorageAccount($proxyUri): StorageServiceSettings
     {
         if (null === $proxyUri) {
             return self::developmentStorageAccount();
@@ -203,7 +191,7 @@ class StorageServiceSettings extends ServiceSettings
      *
      * @return StorageServiceSettings
      */
-    public static function developmentStorageAccount()
+    public static function developmentStorageAccount(): StorageServiceSettings
     {
         if (null === self::$devStoreAccount) {
             self::$devStoreAccount = self::getDevelopmentStorageAccount(
@@ -232,13 +220,16 @@ class StorageServiceSettings extends ServiceSettings
         $dnsPrefix,
         $dnsSuffix = null,
         $isSecondary = false,
-    ) {
+    ): string
+    {
         if ($isSecondary) {
             $accountName .= Resources::SECONDARY_STRING;
         }
+
         if ($dnsSuffix === null) {
             $dnsSuffix = Resources::DEFAULT_ENDPOINT_SUFFIX;
         }
+
         return sprintf(
             Resources::SERVICE_URI_FORMAT,
             $scheme,
@@ -272,7 +263,8 @@ class StorageServiceSettings extends ServiceSettings
         $queueSecondaryEndpointUri = null,
         $tableSecondaryEndpointUri = null,
         $fileSecondaryEndpointUri = null,
-    ) {
+    ): StorageServiceSettings
+    {
         $blobEndpointUri = Utilities::tryGetValueInsensitive(
             Resources::BLOB_ENDPOINT_NAME,
             $settings,
@@ -328,7 +320,7 @@ class StorageServiceSettings extends ServiceSettings
      *
      * @return StorageServiceSettings
      */
-    public static function createFromConnectionString($connectionString)
+    public static function createFromConnectionString($connectionString): ?StorageServiceSettings
     {
         $tokenizedSettings = self::parseAndValidateKeys($connectionString);
 
@@ -469,6 +461,7 @@ class StorageServiceSettings extends ServiceSettings
         }
 
         self::noMatch($connectionString);
+        return null;
     }
 
     /**
@@ -480,7 +473,7 @@ class StorageServiceSettings extends ServiceSettings
      *
      * @return StorageServiceSettings
      */
-    public static function createFromConnectionStringForTokenCredential($connectionString)
+    public static function createFromConnectionStringForTokenCredential($connectionString): StorageServiceSettings
     {
         // Explicit case for AAD token, Connection string could only have account
         // name.
@@ -560,7 +553,7 @@ class StorageServiceSettings extends ServiceSettings
      *
      * @return string
      */
-    public function getName()
+    public function getName(): string
     {
         return $this->name;
     }
@@ -570,7 +563,7 @@ class StorageServiceSettings extends ServiceSettings
      *
      * @return string
      */
-    public function getKey()
+    public function getKey(): string
     {
         return $this->key;
     }
@@ -580,7 +573,7 @@ class StorageServiceSettings extends ServiceSettings
      *
      * @return bool
      */
-    public function hasSasToken()
+    public function hasSasToken(): bool
     {
         return !empty($this->sas);
     }
@@ -590,7 +583,7 @@ class StorageServiceSettings extends ServiceSettings
      *
      * @return string
      */
-    public function getSasToken()
+    public function getSasToken(): ?string
     {
         return $this->sas;
     }
@@ -600,7 +593,7 @@ class StorageServiceSettings extends ServiceSettings
      *
      * @return string
      */
-    public function getBlobEndpointUri()
+    public function getBlobEndpointUri(): string
     {
         return $this->blobEndpointUri;
     }
@@ -610,7 +603,7 @@ class StorageServiceSettings extends ServiceSettings
      *
      * @return string
      */
-    public function getQueueEndpointUri()
+    public function getQueueEndpointUri(): string
     {
         return $this->queueEndpointUri;
     }
@@ -620,7 +613,7 @@ class StorageServiceSettings extends ServiceSettings
      *
      * @return string
      */
-    public function getTableEndpointUri()
+    public function getTableEndpointUri(): string
     {
         return $this->tableEndpointUri;
     }
@@ -630,7 +623,7 @@ class StorageServiceSettings extends ServiceSettings
      *
      * @return string
      */
-    public function getFileEndpointUri()
+    public function getFileEndpointUri(): string
     {
         return $this->fileEndpointUri;
     }
@@ -640,7 +633,7 @@ class StorageServiceSettings extends ServiceSettings
      *
      * @return string
      */
-    public function getBlobSecondaryEndpointUri()
+    public function getBlobSecondaryEndpointUri(): ?string
     {
         return $this->blobSecondaryEndpointUri;
     }
@@ -650,7 +643,7 @@ class StorageServiceSettings extends ServiceSettings
      *
      * @return string
      */
-    public function getQueueSecondaryEndpointUri()
+    public function getQueueSecondaryEndpointUri(): ?string
     {
         return $this->queueSecondaryEndpointUri;
     }
@@ -660,7 +653,7 @@ class StorageServiceSettings extends ServiceSettings
      *
      * @return string
      */
-    public function getTableSecondaryEndpointUri()
+    public function getTableSecondaryEndpointUri(): ?string
     {
         return $this->tableSecondaryEndpointUri;
     }
@@ -670,7 +663,7 @@ class StorageServiceSettings extends ServiceSettings
      *
      * @return string
      */
-    public function getFileSecondaryEndpointUri()
+    public function getFileSecondaryEndpointUri(): ?string
     {
         return $this->fileSecondaryEndpointUri;
     }

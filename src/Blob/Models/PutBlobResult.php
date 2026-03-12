@@ -7,10 +7,13 @@ use AzureOSS\Storage\Common\Internal\Utilities;
 
 class PutBlobResult
 {
-    private $contentMD5;
-    private $etag;
-    private $lastModified;
-    private $requestServerEncrypted;
+    private string $contentMD5;
+
+    private string $etag;
+
+    private \DateTime $lastModified;
+
+    private bool $requestServerEncrypted;
 
     /**
      * Creates PutBlobResult object from the response of the put blob request.
@@ -21,7 +24,7 @@ class PutBlobResult
      *
      * @return PutBlobResult
      */
-    public static function create(array $headers)
+    public static function create(array $headers): PutBlobResult
     {
         $result = new PutBlobResult();
 
@@ -65,7 +68,7 @@ class PutBlobResult
      *
      * @return string
      */
-    public function getETag()
+    public function getETag(): string
     {
         return $this->etag;
     }
@@ -75,7 +78,7 @@ class PutBlobResult
      *
      * @param string $etag value.
      */
-    protected function setETag($etag)
+    protected function setETag($etag): void
     {
         $this->etag = $etag;
     }
@@ -85,7 +88,7 @@ class PutBlobResult
      *
      * @return \DateTime
      */
-    public function getLastModified()
+    public function getLastModified(): \DateTime
     {
         return $this->lastModified;
     }
@@ -95,7 +98,7 @@ class PutBlobResult
      *
      * @param \DateTime $lastModified value.
      */
-    protected function setLastModified(\DateTime $lastModified)
+    protected function setLastModified(\DateTime $lastModified): void
     {
         $this->lastModified = $lastModified;
     }
@@ -105,7 +108,7 @@ class PutBlobResult
      *
      * @return string
      */
-    public function getContentMD5()
+    public function getContentMD5(): string
     {
         return $this->contentMD5;
     }
@@ -115,7 +118,7 @@ class PutBlobResult
      *
      * @param string $contentMD5 conent MD5 as a string.
      */
-    protected function setContentMD5($contentMD5)
+    protected function setContentMD5($contentMD5): void
     {
         $this->contentMD5 = $contentMD5;
     }
@@ -125,7 +128,7 @@ class PutBlobResult
      *
      * @return bool
      */
-    public function getRequestServerEncrypted()
+    public function getRequestServerEncrypted(): bool
     {
         return $this->requestServerEncrypted;
     }
@@ -135,7 +138,7 @@ class PutBlobResult
      *
      * @param bool $requestServerEncrypted
      */
-    public function setRequestServerEncrypted($requestServerEncrypted)
+    public function setRequestServerEncrypted($requestServerEncrypted): void
     {
         $this->requestServerEncrypted = $requestServerEncrypted;
     }

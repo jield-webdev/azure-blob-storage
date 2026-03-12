@@ -4,20 +4,22 @@ namespace AzureOSS\Storage\Common\Internal;
 
 class ConnectionStringSource
 {
-    private static $_defaultSources;
-    private static $_isInitialized;
-    public const ENVIRONMENT_SOURCE = 'environment_source';
+    private static array $_defaultSources;
+
+    private static bool $_isInitialized;
+
+    public const string ENVIRONMENT_SOURCE = 'environment_source';
 
     /**
      * Initializes the default sources.
      */
-    private static function _init()
+    private static function _init(): void
     {
         if (!self::$_isInitialized) {
             self::$_defaultSources = [
-                self::ENVIRONMENT_SOURCE => [__CLASS__, 'environmentSource'],
+                self::ENVIRONMENT_SOURCE => self::environmentSource(...),
             ];
-            self::$_isInitialized = true;
+            self::$_isInitialized  = true;
         }
     }
 
@@ -28,7 +30,7 @@ class ConnectionStringSource
      *
      * @return string
      */
-    public static function environmentSource($key)
+    public static function environmentSource($key): string
     {
         Validate::canCastAsString($key, 'key');
 
@@ -40,7 +42,7 @@ class ConnectionStringSource
      *
      * @return array
      */
-    public static function getDefaultSources()
+    public static function getDefaultSources(): array
     {
         self::_init();
         return self::$_defaultSources;

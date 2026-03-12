@@ -11,19 +11,9 @@ use GuzzleHttp\Psr7\Request;
 class SharedKeyAuthScheme implements IAuthScheme
 {
     /**
-     * The account name
-     */
-    protected $accountName;
-
-    /**
-     * The account key
-     */
-    protected $accountKey;
-
-    /**
      * The included headers
      */
-    protected $includedHeaders;
+    protected array $includedHeaders = [];
 
     /**
      * Constructor.
@@ -33,12 +23,8 @@ class SharedKeyAuthScheme implements IAuthScheme
      *
      * @return SharedKeyAuthScheme
      */
-    public function __construct($accountName, $accountKey)
+    public function __construct(protected $accountName, protected $accountKey)
     {
-        $this->accountKey = $accountKey;
-        $this->accountName = $accountName;
-
-        $this->includedHeaders = [];
         $this->includedHeaders[] = Resources::CONTENT_ENCODING;
         $this->includedHeaders[] = Resources::CONTENT_LANGUAGE;
         $this->includedHeaders[] = Resources::CONTENT_LENGTH;
@@ -70,7 +56,8 @@ class SharedKeyAuthScheme implements IAuthScheme
         $url,
         array $queryParams,
         $httpMethod,
-    ) {
+    ): string
+    {
         $canonicalizedHeaders = $this->computeCanonicalizedHeaders($headers);
 
         $canonicalizedResource = $this->computeCanonicalizedResource(
@@ -111,7 +98,8 @@ class SharedKeyAuthScheme implements IAuthScheme
         $url,
         array $queryParams,
         $httpMethod,
-    ) {
+    ): string
+    {
         $signature = $this->computeSignature(
             $headers,
             $url,
@@ -120,7 +108,7 @@ class SharedKeyAuthScheme implements IAuthScheme
         );
 
         return 'SharedKey ' . $this->accountName . ':' . base64_encode(
-            hash_hmac('sha256', $signature, base64_decode($this->accountKey, true), true),
+            hash_hmac('sha256', $signature, base64_decode((string) $this->accountKey, true), true),
         );
     }
 
@@ -134,7 +122,7 @@ class SharedKeyAuthScheme implements IAuthScheme
      *
      * @return array
      */
-    protected function computeCanonicalizedHeaders($headers)
+    protected function computeCanonicalizedHeaders($headers): array
     {
         $canonicalizedHeaders = [];
         $normalizedHeaders = [];
@@ -186,7 +174,7 @@ class SharedKeyAuthScheme implements IAuthScheme
      *
      * @return string
      */
-    protected function computeCanonicalizedResourceForTable($url, $queryParams)
+    protected function computeCanonicalizedResourceForTable($url, $queryParams): string
     {
         $queryParams = array_change_key_case($queryParams);
 
@@ -219,7 +207,7 @@ class SharedKeyAuthScheme implements IAuthScheme
      *
      * @return string
      */
-    protected function computeCanonicalizedResource($url, $queryParams)
+    protected function computeCanonicalizedResource($url, $queryParams): string
     {
         $queryParams = array_change_key_case($queryParams);
 
@@ -234,7 +222,7 @@ class SharedKeyAuthScheme implements IAuthScheme
         //    parameter if it exists.
         // 4. Sort the query parameters lexicographically by parameter name, in
         //    ascending order.
-        if (count($queryParams) > 0) {
+        if ($queryParams !== []) {
             ksort($queryParams);
         }
 
@@ -263,7 +251,7 @@ class SharedKeyAuthScheme implements IAuthScheme
      *
      * @return \GuzzleHttp\Psr7\Request
      */
-    public function signRequest(Request $request)
+    public function signRequest(Request $request): Request
     {
         $requestHeaders = HttpFormatter::formatHeaders($request->getHeaders());
 

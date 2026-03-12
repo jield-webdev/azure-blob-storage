@@ -13,6 +13,7 @@ use Psr\Http\Message\ResponseInterface;
 class RetryMiddleware extends MiddlewareBase
 {
     private $intervalCalculator;
+
     private $decider;
 
     public function __construct(
@@ -32,13 +33,15 @@ class RetryMiddleware extends MiddlewareBase
      *
      * @return callable
      */
-    protected function onFulfilled(RequestInterface $request, array $options)
+    #[\Override]
+    protected function onFulfilled(RequestInterface $request, array $options): callable
     {
         return function (ResponseInterface $response) use ($request, $options) {
             $isSecondary = Utilities::requestSentToSecondary($request, $options);
             if (!isset($options['retries'])) {
                 $options['retries'] = 0;
             }
+
             if (call_user_func(
                 $this->decider,
                 $options['retries'],
@@ -49,6 +52,7 @@ class RetryMiddleware extends MiddlewareBase
             )) {
                 return $this->retry($request, $options, $response);
             }
+
             //Add the header that indicates the endpoint to be used if
             //continuation token is used for subsequent request.
             if ($isSecondary) {
@@ -62,6 +66,7 @@ class RetryMiddleware extends MiddlewareBase
                     LocationMode::PRIMARY_ONLY,
                 );
             }
+
             return $response;
         };
     }
@@ -75,7 +80,8 @@ class RetryMiddleware extends MiddlewareBase
      *
      * @return callable
      */
-    protected function onRejected(RequestInterface $request, array $options)
+    #[\Override]
+    protected function onRejected(RequestInterface $request, array $options): callable
     {
         return function ($reason) use ($request, $options) {
             $isSecondary = Utilities::requestSentToSecondary($request, $options);
@@ -93,6 +99,7 @@ class RetryMiddleware extends MiddlewareBase
             )) {
                 return $this->retry($request, $options);
             }
+
             return new RejectedPromise($reason);
         };
     }
@@ -110,7 +117,8 @@ class RetryMiddleware extends MiddlewareBase
         RequestInterface $request,
         array $options,
         ?ResponseInterface $response = null,
-    ) {
+    ): callable
+    {
         $options['delay'] = call_user_func(
             $this->intervalCalculator,
             ++$options['retries'],
@@ -136,13 +144,14 @@ class RetryMiddleware extends MiddlewareBase
                 }
 
                 //substitute the uri.
-                if ((string) $request->getUri() == (string) $primaryUri) {
+                if ((string) $request->getUri() === (string) $primaryUri) {
                     $request = $request->withUri($secondaryUri);
-                } elseif ((string) $request->getUri() == (string) $secondaryUri) {
+                } elseif ((string) $request->getUri() === (string) $secondaryUri) {
                     $request = $request->withUri($primaryUri);
                 }
             }
         }
+
         $handler = $options[Resources::ROS_HANDLER];
 
         return \call_user_func($handler, $request, $options);

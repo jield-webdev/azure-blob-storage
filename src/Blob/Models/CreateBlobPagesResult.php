@@ -8,11 +8,15 @@ use AzureOSS\Storage\Common\Internal\Validate;
 
 class CreateBlobPagesResult
 {
-    private $contentMD5;
-    private $etag;
-    private $lastModified;
-    private $requestServerEncrypted;
-    private $sequenceNumber;
+    private string $contentMD5;
+
+    private string $etag;
+
+    private \DateTime $lastModified;
+
+    private bool $requestServerEncrypted;
+
+    private int $sequenceNumber;
 
     /**
      * Creates CreateBlobPagesResult object from $parsed response in array
@@ -24,13 +28,14 @@ class CreateBlobPagesResult
      *
      * @return CreateBlobPagesResult
      */
-    public static function create(array $headers)
+    public static function create(array $headers): CreateBlobPagesResult
     {
         $result = new CreateBlobPagesResult();
         $clean = array_change_key_case($headers);
 
         $date = $clean[Resources::LAST_MODIFIED];
         $date = Utilities::rfc1123ToDateTime($date);
+
         $result->setETag($clean[Resources::ETAG]);
         $result->setLastModified($date);
 
@@ -63,9 +68,9 @@ class CreateBlobPagesResult
     /**
      * Gets blob lastModified.
      *
-     * @return \DateTime.
+     * @return \DateTime
      */
-    public function getLastModified()
+    public function getLastModified(): \DateTime
     {
         return $this->lastModified;
     }
@@ -75,7 +80,7 @@ class CreateBlobPagesResult
      *
      * @param \DateTime $lastModified value.
      */
-    protected function setLastModified($lastModified)
+    protected function setLastModified($lastModified): void
     {
         Validate::isDate($lastModified);
         $this->lastModified = $lastModified;
@@ -86,7 +91,7 @@ class CreateBlobPagesResult
      *
      * @return string
      */
-    public function getETag()
+    public function getETag(): string
     {
         return $this->etag;
     }
@@ -96,7 +101,7 @@ class CreateBlobPagesResult
      *
      * @param string $etag value.
      */
-    protected function setETag($etag)
+    protected function setETag($etag): void
     {
         Validate::canCastAsString($etag, 'etag');
         $this->etag = $etag;
@@ -107,7 +112,7 @@ class CreateBlobPagesResult
      *
      * @return string
      */
-    public function getContentMD5()
+    public function getContentMD5(): string
     {
         return $this->contentMD5;
     }
@@ -117,7 +122,7 @@ class CreateBlobPagesResult
      *
      * @param string $contentMD5 value.
      */
-    protected function setContentMD5($contentMD5)
+    protected function setContentMD5($contentMD5): void
     {
         $this->contentMD5 = $contentMD5;
     }
@@ -127,7 +132,7 @@ class CreateBlobPagesResult
      *
      * @return bool
      */
-    public function getRequestServerEncrypted()
+    public function getRequestServerEncrypted(): bool
     {
         return $this->requestServerEncrypted;
     }
@@ -137,7 +142,7 @@ class CreateBlobPagesResult
      *
      * @param bool $requestServerEncrypted
      */
-    public function setRequestServerEncrypted($requestServerEncrypted)
+    public function setRequestServerEncrypted($requestServerEncrypted): void
     {
         $this->requestServerEncrypted = $requestServerEncrypted;
     }
@@ -147,7 +152,7 @@ class CreateBlobPagesResult
      *
      * @return int
      */
-    public function getSequenceNumber()
+    public function getSequenceNumber(): int
     {
         return $this->sequenceNumber;
     }
@@ -157,7 +162,7 @@ class CreateBlobPagesResult
      *
      * @param int $sequenceNumber value.
      */
-    protected function setSequenceNumber($sequenceNumber)
+    protected function setSequenceNumber($sequenceNumber): void
     {
         Validate::isInteger($sequenceNumber, 'sequenceNumber');
         $this->sequenceNumber = $sequenceNumber;

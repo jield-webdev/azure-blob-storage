@@ -7,9 +7,11 @@ use AzureOSS\Storage\Common\Internal\Utilities;
 
 class CreateBlobSnapshotResult
 {
-    private $_snapshot;
-    private $_etag;
-    private $_lastModified;
+    private string $_snapshot;
+
+    private string $_etag;
+
+    private \DateTime $_lastModified;
 
     /**
      * Creates CreateBlobSnapshotResult object from the response of the
@@ -21,7 +23,7 @@ class CreateBlobSnapshotResult
      *
      * @return CreateBlobSnapshotResult
      */
-    public static function create(array $headers)
+    public static function create(array $headers): CreateBlobSnapshotResult
     {
         $result = new CreateBlobSnapshotResult();
         $headerWithLowerCaseKey = array_change_key_case($headers);
@@ -44,7 +46,7 @@ class CreateBlobSnapshotResult
      *
      * @return string
      */
-    public function getSnapshot()
+    public function getSnapshot(): string
     {
         return $this->_snapshot;
     }
@@ -54,7 +56,7 @@ class CreateBlobSnapshotResult
      *
      * @param string $snapshot value.
      */
-    protected function setSnapshot($snapshot)
+    protected function setSnapshot($snapshot): void
     {
         $this->_snapshot = $snapshot;
     }
@@ -64,7 +66,7 @@ class CreateBlobSnapshotResult
      *
      * @return string
      */
-    public function getETag()
+    public function getETag(): string
     {
         return $this->_etag;
     }
@@ -74,7 +76,7 @@ class CreateBlobSnapshotResult
      *
      * @param string $etag value.
      */
-    protected function setETag($etag)
+    protected function setETag($etag): void
     {
         $this->_etag = $etag;
     }
@@ -84,7 +86,7 @@ class CreateBlobSnapshotResult
      *
      * @return \DateTime
      */
-    public function getLastModified()
+    public function getLastModified(): \DateTime
     {
         return $this->_lastModified;
     }
@@ -94,7 +96,7 @@ class CreateBlobSnapshotResult
      *
      * @param \DateTime $lastModified value.
      */
-    protected function setLastModified($lastModified)
+    protected function setLastModified($lastModified): void
     {
         $this->_lastModified = $lastModified;
     }

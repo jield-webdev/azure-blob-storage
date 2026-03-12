@@ -3,27 +3,27 @@
 namespace AzureOSS\Storage\Common\Internal;
 
 use AzureOSS\Storage\Common\Internal\Serialization\ISerializer;
+use AzureOSS\Storage\Common\Middlewares\IMiddleware;
 
 class RestProxy
 {
     /**
      * @var array
      */
-    private $middlewares;
+    private array $middlewares = [];
 
     /**
-     * @var Serialization\ISerializer
+     * @var ISerializer|null
      */
-    protected $dataSerializer;
+    protected ?ISerializer $dataSerializer;
 
     /**
      * Initializes new RestProxy object.
      *
      * @param ISerializer|null $dataSerializer The data serializer.
      */
-    public function __construct(?Serialization\ISerializer $dataSerializer = null)
+    public function __construct(?ISerializer $dataSerializer = null)
     {
-        $this->middlewares    = [];
         $this->dataSerializer = $dataSerializer;
         //For logging the request and responses.
         // $this->middlewares[] = new HistoryMiddleware('.\\messages.log');
@@ -34,7 +34,7 @@ class RestProxy
      *
      * @return array
      */
-    public function getMiddlewares()
+    public function getMiddlewares(): array
     {
         return $this->middlewares;
     }
@@ -45,7 +45,7 @@ class RestProxy
      *
      * @param callable|IMiddleware $middleware the middleware to be added.
      */
-    public function pushMiddleware($middleware)
+    public function pushMiddleware(callable|IMiddleware $middleware): void
     {
         $this->middlewares[] = $middleware;
     }
@@ -59,7 +59,7 @@ class RestProxy
      * @param string $key The query variable name.
      * @param string $value The query variable value.
      */
-    protected function addOptionalQueryParam(array &$queryParameters, $key, $value)
+    protected function addOptionalQueryParam(array &$queryParameters, $key, $value): void
     {
         Validate::isArray($queryParameters, 'queryParameters');
         Validate::canCastAsString($key, 'key');
@@ -79,7 +79,7 @@ class RestProxy
      * @param string $key The HTTP header name.
      * @param string $value The HTTP header value.
      */
-    protected function addOptionalHeader(array &$headers, $key, $value)
+    protected function addOptionalHeader(array &$headers, $key, $value): void
     {
         Validate::isArray($headers, 'headers');
         Validate::canCastAsString($key, 'key');

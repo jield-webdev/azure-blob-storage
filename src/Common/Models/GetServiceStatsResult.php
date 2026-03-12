@@ -7,8 +7,9 @@ use AzureOSS\Storage\Common\Internal\Utilities;
 
 class GetServiceStatsResult
 {
-    private $status;
-    private $lastSyncTime;
+    private string $status;
+
+    private \DateTime $lastSyncTime;
 
     /**
      * Creates object from $parsedResponse.
@@ -19,7 +20,7 @@ class GetServiceStatsResult
      *
      * @return \AzureOSS\Storage\Common\Models\GetServiceStatsResult
      */
-    public static function create(array $parsedResponse)
+    public static function create(array $parsedResponse): GetServiceStatsResult
     {
         $result = new GetServiceStatsResult();
         if (Utilities::arrayKeyExistsInsensitive(
@@ -51,7 +52,7 @@ class GetServiceStatsResult
      *
      * @return string
      */
-    public function getStatus()
+    public function getStatus(): string
     {
         return $this->status;
     }
@@ -61,7 +62,7 @@ class GetServiceStatsResult
      *
      * @return \DateTime
      */
-    public function getLastSyncTime()
+    public function getLastSyncTime(): \DateTime
     {
         return $this->lastSyncTime;
     }
@@ -69,7 +70,7 @@ class GetServiceStatsResult
     /**
      * Sets status of the result.
      */
-    protected function setStatus($status)
+    protected function setStatus($status): void
     {
         $this->status = $status;
     }
@@ -77,7 +78,7 @@ class GetServiceStatsResult
     /**
      * Sets the last sync time.
      */
-    protected function setLastSyncTime(\DateTime $lastSyncTime)
+    protected function setLastSyncTime(\DateTime $lastSyncTime): void
     {
         $this->lastSyncTime = $lastSyncTime;
     }

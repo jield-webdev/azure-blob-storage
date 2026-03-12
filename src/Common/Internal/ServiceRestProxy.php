@@ -18,11 +18,14 @@ use Psr\Http\Message\ResponseInterface;
 
 class ServiceRestProxy extends RestProxy
 {
-    private $accountName;
-    private $psrPrimaryUri;
-    private $psrSecondaryUri;
-    private $options;
-    private $client;
+
+    private Uri $psrPrimaryUri;
+
+    private Uri $psrSecondaryUri;
+
+    private array $options;
+
+    private Client $client;
 
     /**
      * Initializes new ServiceRestProxy object.
@@ -38,7 +41,7 @@ class ServiceRestProxy extends RestProxy
     public function __construct(
         $primaryUri,
         $secondaryUri,
-        $accountName,
+        private $accountName,
         array $options = [],
     ) {
         $primaryUri = Utilities::appendDelimiter($primaryUri, '/');
@@ -46,12 +49,10 @@ class ServiceRestProxy extends RestProxy
 
         $dataSerializer = new XmlSerializer();
         parent::__construct($dataSerializer);
-
-        $this->accountName = $accountName;
         $this->psrPrimaryUri = new Uri($primaryUri);
         $this->psrSecondaryUri = new Uri($secondaryUri);
         $this->options = array_merge(['http' => []], $options);
-        $this->client = self::createClient($this->options['http']);
+        $this->client = $this->createClient($this->options['http']);
     }
 
     /**
@@ -61,7 +62,7 @@ class ServiceRestProxy extends RestProxy
      *
      * @return Client
      */
-    private static function createClient(array $options)
+    private function createClient(array $options): Client
     {
         $verify = true;
         //Disable SSL if proxy has been set, and set the proxy in the client.
@@ -103,7 +104,7 @@ class ServiceRestProxy extends RestProxy
      *
      * @return string
      */
-    public function getAccountName()
+    public function getAccountName(): string
     {
         return $this->accountName;
     }
@@ -115,7 +116,7 @@ class ServiceRestProxy extends RestProxy
      *
      * @return MiddlewareStack
      */
-    protected function createMiddlewareStack(ServiceOptions $serviceOptions)
+    protected function createMiddlewareStack(ServiceOptions $serviceOptions): MiddlewareStack
     {
         //If handler stack is not defined by the user, create a default
         //middleware stack.
@@ -171,7 +172,8 @@ class ServiceRestProxy extends RestProxy
         callable $generator,
         $statusCode,
         ServiceOptions $options,
-    ) {
+    ): \GuzzleHttp\Promise\Promise|\GuzzleHttp\Promise\PromiseInterface
+    {
         $client = $this->client;
         $middlewareStack = $this->createMiddlewareStack($options);
 
@@ -179,6 +181,7 @@ class ServiceRestProxy extends RestProxy
             if ($request->getMethod() == 'HEAD') {
                 $options['decode_content'] = false;
             }
+
             return $client->sendAsync($request, $options);
         };
 
@@ -237,7 +240,8 @@ class ServiceRestProxy extends RestProxy
         $path,
         $locationMode,
         $body = Resources::EMPTY_STRING,
-    ) {
+    ): Request
+    {
         if (
             $locationMode == LocationMode::SECONDARY_ONLY
             || $locationMode == LocationMode::SECONDARY_THEN_PRIMARY
@@ -252,12 +256,9 @@ class ServiceRestProxy extends RestProxy
             $exPath = $uri->getPath();
             if ($exPath != '') {
                 //Remove the duplicated slash in the path.
-                if ($path != '' && $path[0] == '/') {
-                    $path = $exPath . substr($path, 1);
-                } else {
-                    $path = $exPath . $path;
-                }
+                $path = $path != '' && $path[0] == '/' ? $exPath . substr($path, 1) : $exPath . $path;
             }
+
             $uri = $uri->withPath($path);
         }
 
@@ -290,6 +291,7 @@ class ServiceRestProxy extends RestProxy
         if ($bodySize > 0) {
             $request = $request->withHeader('content-length', $bodySize);
         }
+
         return $request;
     }
 
@@ -316,10 +318,12 @@ class ServiceRestProxy extends RestProxy
         $expected = Resources::STATUS_OK,
         $body = Resources::EMPTY_STRING,
         ?ServiceOptions $serviceOptions = null,
-    ) {
+    ): \GuzzleHttp\Promise\PromiseInterface
+    {
         if ($serviceOptions == null) {
             $serviceOptions = new ServiceOptions();
         }
+
         $this->addOptionalQueryParam(
             $queryParams,
             Resources::QP_TIMEOUT,
@@ -340,9 +344,7 @@ class ServiceRestProxy extends RestProxy
 
         $middlewareStack = $this->createMiddlewareStack($serviceOptions);
 
-        $sendAsync = static function ($request, $options) use ($client) {
-            return $client->sendAsync($request, $options);
-        };
+        $sendAsync = (static fn($request, $options) => $client->sendAsync($request, $options));
 
         $handler = $middlewareStack->apply($sendAsync);
 
@@ -367,9 +369,7 @@ class ServiceRestProxy extends RestProxy
                     $requestOptions[Resources::ROS_LOCATION_MODE],
                 );
             },
-            function ($reason) use ($expected) {
-                return $this->onRejected($reason, $expected);
-            },
+            fn($reason) => $this->onRejected($reason, $expected),
         );
     }
 
@@ -379,14 +379,16 @@ class ServiceRestProxy extends RestProxy
      *
      * @return ResponseInterface
      */
-    protected function onRejected($reason, $expected)
+    protected function onRejected($reason, $expected): ResponseInterface
     {
         if (!($reason instanceof \Exception)) {
             throw new \RuntimeException($reason);
         }
+
         if (!($reason instanceof RequestException)) {
             throw $reason;
         }
+
         $response = $reason->getResponse();
         if ($response != null) {
             self::throwIfError(
@@ -397,6 +399,7 @@ class ServiceRestProxy extends RestProxy
             //if could not get response but promise rejected, throw reason.
             throw $reason;
         }
+
         return $response;
     }
 
@@ -411,19 +414,9 @@ class ServiceRestProxy extends RestProxy
      *
      * @return array
      */
-    protected function generateRequestOptions(
-        ServiceOptions $serviceOptions,
-        callable $handler,
-    ) {
-        $result = [];
-        $result[Resources::ROS_LOCATION_MODE] = $serviceOptions->getLocationMode();
-        $result[Resources::ROS_STREAM] = $serviceOptions->getIsStreaming();
-        $result[Resources::ROS_DECODE_CONTENT] = $serviceOptions->getDecodeContent();
-        $result[Resources::ROS_HANDLER] = $handler;
-        $result[Resources::ROS_SECONDARY_URI] = $this->getPsrSecondaryUri();
-        $result[Resources::ROS_PRIMARY_URI] = $this->getPsrPrimaryUri();
-
-        return $result;
+    protected function generateRequestOptions(ServiceOptions $serviceOptions, callable $handler): array
+    {
+        return [Resources::ROS_LOCATION_MODE => $serviceOptions->getLocationMode(), Resources::ROS_STREAM => $serviceOptions->getIsStreaming(), Resources::ROS_DECODE_CONTENT => $serviceOptions->getDecodeContent(), Resources::ROS_HANDLER => $handler, Resources::ROS_SECONDARY_URI => $this->getPsrSecondaryUri(), Resources::ROS_PRIMARY_URI => $this->getPsrPrimaryUri()];
     }
 
     /**
@@ -433,7 +426,7 @@ class ServiceRestProxy extends RestProxy
      *
      * @return \GuzzleHttp\Psr7\Response
      */
-    protected function sendContext(HttpCallContext $context)
+    protected function sendContext(HttpCallContext $context): Psr7\Response
     {
         return $this->sendContextAsync($context)->wait();
     }
@@ -445,7 +438,7 @@ class ServiceRestProxy extends RestProxy
      *
      * @return \GuzzleHttp\Promise\PromiseInterface
      */
-    protected function sendContextAsync(HttpCallContext $context)
+    protected function sendContextAsync(HttpCallContext $context): \GuzzleHttp\Promise\PromiseInterface
     {
         return $this->sendAsync(
             $context->getMethod(),
@@ -467,7 +460,7 @@ class ServiceRestProxy extends RestProxy
      *
      * @throws ServiceException
      */
-    public static function throwIfError(ResponseInterface $response, $expected)
+    public static function throwIfError(ResponseInterface $response, $expected): void
     {
         $expectedStatusCodes = is_array($expected) ? $expected : [$expected];
 
@@ -489,7 +482,8 @@ class ServiceRestProxy extends RestProxy
         array $postParameters,
         $key,
         $value,
-    ) {
+    ): array
+    {
         Validate::isArray($postParameters, 'postParameters');
         $postParameters[$key] = $value;
         return $postParameters;
@@ -502,7 +496,7 @@ class ServiceRestProxy extends RestProxy
      *
      * @return string
      */
-    public static function groupQueryValues(array $values)
+    public static function groupQueryValues(array $values): string
     {
         Validate::isArray($values, 'values');
         $joined = Resources::EMPTY_STRING;
@@ -526,7 +520,7 @@ class ServiceRestProxy extends RestProxy
      *
      * @return array
      */
-    protected function addMetadataHeaders(array $headers, ?array $metadata = null)
+    protected function addMetadataHeaders(array $headers, ?array $metadata = null): array
     {
         Utilities::validateMetadata($metadata);
 
@@ -541,7 +535,7 @@ class ServiceRestProxy extends RestProxy
      *
      * @return array
      */
-    public function generateMetadataHeaders(?array $metadata = null)
+    public function generateMetadataHeaders(?array $metadata = null): array
     {
         $metadataHeaders = [];
 
@@ -549,8 +543,8 @@ class ServiceRestProxy extends RestProxy
             foreach ($metadata as $key => $value) {
                 $headerName = Resources::X_MS_META_HEADER_PREFIX;
                 if (
-                    strpos($value, "\r") !== false
-                    || strpos($value, "\n") !== false
+                    str_contains((string) $value, "\r")
+                    || str_contains((string) $value, "\n")
                 ) {
                     throw new \InvalidArgumentException(Resources::INVALID_META_MSG);
                 }
@@ -569,7 +563,7 @@ class ServiceRestProxy extends RestProxy
      *
      * @return Uri
      */
-    public function getPsrPrimaryUri()
+    public function getPsrPrimaryUri(): Uri
     {
         return $this->psrPrimaryUri;
     }
@@ -579,7 +573,7 @@ class ServiceRestProxy extends RestProxy
      *
      * @return Uri
      */
-    public function getPsrSecondaryUri()
+    public function getPsrSecondaryUri(): Uri
     {
         return $this->psrSecondaryUri;
     }
@@ -592,11 +586,13 @@ class ServiceRestProxy extends RestProxy
     private static function addLocationHeaderToResponse(
         ResponseInterface $response,
         $locationMode,
-    ) {
+    ): ResponseInterface
+    {
         //If the response already has this header, return itself.
         if ($response->hasHeader(Resources::X_MS_CONTINUATION_LOCATION_MODE)) {
             return $response;
         }
+
         //Otherwise, add the header that indicates the endpoint to be used if
         //continuation token is used for subsequent request. Notice that if the
         //response does not have location header set at the moment, it means
@@ -620,6 +616,7 @@ class ServiceRestProxy extends RestProxy
                 $locationMode,
             );
         }
+
         return $response;
     }
 }

@@ -7,12 +7,17 @@ use AzureOSS\Storage\Common\Internal\Utilities;
 
 class AppendBlockResult
 {
-    private $appendOffset;
-    private $committedBlockCount;
-    private $contentMD5;
-    private $etag;
-    private $lastModified;
-    private $requestServerEncrypted;
+    private int $appendOffset;
+
+    private int $committedBlockCount;
+
+    private string $contentMD5;
+
+    private string $etag;
+
+    private \DateTime $lastModified;
+
+    private bool $requestServerEncrypted;
 
     /**
      * Creates AppendBlockResult object from the response of the put block request.
@@ -23,7 +28,7 @@ class AppendBlockResult
      *
      * @return AppendBlockResult
      */
-    public static function create(array $headers)
+    public static function create(array $headers): AppendBlockResult
     {
         $result = new AppendBlockResult();
 
@@ -85,7 +90,7 @@ class AppendBlockResult
      *
      * @return string
      */
-    public function getEtag()
+    public function getEtag(): string
     {
         return $this->etag;
     }
@@ -95,7 +100,7 @@ class AppendBlockResult
      *
      * @param string $etag etag as a string.
      */
-    protected function setEtag($etag)
+    protected function setEtag($etag): void
     {
         $this->etag = $etag;
     }
@@ -105,7 +110,7 @@ class AppendBlockResult
      *
      * @return \DateTime
      */
-    public function getLastModified()
+    public function getLastModified(): \DateTime
     {
         return $this->lastModified;
     }
@@ -115,7 +120,7 @@ class AppendBlockResult
      *
      * @param \DateTime $lastModified $lastModified value.
      */
-    protected function setLastModified($lastModified)
+    protected function setLastModified($lastModified): void
     {
         $this->lastModified = $lastModified;
     }
@@ -125,7 +130,7 @@ class AppendBlockResult
      *
      * @return string
      */
-    public function getContentMD5()
+    public function getContentMD5(): string
     {
         return $this->contentMD5;
     }
@@ -135,7 +140,7 @@ class AppendBlockResult
      *
      * @param string $contentMD5 conent MD5 as a string.
      */
-    protected function setContentMD5($contentMD5)
+    protected function setContentMD5($contentMD5): void
     {
         $this->contentMD5 = $contentMD5;
     }
@@ -145,7 +150,7 @@ class AppendBlockResult
      *
      * @return int
      */
-    public function getAppendOffset()
+    public function getAppendOffset(): int
     {
         return $this->appendOffset;
     }
@@ -155,7 +160,7 @@ class AppendBlockResult
      *
      * @param int $appendOffset append offset, in bytes.
      */
-    protected function setAppendOffset($appendOffset)
+    protected function setAppendOffset($appendOffset): void
     {
         $this->appendOffset = $appendOffset;
     }
@@ -165,7 +170,7 @@ class AppendBlockResult
      *
      * @return int
      */
-    public function getCommittedBlockCount()
+    public function getCommittedBlockCount(): int
     {
         return $this->committedBlockCount;
     }
@@ -175,7 +180,7 @@ class AppendBlockResult
      *
      * @param int $committedBlockCount the number of committed blocks present in the blob.
      */
-    protected function setCommittedBlockCount($committedBlockCount)
+    protected function setCommittedBlockCount($committedBlockCount): void
     {
         $this->committedBlockCount = $committedBlockCount;
     }
@@ -185,7 +190,7 @@ class AppendBlockResult
      *
      * @return bool
      */
-    public function getRequestServerEncrypted()
+    public function getRequestServerEncrypted(): bool
     {
         return $this->requestServerEncrypted;
     }
@@ -195,7 +200,7 @@ class AppendBlockResult
      *
      * @param bool $requestServerEncrypted
      */
-    public function setRequestServerEncrypted($requestServerEncrypted)
+    public function setRequestServerEncrypted($requestServerEncrypted): void
     {
         $this->requestServerEncrypted = $requestServerEncrypted;
     }

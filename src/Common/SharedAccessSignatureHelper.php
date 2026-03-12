@@ -9,6 +9,7 @@ use AzureOSS\Storage\Common\Internal\Validate;
 class SharedAccessSignatureHelper
 {
     protected string $accountName;
+
     protected string $accountKey;
 
     /**
@@ -65,7 +66,8 @@ class SharedAccessSignatureHelper
         $signedStart = '',
         $signedIP = '',
         $signedProtocol = '',
-    ) {
+    ): string
+    {
         // check that version is valid
         Validate::canCastAsString($signedVersion, 'signedVersion');
         Validate::notNullOrEmpty($signedVersion, 'signedVersion');
@@ -84,6 +86,7 @@ class SharedAccessSignatureHelper
         if ($signedExpiry instanceof \Datetime) {
             $signedExpiry = Utilities::isoDate($signedExpiry);
         }
+
         Validate::canCastAsString($signedExpiry, 'signedExpiry');
         Validate::notNullOrEmpty($signedExpiry, 'signedExpiry');
         Validate::isDateString($signedExpiry, 'signedExpiry');
@@ -92,6 +95,7 @@ class SharedAccessSignatureHelper
         if ($signedStart instanceof \Datetime) {
             $signedStart = Utilities::isoDate($signedStart);
         }
+
         Validate::canCastAsString($signedStart, 'signedStart');
         if (strlen($signedStart) > 0) {
             Validate::isDateString($signedStart, 'signedStart');
@@ -116,7 +120,7 @@ class SharedAccessSignatureHelper
         $parameters[] = $signedVersion;
 
         // implode the parameters into a string
-        $stringToSign = utf8_encode(implode("\n", $parameters) . "\n");
+        $stringToSign = mb_convert_encoding(implode("\n", $parameters) . "\n", 'UTF-8', 'ISO-8859-1');
 
         // decode the account key from base64
         $decodedAccountKey = base64_decode($this->accountKey, true);
@@ -150,7 +154,7 @@ class SharedAccessSignatureHelper
      *
      * @return string
      */
-    protected function validateAndSanitizeSignedService($signedService)
+    protected function validateAndSanitizeSignedService($signedService): string
     {
         // validate signed service is not null or empty
         Validate::canCastAsString($signedService, 'signedService');
@@ -174,7 +178,7 @@ class SharedAccessSignatureHelper
      *
      * @return string
      */
-    protected function validateAndSanitizeSignedResourceType($signedResourceType)
+    protected function validateAndSanitizeSignedResourceType($signedResourceType): string
     {
         // validate signed resource type is not null or empty
         Validate::canCastAsString($signedResourceType, 'signedResourceType');
@@ -199,7 +203,8 @@ class SharedAccessSignatureHelper
      */
     protected function validateAndSanitizeSignedPermissions(
         $signedPermissions,
-    ) {
+    ): string
+    {
         // validate signed permissions are not null or empty
         Validate::canCastAsString($signedPermissions, 'signedPermissions');
         Validate::notNullOrEmpty($signedPermissions, 'signedPermissions');
@@ -221,15 +226,13 @@ class SharedAccessSignatureHelper
      *
      * @return string
      */
-    protected function validateAndSanitizeSignedProtocol($signedProtocol)
+    protected function validateAndSanitizeSignedProtocol($signedProtocol): string
     {
         Validate::canCastAsString($signedProtocol, 'signedProtocol');
         // sanitize string
         $sanitizedSignedProtocol = strtolower($signedProtocol);
-        if (strlen($sanitizedSignedProtocol) > 0) {
-            if (strcmp($sanitizedSignedProtocol, 'https') != 0 && strcmp($sanitizedSignedProtocol, 'https,http') != 0) {
-                throw new \InvalidArgumentException(Resources::SIGNED_PROTOCOL_INVALID_VALIDATION_MSG);
-            }
+        if (strlen($sanitizedSignedProtocol) > 0 && (strcmp($sanitizedSignedProtocol, 'https') != 0 && strcmp($sanitizedSignedProtocol, 'https,http') != 0)) {
+            throw new \InvalidArgumentException(Resources::SIGNED_PROTOCOL_INVALID_VALIDATION_MSG);
         }
 
         return $sanitizedSignedProtocol;
@@ -242,11 +245,11 @@ class SharedAccessSignatureHelper
      *
      * @return string
      */
-    protected function validateAndSanitizeStringWithArray($input, array $array)
+    protected function validateAndSanitizeStringWithArray($input, array $array): string
     {
         $result = '';
         foreach ($array as $value) {
-            if (strpos($input, $value) !== false) {
+            if (str_contains($input, (string) $value)) {
                 //append the valid permission to result.
                 $result .= $value;
                 //remove all the character that represents the permission.
@@ -282,7 +285,8 @@ class SharedAccessSignatureHelper
         $accountName,
         $service,
         $resource,
-    ) {
+    ): string
+    {
         static $serviceMap = [
             Resources::RESOURCE_TYPE_BLOB => 'blob',
             Resources::RESOURCE_TYPE_FILE => 'file',
@@ -293,6 +297,7 @@ class SharedAccessSignatureHelper
         if (Utilities::startsWith($resource, '/')) {
             $resource = substr($resource, 1);
         }
+
         return urldecode(sprintf('/%s/%s/%s', $serviceName, $accountName, $resource));
     }
 }

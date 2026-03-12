@@ -8,9 +8,11 @@ use AzureOSS\Storage\Common\Internal\Validate;
 
 class XmlSerializer implements ISerializer
 {
-    public const STANDALONE = 'standalone';
-    public const ROOT_NAME = 'rootName';
-    public const DEFAULT_TAG = 'defaultTag';
+    public const string STANDALONE = 'standalone';
+
+    public const string ROOT_NAME = 'rootName';
+
+    public const string DEFAULT_TAG = 'defaultTag';
 
     /**
      * Converts a SimpleXML object to an Array recursively
@@ -21,14 +23,13 @@ class XmlSerializer implements ISerializer
      *
      * @return array
      */
-    private function sxml2arr($sxml, ?array $arr = null)
+    private function sxml2arr($sxml, ?array $arr = null): array
     {
+        if ($arr === null) {
+            $arr = [];
+        }
         foreach ((array) $sxml as $key => $value) {
-            if (is_object($value) || (is_array($value))) {
-                $arr[$key] = $this->sxml2arr($value);
-            } else {
-                $arr[$key] = $value;
-            }
+            $arr[$key] = is_object($value) || is_array($value) ? $this->sxml2arr($value) : $value;
         }
 
         return $arr;
@@ -42,7 +43,7 @@ class XmlSerializer implements ISerializer
      * @param array $data Array to be converted to XML.
      * @param null $defaultTag Default XML tag to be used if none specified.
      */
-    private function arr2xml(\XMLWriter $xmlw, array $data, $defaultTag = null)
+    private function arr2xml(\XMLWriter $xmlw, array $data, $defaultTag = null): void
     {
         foreach ($data as $key => $value) {
             if ($key === Resources::XTAG_ATTRIBUTES) {
@@ -51,7 +52,7 @@ class XmlSerializer implements ISerializer
                 }
             } elseif (is_array($value)) {
                 if (!is_int($key)) {
-                    if ($key != Resources::EMPTY_STRING) {
+                    if ($key !== Resources::EMPTY_STRING) {
                         $xmlw->startElement($key);
                     } else {
                         $xmlw->startElement($defaultTag);
@@ -83,6 +84,7 @@ class XmlSerializer implements ISerializer
                 return $method->invoke($targetObject);
             }
         }
+
         return null;
     }
 
@@ -94,13 +96,14 @@ class XmlSerializer implements ISerializer
      *
      * @return string
      */
-    public static function objectSerialize($targetObject, $rootName)
+    public static function objectSerialize($targetObject, $rootName): string
     {
         Validate::notNull($targetObject, 'targetObject');
         Validate::canCastAsString($rootName, 'rootName');
         $xmlWriter = new \XmlWriter();
         $xmlWriter->openMemory();
         $xmlWriter->setIndent(true);
+
         $reflectionClass = new \ReflectionClass($targetObject);
         $methodArray = $reflectionClass->getMethods();
         $attributes = self::getInstanceAttributes(
@@ -119,7 +122,7 @@ class XmlSerializer implements ISerializer
         }
 
         foreach ($methodArray as $method) {
-            if ((strpos($method->name, 'get') === 0)
+            if ((str_starts_with($method->name, 'get'))
                 && $method->isPublic()
                 && ($method->name != 'getAttributes')
             ) {
@@ -139,6 +142,7 @@ class XmlSerializer implements ISerializer
                 }
             }
         }
+
         $xmlWriter->endElement();
         return $xmlWriter->outputMemory(true);
     }
@@ -152,7 +156,7 @@ class XmlSerializer implements ISerializer
      *
      * @return string
      */
-    public function serialize(array $array, ?array $properties = null)
+    public function serialize(array $array, ?array $properties = null): string
     {
         $xmlVersion = '1.0';
         $xmlEncoding = 'UTF-8';
@@ -164,10 +168,6 @@ class XmlSerializer implements ISerializer
             Resources::XTAG_NAMESPACE,
             null,
         );
-
-        if (!is_array($array)) {
-            return false;
-        }
 
         $xmlw = new \XmlWriter();
         $xmlw->openMemory();
@@ -198,7 +198,7 @@ class XmlSerializer implements ISerializer
      *
      * @return array
      */
-    public function unserialize($serialized)
+    public function unserialize($serialized): array
     {
         $sxml = new \SimpleXMLElement($serialized);
 

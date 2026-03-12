@@ -9,9 +9,11 @@ class ListContainersOptions extends BlobServiceOptions
 {
     use MarkerContinuationTokenTrait;
 
-    private $_prefix;
-    private $_maxResults;
-    private $_includeMetadata;
+    private string $_prefix;
+
+    private string $_maxResults;
+
+    private string $_includeMetadata;
 
     /**
      * Gets prefix - filters the results to return only containers whose name
@@ -19,7 +21,7 @@ class ListContainersOptions extends BlobServiceOptions
      *
      * @return string
      */
-    public function getPrefix()
+    public function getPrefix(): string
     {
         return $this->_prefix;
     }
@@ -30,7 +32,7 @@ class ListContainersOptions extends BlobServiceOptions
      *
      * @param string $prefix value.
      */
-    public function setPrefix($prefix)
+    public function setPrefix($prefix): void
     {
         Validate::canCastAsString($prefix, 'prefix');
         $this->_prefix = $prefix;
@@ -45,7 +47,7 @@ class ListContainersOptions extends BlobServiceOptions
      *
      * @return string
      */
-    public function getMaxResults()
+    public function getMaxResults(): string
     {
         return $this->_maxResults;
     }
@@ -59,7 +61,7 @@ class ListContainersOptions extends BlobServiceOptions
      *
      * @param string $maxResults value.
      */
-    public function setMaxResults($maxResults)
+    public function setMaxResults($maxResults): void
     {
         Validate::canCastAsString($maxResults, 'maxResults');
         $this->_maxResults = $maxResults;
@@ -70,7 +72,7 @@ class ListContainersOptions extends BlobServiceOptions
      *
      * @return string
      */
-    public function getIncludeMetadata()
+    public function getIncludeMetadata(): string
     {
         return $this->_includeMetadata;
     }
@@ -80,7 +82,7 @@ class ListContainersOptions extends BlobServiceOptions
      *
      * @param bool $includeMetadata value.
      */
-    public function setIncludeMetadata($includeMetadata)
+    public function setIncludeMetadata($includeMetadata): void
     {
         Validate::isBoolean($includeMetadata);
         $this->_includeMetadata = $includeMetadata;

@@ -8,14 +8,14 @@ class GetBlobPropertiesResult
 {
     use MetadataTrait;
 
-    private $_properties;
+    private BlobProperties $_properties;
 
     /**
      * Gets blob properties.
      *
      * @return BlobProperties
      */
-    public function getProperties()
+    public function getProperties(): BlobProperties
     {
         return $this->_properties;
     }
@@ -25,7 +25,7 @@ class GetBlobPropertiesResult
      *
      * @param BlobProperties $properties value.
      */
-    protected function setProperties($properties)
+    protected function setProperties($properties): void
     {
         $this->_properties = $properties;
     }
@@ -39,7 +39,7 @@ class GetBlobPropertiesResult
      *
      * @return GetBlobPropertiesResult
      */
-    public static function create(array $headers)
+    public static function create(array $headers): GetBlobPropertiesResult
     {
         $result = static::createMetadataResult($headers);
 

@@ -11,11 +11,15 @@ class ListContainersResult
 {
     use MarkerContinuationTokenTrait;
 
-    private $containers;
-    private $prefix;
-    private $marker;
-    private $maxResults;
-    private $accountName;
+    private array $containers;
+
+    private string $prefix;
+
+    private string $marker;
+
+    private string $maxResults;
+
+    private string $accountName;
 
     /**
      * Creates ListBlobResult object from parsed XML response.
@@ -28,7 +32,7 @@ class ListContainersResult
      *
      * @return ListContainersResult
      */
-    public static function create(array $parsedResponse, $location = '')
+    public static function create(array $parsedResponse, $location = ''): ListContainersResult
     {
         $result = new ListContainersResult();
         $serviceEndpoint = Utilities::tryGetKeysChainValue(
@@ -88,18 +92,23 @@ class ListContainersResult
             if (array_key_exists('LeaseStatus', $value['Properties'])) {
                 $properties->setLeaseStatus($value['Properties']['LeaseStatus']);
             }
+
             if (array_key_exists('LeaseState', $value['Properties'])) {
                 $properties->setLeaseStatus($value['Properties']['LeaseState']);
             }
+
             if (array_key_exists('LeaseDuration', $value['Properties'])) {
                 $properties->setLeaseStatus($value['Properties']['LeaseDuration']);
             }
+
             if (array_key_exists('PublicAccess', $value['Properties'])) {
                 $properties->setPublicAccess($value['Properties']['PublicAccess']);
             }
+
             $container->setProperties($properties);
             $containers[] = $container;
         }
+
         $result->setContainers($containers);
         return $result;
     }
@@ -109,7 +118,7 @@ class ListContainersResult
      *
      * @param array $containers list of containers.
      */
-    protected function setContainers(array $containers)
+    protected function setContainers(array $containers): void
     {
         $this->containers = [];
         foreach ($containers as $container) {
@@ -122,7 +131,7 @@ class ListContainersResult
      *
      * @return Container[]
      */
-    public function getContainers()
+    public function getContainers(): array
     {
         return $this->containers;
     }
@@ -132,7 +141,7 @@ class ListContainersResult
      *
      * @return string
      */
-    public function getPrefix()
+    public function getPrefix(): string
     {
         return $this->prefix;
     }
@@ -142,7 +151,7 @@ class ListContainersResult
      *
      * @param string $prefix value.
      */
-    protected function setPrefix($prefix)
+    protected function setPrefix($prefix): void
     {
         $this->prefix = $prefix;
     }
@@ -152,7 +161,7 @@ class ListContainersResult
      *
      * @return string
      */
-    public function getMarker()
+    public function getMarker(): string
     {
         return $this->marker;
     }
@@ -162,7 +171,7 @@ class ListContainersResult
      *
      * @param string $marker value.
      */
-    protected function setMarker($marker)
+    protected function setMarker($marker): void
     {
         $this->marker = $marker;
     }
@@ -172,7 +181,7 @@ class ListContainersResult
      *
      * @return string
      */
-    public function getMaxResults()
+    public function getMaxResults(): string
     {
         return $this->maxResults;
     }
@@ -182,7 +191,7 @@ class ListContainersResult
      *
      * @param string $maxResults value.
      */
-    protected function setMaxResults($maxResults)
+    protected function setMaxResults($maxResults): void
     {
         $this->maxResults = $maxResults;
     }
@@ -192,7 +201,7 @@ class ListContainersResult
      *
      * @return string
      */
-    public function getAccountName()
+    public function getAccountName(): string
     {
         return $this->accountName;
     }
@@ -202,7 +211,7 @@ class ListContainersResult
      *
      * @param string $accountName value.
      */
-    protected function setAccountName($accountName)
+    protected function setAccountName($accountName): void
     {
         $this->accountName = $accountName;
     }

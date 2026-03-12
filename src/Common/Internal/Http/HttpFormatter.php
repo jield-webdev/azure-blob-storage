@@ -11,15 +11,11 @@ class HttpFormatter
      *
      * @return array
      */
-    public static function formatHeaders(array $headers)
+    public static function formatHeaders(array $headers): array
     {
         $result = [];
         foreach ($headers as $key => $value) {
-            if (is_array($value) && count($value) == 1) {
-                $result[strtolower($key)] = $value[0];
-            } else {
-                $result[strtolower($key)] = $value;
-            }
+            $result[strtolower($key)] = is_array($value) && count($value) == 1 ? $value[0] : $value;
         }
 
         return $result;

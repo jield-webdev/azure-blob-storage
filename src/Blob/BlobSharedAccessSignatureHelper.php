@@ -66,7 +66,8 @@ class BlobSharedAccessSignatureHelper extends SharedAccessSignatureHelper
         $contentEncoding = '',
         $contentLanguage = '',
         $contentType = '',
-    ) {
+    ): string
+    {
         // check that the resource name is valid.
         Validate::canCastAsString($signedResource, 'signedResource');
         Validate::notNullOrEmpty($signedResource, 'signedResource');
@@ -76,7 +77,7 @@ class BlobSharedAccessSignatureHelper extends SharedAccessSignatureHelper
             \sprintf(
                 Resources::INVALID_VALUE_MSG,
                 '$signedResource',
-                'Can only be \'b\' or \'c\'.',
+                "Can only be 'b' or 'c'.",
             ),
         );
 
@@ -94,6 +95,7 @@ class BlobSharedAccessSignatureHelper extends SharedAccessSignatureHelper
         if ($signedExpiry instanceof \Datetime) {
             $signedExpiry = Utilities::isoDate($signedExpiry);
         }
+
         Validate::notNullOrEmpty($signedExpiry, 'signedExpiry');
         Validate::canCastAsString($signedExpiry, 'signedExpiry');
         Validate::isDateString($signedExpiry, 'signedExpiry');
@@ -102,6 +104,7 @@ class BlobSharedAccessSignatureHelper extends SharedAccessSignatureHelper
         if ($signedStart instanceof \Datetime) {
             $signedStart = Utilities::isoDate($signedStart);
         }
+
         Validate::canCastAsString($signedStart, 'signedStart');
         if (strlen($signedStart) > 0) {
             Validate::isDateString($signedStart, 'signedStart');
@@ -155,9 +158,7 @@ class BlobSharedAccessSignatureHelper extends SharedAccessSignatureHelper
         // encode the signature as base64
         $sig = urlencode(base64_encode($signature));
 
-        $buildOptQueryStr = static function ($string, $abrv) {
-            return $string === '' ? '' : $abrv . $string;
-        };
+        $buildOptQueryStr = (static fn($string, $abrv) => $string === '' ? '' : $abrv . $string);
         //adding all the components for account SAS together.
         $sas = 'sv=' . Resources::STORAGE_API_LATEST_VERSION;
         $sas .= '&sr=' . $signedResource;

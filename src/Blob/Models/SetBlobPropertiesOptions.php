@@ -4,8 +4,9 @@ namespace AzureOSS\Storage\Blob\Models;
 
 class SetBlobPropertiesOptions extends BlobServiceOptions
 {
-    private $_blobProperties;
-    private $_sequenceNumberAction;
+    private BlobProperties $_blobProperties;
+
+    private string $_sequenceNumberAction;
 
     /**
      * Creates a new SetBlobPropertiesOptions with a specified BlobProperties
@@ -16,8 +17,8 @@ class SetBlobPropertiesOptions extends BlobServiceOptions
     public function __construct(?BlobProperties $blobProperties = null)
     {
         parent::__construct();
-        $this->_blobProperties = null === $blobProperties
-            ? new BlobProperties() : clone $blobProperties;
+        $this->_blobProperties = $blobProperties instanceof \AzureOSS\Storage\Blob\Models\BlobProperties
+            ? clone $blobProperties : new BlobProperties();
     }
 
     /**
@@ -25,7 +26,7 @@ class SetBlobPropertiesOptions extends BlobServiceOptions
      *
      * @return int
      */
-    public function getSequenceNumber()
+    public function getSequenceNumber(): int
     {
         return $this->_blobProperties->getSequenceNumber();
     }
@@ -35,7 +36,7 @@ class SetBlobPropertiesOptions extends BlobServiceOptions
      *
      * @param int $sequenceNumber value.
      */
-    public function setSequenceNumber($sequenceNumber)
+    public function setSequenceNumber($sequenceNumber): void
     {
         $this->_blobProperties->setSequenceNumber($sequenceNumber);
     }
@@ -45,7 +46,7 @@ class SetBlobPropertiesOptions extends BlobServiceOptions
      *
      * @return string
      */
-    public function getSequenceNumberAction()
+    public function getSequenceNumberAction(): string
     {
         return $this->_sequenceNumberAction;
     }
@@ -55,7 +56,7 @@ class SetBlobPropertiesOptions extends BlobServiceOptions
      *
      * @param string $sequenceNumberAction action.
      */
-    public function setSequenceNumberAction($sequenceNumberAction)
+    public function setSequenceNumberAction($sequenceNumberAction): void
     {
         $this->_sequenceNumberAction = $sequenceNumberAction;
     }
@@ -65,7 +66,7 @@ class SetBlobPropertiesOptions extends BlobServiceOptions
      *
      * @return int
      */
-    public function getContentLength()
+    public function getContentLength(): int
     {
         return $this->_blobProperties->getContentLength();
     }
@@ -75,7 +76,7 @@ class SetBlobPropertiesOptions extends BlobServiceOptions
      *
      * @param int $contentLength value.
      */
-    public function setContentLength($contentLength)
+    public function setContentLength($contentLength): void
     {
         $this->_blobProperties->setContentLength($contentLength);
     }
@@ -85,7 +86,7 @@ class SetBlobPropertiesOptions extends BlobServiceOptions
      *
      * @return string
      */
-    public function getContentType()
+    public function getContentType(): string
     {
         return $this->_blobProperties->getContentType();
     }
@@ -95,7 +96,7 @@ class SetBlobPropertiesOptions extends BlobServiceOptions
      *
      * @param string $contentType value.
      */
-    public function setContentType($contentType)
+    public function setContentType($contentType): void
     {
         $this->_blobProperties->setContentType($contentType);
     }
@@ -105,7 +106,7 @@ class SetBlobPropertiesOptions extends BlobServiceOptions
      *
      * @return string
      */
-    public function getContentEncoding()
+    public function getContentEncoding(): string
     {
         return $this->_blobProperties->getContentEncoding();
     }
@@ -115,7 +116,7 @@ class SetBlobPropertiesOptions extends BlobServiceOptions
      *
      * @param string $contentEncoding value.
      */
-    public function setContentEncoding($contentEncoding)
+    public function setContentEncoding($contentEncoding): void
     {
         $this->_blobProperties->setContentEncoding($contentEncoding);
     }
@@ -125,7 +126,7 @@ class SetBlobPropertiesOptions extends BlobServiceOptions
      *
      * @return string
      */
-    public function getContentLanguage()
+    public function getContentLanguage(): string
     {
         return $this->_blobProperties->getContentLanguage();
     }
@@ -135,7 +136,7 @@ class SetBlobPropertiesOptions extends BlobServiceOptions
      *
      * @param string $contentLanguage value.
      */
-    public function setContentLanguage($contentLanguage)
+    public function setContentLanguage($contentLanguage): void
     {
         $this->_blobProperties->setContentLanguage($contentLanguage);
     }
@@ -143,7 +144,7 @@ class SetBlobPropertiesOptions extends BlobServiceOptions
     /**
      * Gets ContentMD5.
      */
-    public function getContentMD5()
+    public function getContentMD5(): string
     {
         return $this->_blobProperties->getContentMD5();
     }
@@ -153,7 +154,7 @@ class SetBlobPropertiesOptions extends BlobServiceOptions
      *
      * @param string $contentMD5 value.
      */
-    public function setContentMD5($contentMD5)
+    public function setContentMD5($contentMD5): void
     {
         $this->_blobProperties->setContentMD5($contentMD5);
     }
@@ -163,7 +164,7 @@ class SetBlobPropertiesOptions extends BlobServiceOptions
      *
      * @return string
      */
-    public function getCacheControl()
+    public function getCacheControl(): string
     {
         return $this->_blobProperties->getCacheControl();
     }
@@ -173,7 +174,7 @@ class SetBlobPropertiesOptions extends BlobServiceOptions
      *
      * @param string $cacheControl value to use.
      */
-    public function setCacheControl($cacheControl)
+    public function setCacheControl($cacheControl): void
     {
         $this->_blobProperties->setCacheControl($cacheControl);
     }
@@ -183,7 +184,7 @@ class SetBlobPropertiesOptions extends BlobServiceOptions
      *
      * @return string
      */
-    public function getContentDisposition()
+    public function getContentDisposition(): string
     {
         return $this->_blobProperties->getContentDisposition();
     }
@@ -193,7 +194,7 @@ class SetBlobPropertiesOptions extends BlobServiceOptions
      *
      * @param string $contentDisposition value to use.
      */
-    public function setContentDisposition($contentDisposition)
+    public function setContentDisposition($contentDisposition): void
     {
         $this->_blobProperties->setContentDisposition($contentDisposition);
     }

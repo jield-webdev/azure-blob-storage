@@ -8,18 +8,21 @@ use AzureOSS\Storage\Common\Internal\Validate;
 
 class CloudConfigurationManager
 {
-    private static $_isInitialized = false;
-    private static $_sources;
+    private static bool $_isInitialized = false;
+
+    private static array $_sources;
 
     /**
      * Restrict users from creating instances from this class
      */
-    private function __construct() {}
+    private function __construct()
+    {
+    }
 
     /**
      * Initializes the connection string source providers.
      */
-    private static function _init()
+    private static function _init(): void
     {
         if (!self::$_isInitialized) {
             self::$_sources = [];
@@ -41,7 +44,7 @@ class CloudConfigurationManager
      *
      * @return string If the key does not exist return null.
      */
-    public static function getConnectionString($key)
+    public static function getConnectionString($key): ?string
     {
         Validate::canCastAsString($key, 'key');
 
@@ -63,13 +66,13 @@ class CloudConfigurationManager
      * Registers a new connection string source provider. If the source to get
      * registered is a default source, only the name of the source is required.
      *
-     * @param string   $name     The source name.
+     * @param string $name The source name.
      * @param callable $provider The source callback.
-     * @param bool     $prepend  When true, the $provider is processed first when
+     * @param bool $prepend When true, the $provider is processed first when
      *                           calling getConnectionString. When false (the default) the $provider is
      *                           processed after the existing callbacks.
      */
-    public static function registerSource($name, $provider = null, $prepend = false)
+    public static function registerSource($name, $provider = null, $prepend = false): void
     {
         Validate::canCastAsString($name, 'name');
         Validate::notNullOrEmpty($name, 'name');
@@ -99,7 +102,7 @@ class CloudConfigurationManager
      *
      * @return callable
      */
-    public static function unregisterSource($name)
+    public static function unregisterSource($name): callable
     {
         Validate::canCastAsString($name, 'name');
         Validate::notNullOrEmpty($name, 'name');

@@ -6,11 +6,15 @@ use AzureOSS\Storage\Common\Internal\Utilities;
 
 class Logging
 {
-    private $_version;
+    private string $_version;
+
     private $_delete;
-    private $_read;
-    private $_write;
-    private $_retentionPolicy;
+
+    private bool $_read;
+
+    private bool $_write;
+
+    private RetentionPolicy $_retentionPolicy;
 
     /**
      * Creates object from $parsedResponse.
@@ -21,7 +25,7 @@ class Logging
      *
      * @return Logging
      */
-    public static function create(array $parsedResponse)
+    public static function create(array $parsedResponse): Logging
     {
         $result = new Logging();
         $result->setVersion($parsedResponse['Version']);
@@ -38,9 +42,9 @@ class Logging
     /**
      * Gets the retention policy
      *
-     * @return AzureOSS\Storage\Common\Models\RetentionPolicy
+     * @return RetentionPolicy
      */
-    public function getRetentionPolicy()
+    public function getRetentionPolicy(): RetentionPolicy
     {
         return $this->_retentionPolicy;
     }
@@ -50,7 +54,7 @@ class Logging
      *
      * @param RetentionPolicy $policy object to use
      */
-    public function setRetentionPolicy(RetentionPolicy $policy)
+    public function setRetentionPolicy(RetentionPolicy $policy): void
     {
         $this->_retentionPolicy = $policy;
     }
@@ -58,9 +62,9 @@ class Logging
     /**
      * Gets whether all write requests should be logged.
      *
-     * @return bool.
+     * @return bool
      */
-    public function getWrite()
+    public function getWrite(): bool
     {
         return $this->_write;
     }
@@ -70,7 +74,7 @@ class Logging
      *
      * @param bool $write new value.
      */
-    public function setWrite($write)
+    public function setWrite($write): void
     {
         $this->_write = $write;
     }
@@ -80,7 +84,7 @@ class Logging
      *
      * @return bool
      */
-    public function getRead()
+    public function getRead(): bool
     {
         return $this->_read;
     }
@@ -90,7 +94,7 @@ class Logging
      *
      * @param bool $read new value.
      */
-    public function setRead($read)
+    public function setRead($read): void
     {
         $this->_read = $read;
     }
@@ -108,7 +112,7 @@ class Logging
      *
      * @param bool $delete new value.
      */
-    public function setDelete($delete)
+    public function setDelete($delete): void
     {
         $this->_delete = $delete;
     }
@@ -118,7 +122,7 @@ class Logging
      *
      * @return string
      */
-    public function getVersion()
+    public function getVersion(): string
     {
         return $this->_version;
     }
@@ -128,7 +132,7 @@ class Logging
      *
      * @param string $version new value.
      */
-    public function setVersion($version)
+    public function setVersion($version): void
     {
         $this->_version = $version;
     }
@@ -140,16 +144,16 @@ class Logging
      *
      * @return array
      */
-    public function toArray()
+    public function toArray(): array
     {
         return [
             'Version' => $this->_version,
             'Delete' => Utilities::booleanToString($this->_delete),
             'Read' => Utilities::booleanToString($this->_read),
             'Write' => Utilities::booleanToString($this->_write),
-            'RetentionPolicy' => !empty($this->_retentionPolicy)
-                ? $this->_retentionPolicy->toArray()
-                : null,
+            'RetentionPolicy' => empty($this->_retentionPolicy)
+                ? null
+                : $this->_retentionPolicy->toArray(),
         ];
     }
 }

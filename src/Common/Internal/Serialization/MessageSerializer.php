@@ -17,13 +17,14 @@ class MessageSerializer
      *
      * @return string
      */
-    public static function objectSerialize($targetObject)
+    public static function objectSerialize($targetObject): string
     {
         //if the object is of exception type, serialize it using the methods
         //without checking the methods.
         if ($targetObject instanceof RequestException) {
             return self::serializeRequestException($targetObject);
         }
+
         if ($targetObject instanceof \Exception) {
             return self::serializeException($targetObject);
         }
@@ -38,12 +39,14 @@ class MessageSerializer
         ) {
             return self::serializeRequest($targetObject);
         }
+
         if (
             method_exists($targetObject, 'getStatusCode')
             && method_exists($targetObject, 'getReasonPhrase')
         ) {
             return self::serializeResponse($targetObject);
         }
+
         throw new \InvalidArgumentException(
             Resources::INVALID_MESSAGE_OBJECT_TO_SERIALIZE,
         );
@@ -60,7 +63,7 @@ class MessageSerializer
      *
      * @return string
      */
-    private static function serializeRequest($request)
+    private static function serializeRequest($request): string
     {
         $headers = $request->getHeaders();
         $version = $request->getProtocolVersion();
@@ -85,7 +88,7 @@ class MessageSerializer
      *
      * @return string
      */
-    private static function serializeResponse($response)
+    private static function serializeResponse($response): string
     {
         $headers = $response->getHeaders();
         $version = $response->getProtocolVersion();
@@ -94,7 +97,7 @@ class MessageSerializer
 
         $resultString = "Response:\n";
         $resultString .= "Status Code: {$status}\nReason: {$reason}\n";
-        $resultString .= "HTTP Version: {$version}\n";
+        $resultString .= sprintf('HTTP Version: %s%s', $version, PHP_EOL);
         $resultString .= self::serializeHeaders($headers);
 
         return $resultString;
@@ -107,7 +110,7 @@ class MessageSerializer
      *
      * @return string
      */
-    private static function serializeHeaders(array $headers)
+    private static function serializeHeaders(array $headers): string
     {
         $resultString = "Headers:\n";
         foreach ($headers as $key => $value) {
@@ -124,7 +127,7 @@ class MessageSerializer
      *
      * @return string
      */
-    private static function serializeRequestException(RequestException $e)
+    private static function serializeRequestException(RequestException $e): string
     {
         $resultString = sprintf("Reason:\n%s\n", $e);
         if ($e->hasResponse()) {
@@ -141,7 +144,7 @@ class MessageSerializer
      *
      * @return string
      */
-    private static function serializeException(\Exception $e)
+    private static function serializeException(\Exception $e): string
     {
         return sprintf("Reason:\n%s\n", $e);
     }

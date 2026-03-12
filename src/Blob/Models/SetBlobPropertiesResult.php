@@ -8,9 +8,11 @@ use AzureOSS\Storage\Common\Internal\Validate;
 
 class SetBlobPropertiesResult
 {
-    private $_lastModified;
-    private $_etag;
-    private $_sequenceNumber;
+    private \DateTime $_lastModified;
+
+    private string $_etag;
+
+    private int $_sequenceNumber;
 
     /**
      * Creates SetBlobPropertiesResult from response headers.
@@ -21,7 +23,7 @@ class SetBlobPropertiesResult
      *
      * @return SetBlobPropertiesResult
      */
-    public static function create(array $headers)
+    public static function create(array $headers): SetBlobPropertiesResult
     {
         $result = new SetBlobPropertiesResult();
         $date = Utilities::tryGetValueInsensitive(
@@ -46,7 +48,7 @@ class SetBlobPropertiesResult
      *
      * @return \DateTime
      */
-    public function getLastModified()
+    public function getLastModified(): \DateTime
     {
         return $this->_lastModified;
     }
@@ -56,7 +58,7 @@ class SetBlobPropertiesResult
      *
      * @param \DateTime $lastModified value.
      */
-    protected function setLastModified(\DateTime $lastModified)
+    protected function setLastModified(\DateTime $lastModified): void
     {
         Validate::isDate($lastModified);
         $this->_lastModified = $lastModified;
@@ -67,7 +69,7 @@ class SetBlobPropertiesResult
      *
      * @return string
      */
-    public function getETag()
+    public function getETag(): string
     {
         return $this->_etag;
     }
@@ -77,7 +79,7 @@ class SetBlobPropertiesResult
      *
      * @param string $etag value.
      */
-    protected function setETag($etag)
+    protected function setETag($etag): void
     {
         Validate::canCastAsString($etag, 'etag');
         $this->_etag = $etag;
@@ -88,7 +90,7 @@ class SetBlobPropertiesResult
      *
      * @return int
      */
-    public function getSequenceNumber()
+    public function getSequenceNumber(): int
     {
         return $this->_sequenceNumber;
     }
@@ -98,7 +100,7 @@ class SetBlobPropertiesResult
      *
      * @param int $sequenceNumber value.
      */
-    protected function setSequenceNumber($sequenceNumber)
+    protected function setSequenceNumber($sequenceNumber): void
     {
         Validate::isInteger($sequenceNumber, 'sequenceNumber');
         $this->_sequenceNumber = $sequenceNumber;

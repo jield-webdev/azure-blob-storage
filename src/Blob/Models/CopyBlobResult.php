@@ -7,10 +7,13 @@ use AzureOSS\Storage\Common\Internal\Utilities;
 
 class CopyBlobResult
 {
-    private $_etag;
-    private $_lastModified;
-    private $_copyId;
-    private $_copyStatus;
+    private string $_etag;
+
+    private \DateTime $_lastModified;
+
+    private string $_copyId;
+
+    private string $_copyStatus;
 
     /**
      * Creates CopyBlobResult object from the response of the copy blob request.
@@ -21,7 +24,7 @@ class CopyBlobResult
      *
      * @return CopyBlobResult
      */
-    public static function create(array $headers)
+    public static function create(array $headers): CopyBlobResult
     {
         $result = new CopyBlobResult();
         $result->setETag(
@@ -58,7 +61,7 @@ class CopyBlobResult
      *
      * @return string
      */
-    public function getCopyId()
+    public function getCopyId(): string
     {
         return $this->_copyId;
     }
@@ -70,7 +73,7 @@ class CopyBlobResult
      *
      * @internal
      */
-    protected function setCopyId($copyId)
+    protected function setCopyId($copyId): void
     {
         $this->_copyId = $copyId;
     }
@@ -80,7 +83,7 @@ class CopyBlobResult
      *
      * @return string
      */
-    public function getCopyStatus()
+    public function getCopyStatus(): string
     {
         return $this->_copyStatus;
     }
@@ -90,7 +93,7 @@ class CopyBlobResult
      *
      * @internal
      */
-    protected function setCopyStatus($copystatus)
+    protected function setCopyStatus($copystatus): void
     {
         $this->_copyStatus = $copystatus;
     }
@@ -100,7 +103,7 @@ class CopyBlobResult
      *
      * @return string
      */
-    public function getETag()
+    public function getETag(): string
     {
         return $this->_etag;
     }
@@ -110,7 +113,7 @@ class CopyBlobResult
      *
      * @param string $etag value.
      */
-    protected function setETag($etag)
+    protected function setETag($etag): void
     {
         $this->_etag = $etag;
     }
@@ -120,7 +123,7 @@ class CopyBlobResult
      *
      * @return \DateTime
      */
-    public function getLastModified()
+    public function getLastModified(): \DateTime
     {
         return $this->_lastModified;
     }
@@ -130,7 +133,7 @@ class CopyBlobResult
      *
      * @param \DateTime $lastModified value.
      */
-    protected function setLastModified(\DateTime $lastModified)
+    protected function setLastModified(\DateTime $lastModified): void
     {
         $this->_lastModified = $lastModified;
     }

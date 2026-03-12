@@ -34,5 +34,5 @@ interface IMiddleware
      *
      * @return callable
      */
-    public function __invoke(callable $handler);
+    public function __invoke(callable $handler): callable;
 }

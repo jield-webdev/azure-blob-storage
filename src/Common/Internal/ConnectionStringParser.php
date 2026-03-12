@@ -4,15 +4,19 @@ namespace AzureOSS\Storage\Common\Internal;
 
 class ConnectionStringParser
 {
-    public const EXPECT_KEY = 'ExpectKey';
-    public const EXPECT_ASSIGNMENT = 'ExpectAssignment';
-    public const EXPECT_VALUE = 'ExpectValue';
-    public const EXPECT_SEPARATOR = 'ExpectSeparator';
+    public const string EXPECT_KEY = 'ExpectKey';
 
-    private $_argumentName;
-    private $_value;
-    private $_pos;
-    private $_state;
+    public const string EXPECT_ASSIGNMENT = 'ExpectAssignment';
+
+    public const string EXPECT_VALUE = 'ExpectValue';
+
+    public const string EXPECT_SEPARATOR = 'ExpectSeparator';
+
+
+
+    private int $_pos = 0;
+
+    private string $_state = ConnectionStringParser::EXPECT_KEY;
 
     /**
      * Parses the connection string into a collection of key/value pairs.
@@ -23,7 +27,7 @@ class ConnectionStringParser
      *
      * @return array
      */
-    public static function parseConnectionString($argumentName, $connectionString)
+    public static function parseConnectionString($argumentName, $connectionString): array
     {
         Validate::canCastAsString($argumentName, 'argumentName');
         Validate::notNullOrEmpty($argumentName, 'argumentName');
@@ -37,16 +41,12 @@ class ConnectionStringParser
     /**
      * Initializes the object.
      *
-     * @param string $argumentName Name of the argument to be used in error
+     * @param string $_argumentName Name of the argument to be used in error
      *                             messages.
-     * @param string $value        Connection string.
+     * @param string $_value Connection string.
      */
-    private function __construct($argumentName, $value)
+    private function __construct(private $_argumentName, private $_value)
     {
-        $this->_argumentName = $argumentName;
-        $this->_value = $value;
-        $this->_pos = 0;
-        $this->_state = ConnectionStringParser::EXPECT_KEY;
     }
 
     /**
@@ -56,7 +56,7 @@ class ConnectionStringParser
      *
      * @return array
      */
-    private function _parse()
+    private function _parse(): array
     {
         $key = null;
         $value = null;
@@ -122,7 +122,7 @@ class ConnectionStringParser
      *
      * @return \RuntimeException
      */
-    private function _createException($position, $errorString)
+    private function _createException($position, $errorString): \RuntimeException
     {
         $arguments = func_get_args();
 
@@ -152,7 +152,7 @@ class ConnectionStringParser
     /**
      * Skips whitespaces at the current position.
      */
-    private function _skipWhiteSpaces()
+    private function _skipWhiteSpaces(): void
     {
         while (
             $this->_pos < strlen($this->_value)
@@ -167,14 +167,14 @@ class ConnectionStringParser
      *
      * @return string
      */
-    private function _extractValue()
+    private function _extractValue(): string
     {
         $value = Resources::EMPTY_STRING;
 
         if ($this->_pos < strlen($this->_value)) {
             $ch = $this->_value[$this->_pos];
 
-            if ($ch == '"' || $ch == '\'') {
+            if ($ch == '"' || $ch == "'") {
                 // Value is contained between double quotes or skipped single quotes.
                 ++$this->_pos;
                 $value = $this->_extractString($ch);
@@ -206,13 +206,13 @@ class ConnectionStringParser
      *
      * @return string
      */
-    private function _extractKey()
+    private function _extractKey(): string
     {
         $key = null;
         $firstPos = $this->_pos;
         $ch = $this->_value[$this->_pos];
 
-        if ($ch == '"' || $ch == '\'') {
+        if ($ch == '"' || $ch == "'") {
             ++$this->_pos;
             $key = $this->_extractString($ch);
         } elseif ($ch == ';' || $ch == '=') {
@@ -232,6 +232,7 @@ class ConnectionStringParser
 
                 ++$this->_pos;
             }
+
             $key = rtrim(substr($this->_value, $firstPos, $this->_pos - $firstPos));
         }
 
@@ -253,7 +254,7 @@ class ConnectionStringParser
      *
      * @return string
      */
-    private function _extractString($quote)
+    private function _extractString($quote): string
     {
         $firstPos = $this->_pos;
 
@@ -283,7 +284,7 @@ class ConnectionStringParser
      *
      * @throws \RuntimeException
      */
-    private function _skipOperator($operatorChar)
+    private function _skipOperator($operatorChar): void
     {
         if ($this->_value[$this->_pos] != $operatorChar) {
             // Character was expected.

@@ -12,14 +12,14 @@ trait AccessTierTrait
      *             Check following link for a full list of supported tiers.
      *             https://docs.microsoft.com/en-us/rest/api/storageservices/set-blob-tier
      */
-    private $accessTier;
+    private string $accessTier;
 
     /**
      * Gets blob access tier.
      *
      * @return string
      */
-    public function getAccessTier()
+    public function getAccessTier(): string
     {
         return $this->accessTier;
     }
@@ -29,7 +29,7 @@ trait AccessTierTrait
      *
      * @param string $accessTier value.
      */
-    public function setAccessTier($accessTier)
+    public function setAccessTier($accessTier): void
     {
         $this->accessTier = $accessTier;
     }

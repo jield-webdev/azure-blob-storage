@@ -6,10 +6,13 @@ use AzureOSS\Storage\Common\Internal\Utilities;
 
 class Metrics
 {
-    private $_version;
-    private $_enabled;
-    private $_includeAPIs;
-    private $_retentionPolicy;
+    private string $_version;
+
+    private bool $_enabled;
+
+    private bool $_includeAPIs;
+
+    private RetentionPolicy $_retentionPolicy;
 
     /**
      * Creates object from $parsedResponse.
@@ -20,7 +23,7 @@ class Metrics
      *
      * @return Metrics
      */
-    public static function create(array $parsedResponse)
+    public static function create(array $parsedResponse): Metrics
     {
         $result = new Metrics();
         $result->setVersion($parsedResponse['Version']);
@@ -30,6 +33,7 @@ class Metrics
                 Utilities::toBoolean($parsedResponse['IncludeAPIs']),
             );
         }
+
         $result->setRetentionPolicy(
             RetentionPolicy::create($parsedResponse['RetentionPolicy']),
         );
@@ -42,7 +46,7 @@ class Metrics
      *
      * @return RetentionPolicy
      */
-    public function getRetentionPolicy()
+    public function getRetentionPolicy(): RetentionPolicy
     {
         return $this->_retentionPolicy;
     }
@@ -52,7 +56,7 @@ class Metrics
      *
      * @param RetentionPolicy $policy object to use
      */
-    public function setRetentionPolicy(RetentionPolicy $policy)
+    public function setRetentionPolicy(RetentionPolicy $policy): void
     {
         $this->_retentionPolicy = $policy;
     }
@@ -62,7 +66,7 @@ class Metrics
      *
      * @return bool
      */
-    public function getIncludeAPIs()
+    public function getIncludeAPIs(): bool
     {
         return $this->_includeAPIs;
     }
@@ -72,7 +76,7 @@ class Metrics
      *
      * @param bool $includeAPIs value to use.
      */
-    public function setIncludeAPIs($includeAPIs)
+    public function setIncludeAPIs($includeAPIs): void
     {
         $this->_includeAPIs = $includeAPIs;
     }
@@ -82,7 +86,7 @@ class Metrics
      *
      * @return bool
      */
-    public function getEnabled()
+    public function getEnabled(): bool
     {
         return $this->_enabled;
     }
@@ -92,7 +96,7 @@ class Metrics
      *
      * @param bool $enabled value to use.
      */
-    public function setEnabled($enabled)
+    public function setEnabled($enabled): void
     {
         $this->_enabled = $enabled;
     }
@@ -102,7 +106,7 @@ class Metrics
      *
      * @return string
      */
-    public function getVersion()
+    public function getVersion(): string
     {
         return $this->_version;
     }
@@ -112,7 +116,7 @@ class Metrics
      *
      * @param string $version new value.
      */
-    public function setVersion($version)
+    public function setVersion($version): void
     {
         $this->_version = $version;
     }
@@ -124,7 +128,7 @@ class Metrics
      *
      * @return array
      */
-    public function toArray()
+    public function toArray(): array
     {
         $array = [
             'Version' => $this->_version,
@@ -133,9 +137,10 @@ class Metrics
         if ($this->_enabled) {
             $array['IncludeAPIs'] = Utilities::booleanToString($this->_includeAPIs);
         }
-        $array['RetentionPolicy'] = !empty($this->_retentionPolicy)
-            ? $this->_retentionPolicy->toArray()
-            : null;
+
+        $array['RetentionPolicy'] = empty($this->_retentionPolicy)
+            ? null
+            : $this->_retentionPolicy->toArray();
 
         return $array;
     }

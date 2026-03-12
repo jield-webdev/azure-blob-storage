@@ -6,8 +6,9 @@ use AzureOSS\Storage\Common\Internal\Resources;
 
 class SignedIdentifier
 {
-    private $id;
-    private $accessPolicy;
+    private string $id;
+
+    private AccessPolicy $accessPolicy;
 
     /**
      * Constructor
@@ -26,7 +27,7 @@ class SignedIdentifier
      *
      * @return string
      */
-    public function getId()
+    public function getId(): string
     {
         return $this->id;
     }
@@ -36,7 +37,7 @@ class SignedIdentifier
      *
      * @param string $id value.
      */
-    public function setId($id)
+    public function setId($id): void
     {
         $this->id = $id;
     }
@@ -46,7 +47,7 @@ class SignedIdentifier
      *
      * @return AccessPolicy
      */
-    public function getAccessPolicy()
+    public function getAccessPolicy(): AccessPolicy
     {
         return $this->accessPolicy;
     }
@@ -56,7 +57,7 @@ class SignedIdentifier
      *
      * @param AccessPolicy|null $accessPolicy value.
      */
-    public function setAccessPolicy(?AccessPolicy $accessPolicy = null)
+    public function setAccessPolicy(?AccessPolicy $accessPolicy = null): void
     {
         $this->accessPolicy = $accessPolicy;
     }
@@ -68,7 +69,7 @@ class SignedIdentifier
      *
      * @return array
      */
-    public function toArray()
+    public function toArray(): array
     {
         $array = [];
         $accessPolicyArray = [];

@@ -7,7 +7,7 @@ use AzureOSS\Storage\Common\Internal\Utilities;
 
 class LeaseResult
 {
-    private $leaseId;
+    private string $leaseId;
 
     /**
      * Creates LeaseResult from response headers
@@ -18,7 +18,7 @@ class LeaseResult
      *
      * @return \AzureOSS\Storage\Blob\Models\LeaseResult
      */
-    public static function create(array $headers)
+    public static function create(array $headers): LeaseResult
     {
         $result = new LeaseResult();
 
@@ -34,7 +34,7 @@ class LeaseResult
      *
      * @return string
      */
-    public function getLeaseId()
+    public function getLeaseId(): string
     {
         return $this->leaseId;
     }
@@ -44,7 +44,7 @@ class LeaseResult
      *
      * @param string $leaseId the blob lease id.
      */
-    protected function setLeaseId($leaseId)
+    protected function setLeaseId($leaseId): void
     {
         $this->leaseId = $leaseId;
     }

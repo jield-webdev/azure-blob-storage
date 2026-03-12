@@ -30,7 +30,7 @@ class Utilities
      *
      * @return string
      */
-    public static function tryAddUrlScheme($url, $scheme = 'http')
+    public static function tryAddUrlScheme($url, $scheme = 'http'): string
     {
         if ($url == null) {
             return $url;
@@ -39,7 +39,7 @@ class Utilities
         $urlScheme = parse_url($url, PHP_URL_SCHEME);
 
         if (empty($urlScheme)) {
-            $url = "$scheme://" . $url;
+            $url = $scheme . '://' . $url;
         }
 
         return $url;
@@ -52,7 +52,7 @@ class Utilities
      *
      * @return string
      */
-    public static function tryParseAccountNameFromUrl($url)
+    public static function tryParseAccountNameFromUrl($url): string
     {
         $host = parse_url($url, PHP_URL_HOST);
 
@@ -69,15 +69,15 @@ class Utilities
      *
      * @return string|null
      */
-    public static function tryGetSecondaryEndpointFromPrimaryEndpoint($uri)
+    public static function tryGetSecondaryEndpointFromPrimaryEndpoint($uri): ?string
     {
         $splitTokens = explode('.', $uri);
-        if (count($splitTokens) > 0 && $splitTokens[0] != '') {
+        if ($splitTokens !== [] && $splitTokens[0] !== '') {
             $schemaAccountToken = $splitTokens[0];
             $schemaAccountSplitTokens = explode('/', $schemaAccountToken);
             if (
-                count($schemaAccountSplitTokens) > 0
-                && $schemaAccountSplitTokens[0] != ''
+                $schemaAccountSplitTokens !== []
+                && $schemaAccountSplitTokens[0] !== ''
             ) {
                 $accountName = $schemaAccountSplitTokens[count($schemaAccountSplitTokens) - 1];
                 $schemaAccountSplitTokens[count($schemaAccountSplitTokens) - 1] =
@@ -87,6 +87,7 @@ class Utilities
                 return implode('.', $splitTokens);
             }
         }
+
         return null;
     }
 
@@ -100,7 +101,7 @@ class Utilities
      *
      * @return array
      */
-    public static function tryGetArray($key, array $array)
+    public static function tryGetArray($key, array $array): array
     {
         return Utilities::getArray(Utilities::tryGetValue($array, $key));
     }
@@ -115,7 +116,7 @@ class Utilities
      * @param string $value  The value.
      * @param array  &$array The array. If NULL will be used as array.
      */
-    public static function addIfNotEmpty($key, $value, array &$array)
+    public static function addIfNotEmpty($key, $value, array &$array): void
     {
         if (null !== $array) {
             Validate::isArray($array, 'array');
@@ -163,13 +164,14 @@ class Utilities
      *
      * @return bool
      */
-    public static function startsWith($string, $prefix, $ignoreCase = false)
+    public static function startsWith($string, $prefix, $ignoreCase = false): bool
     {
         if ($ignoreCase) {
             $string = strtolower($string);
             $prefix = strtolower($prefix);
         }
-        return $prefix == substr($string, 0, strlen($prefix));
+
+        return str_starts_with($string, $prefix);
     }
 
     /**
@@ -179,18 +181,19 @@ class Utilities
      *
      * @return array
      */
-    public static function getArray(array $var)
+    public static function getArray(array $var): array
     {
-        if (null === $var || empty($var)) {
+        if (null === $var || $var === []) {
             return [];
         }
 
         foreach ($var as $value) {
-            if ((gettype($value) == 'object')
-                && (get_class($value) == 'SimpleXMLElement')
+            if ((gettype($value) === 'object')
+                && ($value::class === 'SimpleXMLElement')
             ) {
                 return (array) $var;
             }
+
             if (!is_array($value)) {
                 return [$var];
             }
@@ -206,7 +209,7 @@ class Utilities
      *
      * @return array
      */
-    public static function unserialize($xml)
+    public static function unserialize($xml): ?array
     {
         $sxml = new \SimpleXMLElement($xml);
 
@@ -222,14 +225,10 @@ class Utilities
      *
      * @return array
      */
-    private static function _sxml2arr($sxml, ?array $arr = null)
+    private static function _sxml2arr($sxml, ?array $arr = null): ?array
     {
         foreach ((array) $sxml as $key => $value) {
-            if (is_object($value) || (is_array($value))) {
-                $arr[$key] = self::_sxml2arr($value);
-            } else {
-                $arr[$key] = $value;
-            }
+            $arr[$key] = is_object($value) || is_array($value) ? self::_sxml2arr($value) : $value;
         }
 
         return $arr;
@@ -251,7 +250,8 @@ class Utilities
         $rootName,
         $defaultTag = null,
         $standalone = null,
-    ) {
+    ): false|string
+    {
         $xmlVersion = '1.0';
         $xmlEncoding = 'UTF-8';
 
@@ -284,7 +284,8 @@ class Utilities
         \XMLWriter $xmlw,
         array $data,
         $defaultTag = null,
-    ) {
+    ): void
+    {
         foreach ($data as $key => $value) {
             if (strcmp($key, '@attributes') == 0) {
                 foreach ($value as $attributeName => $attributeValue) {
@@ -292,7 +293,7 @@ class Utilities
                 }
             } elseif (is_array($value)) {
                 if (!is_int($key)) {
-                    if ($key != Resources::EMPTY_STRING) {
+                    if ($key !== Resources::EMPTY_STRING) {
                         $xmlw->startElement($key);
                     } else {
                         $xmlw->startElement($defaultTag);
@@ -304,6 +305,7 @@ class Utilities
                 if (!is_int($key)) {
                     $xmlw->endElement();
                 }
+
                 continue;
             } else {
                 $xmlw->writeElement($key, $value);
@@ -320,7 +322,7 @@ class Utilities
      *
      * @return bool
      */
-    public static function toBoolean($obj, $skipNull = false)
+    public static function toBoolean($obj, $skipNull = false): ?bool
     {
         if ($skipNull && null === $obj) {
             return null;
@@ -336,7 +338,7 @@ class Utilities
      *
      * @return string
      */
-    public static function booleanToString($obj)
+    public static function booleanToString($obj): string
     {
         return $obj ? 'true' : 'false';
     }
@@ -348,7 +350,7 @@ class Utilities
      *
      * @return \DateTime
      */
-    public static function rfc1123ToDateTime($date)
+    public static function rfc1123ToDateTime($date): \DateTime
     {
         $timeZone = new \DateTimeZone('GMT');
         $format = Resources::AZURE_DATE_FORMAT;
@@ -363,12 +365,16 @@ class Utilities
      *
      * @return string
      */
-    public static function isoDate(\DateTimeInterface $date)
+    public static function isoDate(\DateTimeInterface $date): string
     {
-        $date = clone $date;
-        $date = $date->setTimezone(new \DateTimeZone('UTC'));
+        if ($date instanceof \DateTimeImmutable) {
+            $utcDate = $date->setTimezone(new \DateTimeZone('UTC'));
+        } else {
+            $utcDate = clone $date;
+            $utcDate->setTimezone(new \DateTimeZone('UTC'));
+        }
 
-        return str_replace('+00:00', 'Z', $date->format('c'));
+        return str_replace('+00:00', 'Z', $utcDate->format('c'));
     }
 
     /**
@@ -379,7 +385,7 @@ class Utilities
      *
      * @return string
      */
-    public static function convertToEdmDateTime($value)
+    public static function convertToEdmDateTime($value): string
     {
         if (empty($value)) {
             return $value;
@@ -403,13 +409,13 @@ class Utilities
      *
      * @return \DateTime
      */
-    public static function convertToDateTime($value)
+    public static function convertToDateTime($value): \DateTime
     {
         if ($value instanceof \DateTime) {
             return $value;
         }
 
-        if (substr($value, -1) == 'Z') {
+        if (str_ends_with($value, 'Z')) {
             $value = substr($value, 0, strlen($value) - 1);
         }
 
@@ -436,7 +442,7 @@ class Utilities
      *
      * @return array
      */
-    public static function orderArray(array $array, array $order)
+    public static function orderArray(array $array, array $order): array
     {
         $ordered = [];
 
@@ -458,7 +464,7 @@ class Utilities
      *
      * @return bool
      */
-    public static function inArrayInsensitive($needle, array $haystack)
+    public static function inArrayInsensitive($needle, array $haystack): bool
     {
         return in_array(strtolower($needle), array_map('strtolower', $haystack), true);
     }
@@ -472,7 +478,7 @@ class Utilities
      *
      * @return bool
      */
-    public static function arrayKeyExistsInsensitive($key, array $search)
+    public static function arrayKeyExistsInsensitive($key, array $search): bool
     {
         return array_key_exists(strtolower($key), array_change_key_case($search));
     }
@@ -505,7 +511,7 @@ class Utilities
      *
      * @return string A new GUID.
      */
-    public static function getGuid()
+    public static function getGuid(): string
     {
         // @codingStandardsIgnoreStart
 
@@ -538,7 +544,7 @@ class Utilities
      *
      * @return array
      */
-    public static function createInstanceList(array $parsed, $class)
+    public static function createInstanceList(array $parsed, $class): array
     {
         $list = [];
 
@@ -563,6 +569,7 @@ class Utilities
             $haystack = strtolower($haystack);
             $needle = strtolower($needle);
         }
+
         $length = strlen($needle);
         if ($length == 0) {
             return true;
@@ -582,11 +589,12 @@ class Utilities
      *
      * @return string
      */
-    public static function getEntityId($entity, $type, $method = 'getId')
+    public static function getEntityId($entity, $type, $method = 'getId'): string
     {
         if (is_string($entity)) {
             return $entity;
         }
+
         Validate::isA($entity, $type, 'entity');
         Validate::methodExists($entity, $method, $type);
 
@@ -602,7 +610,7 @@ class Utilities
      * @return bool|string Generated string of bytes on success, or FALSE on
      *                     failure.
      */
-    public static function generateCryptoKey($length)
+    public static function generateCryptoKey($length): bool|string
     {
         return openssl_random_pseudo_bytes($length);
     }
@@ -614,7 +622,7 @@ class Utilities
      *
      * @return string Decimal number
      */
-    public static function base256ToDec($number)
+    public static function base256ToDec($number): int|string
     {
         Validate::canCastAsString($number, 'number');
 
@@ -638,12 +646,12 @@ class Utilities
      *
      * @return bool true if the stream is larger than the given size.
      */
-    public static function isStreamLargerThanSizeOrNotSeekable(StreamInterface $stream, $size)
+    public static function isStreamLargerThanSizeOrNotSeekable(StreamInterface $stream, $size): bool
     {
         Validate::isInteger($size, 'size');
         Validate::isTrue(
             $stream instanceof StreamInterface,
-            sprintf(Resources::INVALID_PARAM_MSG, 'stream', 'Psr\Http\Message\StreamInterface'),
+            sprintf(Resources::INVALID_PARAM_MSG, 'stream', \Psr\Http\Message\StreamInterface::class),
         );
         $result = true;
         if ($stream->isSeekable()) {
@@ -658,15 +666,19 @@ class Utilities
                 if ($pos == null) {
                     throw $e;
                 }
+
                 $result = false;
             }
+
             if ($stream->eof()) {
                 $result = false;
-            } elseif ($stream->read(1) == '') {
+            } elseif ($stream->read(1) === '') {
                 $result = false;
             }
+
             $stream->seek($position);
         }
+
         return $result;
     }
 
@@ -677,7 +689,7 @@ class Utilities
      *
      * @return array
      */
-    public static function getMetadataArray(array $headers)
+    public static function getMetadataArray(array $headers): array
     {
         $metadata = [];
         foreach ($headers as $key => $value) {
@@ -705,7 +717,7 @@ class Utilities
      *
      * @param array|null $metadata The metadata array.
      */
-    public static function validateMetadata(?array $metadata = null)
+    public static function validateMetadata(?array $metadata = null): void
     {
         if (null !== $metadata) {
             Validate::isArray($metadata, 'metadata');
@@ -725,7 +737,7 @@ class Utilities
      * @param string $path    The file to append to.
      * @param string $content The content to append.
      */
-    public static function appendToFile($path, $content)
+    public static function appendToFile($path, $content): void
     {
         $resource = @fopen($path, 'a+');
         if ($resource != null) {
@@ -741,7 +753,7 @@ class Utilities
      *
      * @return bool
      */
-    public static function allZero($content)
+    public static function allZero($content): bool
     {
         $size = strlen($content);
 
@@ -764,7 +776,7 @@ class Utilities
      *
      * @return string
      */
-    public static function appendDelimiter($string, $delimiter)
+    public static function appendDelimiter($string, $delimiter): string
     {
         if (!self::endsWith($string, $delimiter)) {
             $string .= $delimiter;
@@ -787,13 +799,15 @@ class Utilities
     public static function requestSentToSecondary(
         \Psr\Http\Message\RequestInterface $request,
         array $options,
-    ) {
+    ): bool
+    {
         $uri = $request->getUri();
         $secondaryUri = $options[Resources::ROS_SECONDARY_URI];
         $isSecondary = false;
-        if (strpos((string) $uri, (string) $secondaryUri) !== false) {
+        if (str_contains((string) $uri, (string) $secondaryUri)) {
             $isSecondary = true;
         }
+
         return $isSecondary;
     }
 
@@ -804,7 +818,7 @@ class Utilities
      *
      * @return string
      */
-    public static function getLocationFromHeaders(array $headers)
+    public static function getLocationFromHeaders(array $headers): string
     {
         $value = Utilities::tryGetValue(
             $headers,
@@ -817,6 +831,7 @@ class Utilities
         } elseif (!empty($value)) {
             $result = $value[0];
         }
+
         return $result;
     }
 
@@ -828,7 +843,7 @@ class Utilities
      *
      * @return bool
      */
-    public static function isDouble($value)
+    public static function isDouble($value): bool
     {
         return is_numeric($value) && is_float($value + 0);
     }
@@ -841,7 +856,7 @@ class Utilities
      *
      * @return string
      */
-    public static function calculateContentMD5($content)
+    public static function calculateContentMD5($content): string
     {
         Validate::notNull($content, 'content');
         Validate::canCastAsString($content, 'content');
@@ -854,7 +869,7 @@ class Utilities
      *
      * @return bool
      */
-    public static function is64BitPHP()
+    public static function is64BitPHP(): bool
     {
         return PHP_INT_SIZE == 8;
     }

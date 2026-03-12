@@ -6,17 +6,20 @@ class CopyBlobFromURLOptions extends BlobServiceOptions
 {
     use AccessTierTrait;
 
-    private $sourceLeaseId;
-    private $sourceAccessConditions;
-    private $metadata;
-    private $isIncrementalCopy;
+    private string $sourceLeaseId;
+
+    private array $sourceAccessConditions;
+
+    private array $metadata;
+
+    private bool $isIncrementalCopy;
 
     /**
      * Gets source access condition
      *
      * @return AccessCondition[]
      */
-    public function getSourceAccessConditions()
+    public function getSourceAccessConditions(): array
     {
         return $this->sourceAccessConditions;
     }
@@ -26,7 +29,7 @@ class CopyBlobFromURLOptions extends BlobServiceOptions
      *
      * @param array $sourceAccessConditions value to use.
      */
-    public function setSourceAccessConditions($sourceAccessConditions)
+    public function setSourceAccessConditions($sourceAccessConditions): void
     {
         if (
             null !== $sourceAccessConditions
@@ -43,7 +46,7 @@ class CopyBlobFromURLOptions extends BlobServiceOptions
      *
      * @return array
      */
-    public function getMetadata()
+    public function getMetadata(): array
     {
         return $this->metadata;
     }
@@ -53,7 +56,7 @@ class CopyBlobFromURLOptions extends BlobServiceOptions
      *
      * @param array $metadata value.
      */
-    public function setMetadata(array $metadata)
+    public function setMetadata(array $metadata): void
     {
         $this->metadata = $metadata;
     }
@@ -63,7 +66,7 @@ class CopyBlobFromURLOptions extends BlobServiceOptions
      *
      * @return string
      */
-    public function getSourceLeaseId()
+    public function getSourceLeaseId(): string
     {
         return $this->sourceLeaseId;
     }
@@ -73,7 +76,7 @@ class CopyBlobFromURLOptions extends BlobServiceOptions
      *
      * @param string $sourceLeaseId value.
      */
-    public function setSourceLeaseId($sourceLeaseId)
+    public function setSourceLeaseId($sourceLeaseId): void
     {
         $this->sourceLeaseId = $sourceLeaseId;
     }
@@ -83,7 +86,7 @@ class CopyBlobFromURLOptions extends BlobServiceOptions
      *
      * @return bool
      */
-    public function getIsIncrementalCopy()
+    public function getIsIncrementalCopy(): bool
     {
         return $this->isIncrementalCopy;
     }
@@ -93,7 +96,7 @@ class CopyBlobFromURLOptions extends BlobServiceOptions
      *
      * @param bool $isIncrementalCopy
      */
-    public function setIsIncrementalCopy($isIncrementalCopy)
+    public function setIsIncrementalCopy($isIncrementalCopy): void
     {
         $this->isIncrementalCopy = $isIncrementalCopy;
     }

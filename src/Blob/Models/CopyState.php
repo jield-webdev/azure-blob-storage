@@ -7,13 +7,19 @@ use AzureOSS\Storage\Common\Internal\Utilities;
 
 class CopyState
 {
-    private $_copyId;
-    private $_completionTime;
-    private $_status;
-    private $_statusDescription;
-    private $_source;
-    private $_bytesCopied;
-    private $_totalBytes;
+    private string $_copyId;
+
+    private \DateTime $_completionTime;
+
+    private string $_status;
+
+    private string $_statusDescription;
+
+    private string $_source;
+
+    private int $_bytesCopied;
+
+    private int $_totalBytes;
 
     /**
      * Creates CopyState object from $parsed response in array representation of XML elements
@@ -24,7 +30,7 @@ class CopyState
      *
      * @return \AzureOSS\Storage\Blob\Models\CopyState
      */
-    public static function createFromXml(array $parsed)
+    public static function createFromXml(array $parsed): CopyState
     {
         $result = new CopyState();
         $clean = array_change_key_case($parsed);
@@ -42,7 +48,7 @@ class CopyState
 
         $copyProgress = Utilities::tryGetValue($clean, 'copyprogress');
 
-        if (null !== $copyProgress && strpos($copyProgress, '/') !== false) {
+        if (null !== $copyProgress && str_contains($copyProgress, '/')) {
             $parts = explode('/', $copyProgress);
             $bytesCopied = (int) ($parts[0]);
             $totalBytes = (int) ($parts[1]);
@@ -63,7 +69,7 @@ class CopyState
      *
      * @return \AzureOSS\Storage\Blob\Models\CopyState
      */
-    public static function createFromHttpHeaders(array $parsed)
+    public static function createFromHttpHeaders(array $parsed): CopyState
     {
         $result = new CopyState();
         $clean = array_change_key_case($parsed);
@@ -80,7 +86,7 @@ class CopyState
         $result->setSource(Utilities::tryGetValue($clean, Resources::X_MS_COPY_SOURCE));
 
         $copyProgress = Utilities::tryGetValue($clean, Resources::X_MS_COPY_PROGRESS);
-        if (null !== $copyProgress && strpos($copyProgress, '/') !== false) {
+        if (null !== $copyProgress && str_contains($copyProgress, '/')) {
             $parts = explode('/', $copyProgress);
             $bytesCopied = (int) ($parts[0]);
             $totalBytes = (int) ($parts[1]);
@@ -97,7 +103,7 @@ class CopyState
      *
      * @return string
      */
-    public function getCopyId()
+    public function getCopyId(): string
     {
         return $this->_copyId;
     }
@@ -109,7 +115,7 @@ class CopyState
      *
      * @internal
      */
-    protected function setCopyId($copyId)
+    protected function setCopyId($copyId): void
     {
         $this->_copyId = $copyId;
     }
@@ -119,7 +125,7 @@ class CopyState
      *
      * @return \DateTime
      */
-    public function getCompletionTime()
+    public function getCompletionTime(): \DateTime
     {
         return $this->_completionTime;
     }
@@ -131,7 +137,7 @@ class CopyState
      *
      * @internal
      */
-    protected function setCompletionTime($completionTime)
+    protected function setCompletionTime($completionTime): void
     {
         $this->_completionTime = $completionTime;
     }
@@ -141,7 +147,7 @@ class CopyState
      *
      * @return string
      */
-    public function getStatus()
+    public function getStatus(): string
     {
         return $this->_status;
     }
@@ -153,7 +159,7 @@ class CopyState
      *
      * @internal
      */
-    protected function setStatus($status)
+    protected function setStatus($status): void
     {
         $this->_status = $status;
     }
@@ -163,7 +169,7 @@ class CopyState
      *
      * @return string
      */
-    public function getStatusDescription()
+    public function getStatusDescription(): string
     {
         return $this->_statusDescription;
     }
@@ -175,7 +181,7 @@ class CopyState
      *
      * @internal
      */
-    protected function setStatusDescription($statusDescription)
+    protected function setStatusDescription($statusDescription): void
     {
         $this->_statusDescription = $statusDescription;
     }
@@ -185,7 +191,7 @@ class CopyState
      *
      * @return string
      */
-    public function getSource()
+    public function getSource(): string
     {
         return $this->_source;
     }
@@ -197,7 +203,7 @@ class CopyState
      *
      * @internal
      */
-    protected function setSource($source)
+    protected function setSource($source): void
     {
         $this->_source = $source;
     }
@@ -207,7 +213,7 @@ class CopyState
      *
      * @return int
      */
-    public function getBytesCopied()
+    public function getBytesCopied(): int
     {
         return $this->_bytesCopied;
     }
@@ -219,7 +225,7 @@ class CopyState
      *
      * @internal
      */
-    protected function setBytesCopied($bytesCopied)
+    protected function setBytesCopied($bytesCopied): void
     {
         $this->_bytesCopied = $bytesCopied;
     }
@@ -229,7 +235,7 @@ class CopyState
      *
      * @return int
      */
-    public function getTotalBytes()
+    public function getTotalBytes(): int
     {
         return $this->_bytesCopied;
     }
@@ -241,7 +247,7 @@ class CopyState
      *
      * @internal
      */
-    protected function setTotalBytes($totalBytes)
+    protected function setTotalBytes($totalBytes): void
     {
         $this->_totalBytes = $totalBytes;
     }

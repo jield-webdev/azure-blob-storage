@@ -4,10 +4,11 @@ namespace AzureOSS\Storage\Blob\Models;
 
 class GetContainerACLResult
 {
-    private $containerACL;
-    private $lastModified;
+    private ContainerACL $containerACL;
 
-    private $etag;
+    private \DateTime $lastModified;
+
+    private string $etag;
 
     /**
      * Parses the given array into signed identifiers
@@ -19,7 +20,7 @@ class GetContainerACLResult
      *                                representation
      *
      * @return self
-     *@internal
+     * @internal
      *
      */
     public static function create(
@@ -27,10 +28,12 @@ class GetContainerACLResult
         $etag,
         \DateTime $lastModified,
         ?array $parsed = null,
-    ) {
-        $result = new GetContainerAclResult();
+    ): GetContainerACLResult
+    {
+        $result = new self();
         $result->setETag($etag);
         $result->setLastModified($lastModified);
+
         $acl = ContainerACL::create($publicAccess, $parsed);
         $result->setContainerAcl($acl);
 
@@ -42,7 +45,7 @@ class GetContainerACLResult
      *
      * @return ContainerACL
      */
-    public function getContainerAcl()
+    public function getContainerAcl(): ContainerACL
     {
         return $this->containerACL;
     }
@@ -52,7 +55,7 @@ class GetContainerACLResult
      *
      * @param ContainerACL $containerACL value.
      */
-    protected function setContainerAcl(ContainerACL $containerACL)
+    protected function setContainerAcl(ContainerACL $containerACL): void
     {
         $this->containerACL = $containerACL;
     }
@@ -60,9 +63,9 @@ class GetContainerACLResult
     /**
      * Gets container lastModified.
      *
-     * @return \DateTime.
+     * @return \DateTime
      */
-    public function getLastModified()
+    public function getLastModified(): \DateTime
     {
         return $this->lastModified;
     }
@@ -72,7 +75,7 @@ class GetContainerACLResult
      *
      * @param \DateTime $lastModified value.
      */
-    protected function setLastModified(\DateTime $lastModified)
+    protected function setLastModified(\DateTime $lastModified): void
     {
         $this->lastModified = $lastModified;
     }
@@ -82,7 +85,7 @@ class GetContainerACLResult
      *
      * @return string
      */
-    public function getETag()
+    public function getETag(): string
     {
         return $this->etag;
     }
@@ -92,7 +95,7 @@ class GetContainerACLResult
      *
      * @param string $etag value.
      */
-    protected function setETag($etag)
+    protected function setETag($etag): void
     {
         $this->etag = $etag;
     }

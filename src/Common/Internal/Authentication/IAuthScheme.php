@@ -15,5 +15,5 @@ interface IAuthScheme
      *
      * @return \GuzzleHttp\Psr7\Request
      */
-    public function signRequest(Request $request);
+    public function signRequest(Request $request): Request;
 }

@@ -4,16 +4,18 @@ namespace AzureOSS\Storage\Blob\Models;
 
 class AppendBlockOptions extends BlobServiceOptions
 {
-    private $contentMD5;
-    private $maxBlobSize;
-    private $appendPosition;
+    private string $contentMD5;
+
+    private int $maxBlobSize;
+
+    private int $appendPosition;
 
     /**
      * Gets block contentMD5.
      *
      * @return string
      */
-    public function getContentMD5()
+    public function getContentMD5(): string
     {
         return $this->contentMD5;
     }
@@ -23,7 +25,7 @@ class AppendBlockOptions extends BlobServiceOptions
      *
      * @param string $contentMD5 value.
      */
-    public function setContentMD5($contentMD5)
+    public function setContentMD5($contentMD5): void
     {
         $this->contentMD5 = $contentMD5;
     }
@@ -33,7 +35,7 @@ class AppendBlockOptions extends BlobServiceOptions
      *
      * @return int
      */
-    public function getMaxBlobSize()
+    public function getMaxBlobSize(): int
     {
         return $this->maxBlobSize;
     }
@@ -43,7 +45,7 @@ class AppendBlockOptions extends BlobServiceOptions
      *
      * @param int $maxBlobSize value.
      */
-    public function setMaxBlobSize($maxBlobSize)
+    public function setMaxBlobSize($maxBlobSize): void
     {
         $this->maxBlobSize = $maxBlobSize;
     }
@@ -53,7 +55,7 @@ class AppendBlockOptions extends BlobServiceOptions
      *
      * @return int
      */
-    public function getAppendPosition()
+    public function getAppendPosition(): int
     {
         return $this->appendPosition;
     }
@@ -63,7 +65,7 @@ class AppendBlockOptions extends BlobServiceOptions
      *
      * @param int $appendPosition value.
      */
-    public function setAppendPosition($appendPosition)
+    public function setAppendPosition($appendPosition): void
     {
         $this->appendPosition = $appendPosition;
     }

@@ -4,14 +4,14 @@ namespace AzureOSS\Storage\Blob\Models;
 
 class BlobPrefix
 {
-    private $_name;
+    private string $_name;
 
     /**
      * Gets blob name.
      *
      * @return string
      */
-    public function getName()
+    public function getName(): string
     {
         return $this->_name;
     }
@@ -21,7 +21,7 @@ class BlobPrefix
      *
      * @param string $name value.
      */
-    public function setName($name)
+    public function setName($name): void
     {
         $this->_name = $name;
     }

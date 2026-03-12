@@ -7,13 +7,17 @@ use AzureOSS\Storage\Common\Internal\Serialization\XmlSerializer;
 
 class ServiceProperties
 {
-    private $logging;
-    private $hourMetrics;
-    private $minuteMetrics;
-    private $corses;
-    private $defaultServiceVersion;
+    private Logging $logging;
 
-    private static $xmlRootName = 'StorageServiceProperties';
+    private Metrics $hourMetrics;
+
+    private Metrics $minuteMetrics;
+
+    private array $corses;
+
+    private string $defaultServiceVersion;
+
+    private static string $xmlRootName = 'StorageServiceProperties';
 
     /**
      * Creates ServiceProperties object from parsed XML response.
@@ -22,11 +26,11 @@ class ServiceProperties
      *
      * @param array $parsedResponse XML response parsed into array.
      *
-     * @return ServiceProperties.
+     * @return ServiceProperties
      */
-    public static function create(array $parsedResponse)
+    public static function create(array $parsedResponse): ServiceProperties
     {
-        $result = new ServiceProperties();
+        $result = new self();
 
         if (
             array_key_exists(Resources::XTAG_DEFAULT_SERVICE_VERSION, $parsedResponse)
@@ -38,10 +42,12 @@ class ServiceProperties
         if (array_key_exists(Resources::XTAG_LOGGING, $parsedResponse)) {
             $result->setLogging(Logging::create($parsedResponse[Resources::XTAG_LOGGING]));
         }
+
         $result->setHourMetrics(Metrics::create($parsedResponse[Resources::XTAG_HOUR_METRICS]));
         if (array_key_exists(Resources::XTAG_MINUTE_METRICS, $parsedResponse)) {
             $result->setMinuteMetrics(Metrics::create($parsedResponse[Resources::XTAG_MINUTE_METRICS]));
         }
+
         if (
             array_key_exists(Resources::XTAG_CORS, $parsedResponse)
             && $parsedResponse[Resources::XTAG_CORS] != null
@@ -50,7 +56,7 @@ class ServiceProperties
             $corses = [];
             $corsArray =
                 $parsedResponse[Resources::XTAG_CORS][Resources::XTAG_CORS_RULE];
-            if (count(array_filter(array_keys($corsArray), 'is_string')) > 0) {
+            if (array_filter(array_keys($corsArray), 'is_string') !== []) {
                 //single cors rule
                 $corses[] = CORS::create($corsArray);
             } else {
@@ -73,7 +79,7 @@ class ServiceProperties
      *
      * @return Logging
      */
-    public function getLogging()
+    public function getLogging(): Logging
     {
         return $this->logging;
     }
@@ -83,7 +89,7 @@ class ServiceProperties
      *
      * @param Logging $logging new element.
      */
-    public function setLogging(Logging $logging)
+    public function setLogging(Logging $logging): void
     {
         $this->logging = clone $logging;
     }
@@ -93,7 +99,7 @@ class ServiceProperties
      *
      * @return Metrics
      */
-    public function getHourMetrics()
+    public function getHourMetrics(): Metrics
     {
         return $this->hourMetrics;
     }
@@ -101,7 +107,7 @@ class ServiceProperties
     /**
      * Sets hour metrics element.
      */
-    public function setHourMetrics(Metrics $hourMetrics)
+    public function setHourMetrics(Metrics $hourMetrics): void
     {
         $this->hourMetrics = clone $hourMetrics;
     }
@@ -111,7 +117,7 @@ class ServiceProperties
      *
      * @return Metrics
      */
-    public function getMinuteMetrics()
+    public function getMinuteMetrics(): Metrics
     {
         return $this->minuteMetrics;
     }
@@ -119,7 +125,7 @@ class ServiceProperties
     /**
      * Sets minute metrics element.
      */
-    public function setMinuteMetrics(Metrics $minuteMetrics)
+    public function setMinuteMetrics(Metrics $minuteMetrics): void
     {
         $this->minuteMetrics = clone $minuteMetrics;
     }
@@ -129,7 +135,7 @@ class ServiceProperties
      *
      * @return CORS[]
      */
-    public function getCorses()
+    public function getCorses(): array
     {
         return $this->corses;
     }
@@ -139,7 +145,7 @@ class ServiceProperties
      *
      * @param CORS[] $corses new elements.
      */
-    public function setCorses(array $corses)
+    public function setCorses(array $corses): void
     {
         $this->corses = $corses;
     }
@@ -149,7 +155,7 @@ class ServiceProperties
      *
      * @return string
      */
-    public function getDefaultServiceVersion()
+    public function getDefaultServiceVersion(): string
     {
         return $this->defaultServiceVersion;
     }
@@ -159,7 +165,7 @@ class ServiceProperties
      *
      * @param string $defaultServiceVersion the default service version
      */
-    public function setDefaultServiceVersion($defaultServiceVersion)
+    public function setDefaultServiceVersion($defaultServiceVersion): void
     {
         $this->defaultServiceVersion = $defaultServiceVersion;
     }
@@ -171,7 +177,7 @@ class ServiceProperties
      *
      * @return array
      */
-    public function toArray()
+    public function toArray(): array
     {
         $result = [];
 
@@ -207,7 +213,7 @@ class ServiceProperties
      *
      * @return array
      */
-    private function getCorsesArray()
+    private function getCorsesArray(): array
     {
         $corsesArray = [];
         if (count($this->getCorses()) == 1) {
@@ -232,7 +238,7 @@ class ServiceProperties
      *
      * @return string
      */
-    public function toXml(XmlSerializer $xmlSerializer)
+    public function toXml(XmlSerializer $xmlSerializer): string
     {
         $properties = [XmlSerializer::ROOT_NAME => self::$xmlRootName];
         return $xmlSerializer->serialize($this->toArray(), $properties);

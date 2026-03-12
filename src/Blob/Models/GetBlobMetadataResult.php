@@ -15,7 +15,7 @@ class GetBlobMetadataResult
      *
      * @return GetBlobMetadataResult
      */
-    public static function create(array $parsed)
+    public static function create(array $parsed): GetBlobMetadataResult
     {
         return static::createMetadataResult($parsed);
     }

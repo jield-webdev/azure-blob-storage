@@ -11,17 +11,20 @@ class GetContainerPropertiesResult
 {
     use MetadataTrait;
 
-    private $leaseStatus;
-    private $leaseState;
-    private $leaseDuration;
-    private $publicAccess;
+    private string $leaseStatus;
+
+    private string $leaseState;
+
+    private string $leaseDuration;
+
+    private string $publicAccess;
 
     /**
      * Gets blob leaseStatus.
      *
      * @return string
      */
-    public function getLeaseStatus()
+    public function getLeaseStatus(): string
     {
         return $this->leaseStatus;
     }
@@ -31,7 +34,7 @@ class GetContainerPropertiesResult
      *
      * @param string $leaseStatus value.
      */
-    public function setLeaseStatus($leaseStatus)
+    public function setLeaseStatus($leaseStatus): void
     {
         $this->leaseStatus = $leaseStatus;
     }
@@ -41,7 +44,7 @@ class GetContainerPropertiesResult
      *
      * @return string
      */
-    public function getLeaseState()
+    public function getLeaseState(): string
     {
         return $this->leaseState;
     }
@@ -51,7 +54,7 @@ class GetContainerPropertiesResult
      *
      * @param string $leaseState value.
      */
-    public function setLeaseState($leaseState)
+    public function setLeaseState($leaseState): void
     {
         $this->leaseState = $leaseState;
     }
@@ -61,7 +64,7 @@ class GetContainerPropertiesResult
      *
      * @return string
      */
-    public function getLeaseDuration()
+    public function getLeaseDuration(): string
     {
         return $this->leaseDuration;
     }
@@ -71,7 +74,7 @@ class GetContainerPropertiesResult
      *
      * @param string $leaseDuration value.
      */
-    public function setLeaseDuration($leaseDuration)
+    public function setLeaseDuration($leaseDuration): void
     {
         $this->leaseDuration = $leaseDuration;
     }
@@ -81,7 +84,7 @@ class GetContainerPropertiesResult
      *
      * @return string
      */
-    public function getPublicAccess()
+    public function getPublicAccess(): string
     {
         return $this->publicAccess;
     }
@@ -91,7 +94,7 @@ class GetContainerPropertiesResult
      *
      * @param string $publicAccess value.
      */
-    public function setPublicAccess($publicAccess)
+    public function setPublicAccess($publicAccess): void
     {
         Validate::isTrue(
             PublicAccessType::isValid($publicAccess),
@@ -109,7 +112,7 @@ class GetContainerPropertiesResult
      *
      * @return GetContainerPropertiesResult
      */
-    public static function create(array $responseHeaders)
+    public static function create(array $responseHeaders): GetContainerPropertiesResult
     {
         $result = static::createMetadataResult($responseHeaders);
 

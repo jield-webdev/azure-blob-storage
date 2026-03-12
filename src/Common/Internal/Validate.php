@@ -12,9 +12,9 @@ class Validate
      * @param mixed  $var  The variable to check.
      * @param string $name The parameter name.
      *
-     * @throws InvalidArgumentTypeException.
+     * @throws InvalidArgumentTypeException
      */
-    public static function isArray($var, $name)
+    public static function isArray($var, $name): void
     {
         if (!is_array($var)) {
             throw new InvalidArgumentTypeException(gettype([]), $name);
@@ -29,11 +29,11 @@ class Validate
      *
      * @throws InvalidArgumentTypeException
      */
-    public static function canCastAsString($var, $name)
+    public static function canCastAsString($var, $name): void
     {
         try {
             (string) $var;
-        } catch (\Exception $e) {
+        } catch (\Exception) {
             throw new InvalidArgumentTypeException(gettype(''), $name);
         }
     }
@@ -45,7 +45,7 @@ class Validate
      *
      * @throws InvalidArgumentTypeException
      */
-    public static function isBoolean($var)
+    public static function isBoolean($var): void
     {
         (bool) $var;
     }
@@ -58,7 +58,7 @@ class Validate
      *
      * @throws \InvalidArgumentException
      */
-    public static function notNullOrEmpty($var, $name)
+    public static function notNullOrEmpty($var, $name): void
     {
         if (null === $var || (empty($var) && $var != '0')) {
             throw new \InvalidArgumentException(
@@ -75,7 +75,7 @@ class Validate
      *
      * @throws \InvalidArgumentException
      */
-    public static function isDouble($var, $name)
+    public static function isDouble($var, $name): void
     {
         if (!is_numeric($var)) {
             throw new InvalidArgumentTypeException('double', $name);
@@ -90,11 +90,11 @@ class Validate
      *
      * @throws InvalidArgumentTypeException
      */
-    public static function isInteger($var, $name)
+    public static function isInteger($var, $name): void
     {
         try {
             (int) $var;
-        } catch (\Exception $e) {
+        } catch (\Exception) {
             throw new InvalidArgumentTypeException(gettype(123), $name);
         }
     }
@@ -106,15 +106,17 @@ class Validate
      *
      * @return bool
      */
-    public static function isNullOrEmptyString($var)
+    public static function isNullOrEmptyString($var): bool
     {
-        try {
-            (string) $var;
-        } catch (\Exception $e) {
-            return false;
+        if ($var === null) {
+            return true;
         }
 
-        return !isset($var) || trim($var) === '';
+        try {
+            return trim((string) $var) === '';
+        } catch (\Exception) {
+            return false;
+        }
     }
 
     /**
@@ -125,7 +127,7 @@ class Validate
      *
      * @throws \Exception
      */
-    public static function isTrue($isSatisfied, $failureMessage)
+    public static function isTrue($isSatisfied, $failureMessage): void
     {
         if (!$isSatisfied) {
             throw new \InvalidArgumentException($failureMessage);
@@ -139,9 +141,9 @@ class Validate
      *
      * @throws InvalidArgumentTypeException
      */
-    public static function isDate($date)
+    public static function isDate($date): void
     {
-        if (gettype($date) != 'object' || !($date instanceof \DateTimeInterface)) {
+        if (gettype($date) !== 'object' || !($date instanceof \DateTimeInterface)) {
             throw new InvalidArgumentTypeException('DateTimeInterface');
         }
     }
@@ -154,7 +156,7 @@ class Validate
      *
      * @throws \InvalidArgumentException
      */
-    public static function notNull($var, $name)
+    public static function notNull($var, $name): void
     {
         if (null === $var) {
             throw new \InvalidArgumentException(sprintf(Resources::NULL_MSG, $name));
@@ -171,7 +173,7 @@ class Validate
      *
      * @throws \InvalidArgumentException
      */
-    public static function isInstanceOf($objectInstance, $classInstance, $name)
+    public static function isInstanceOf($objectInstance, $classInstance, $name): true
     {
         Validate::notNull($classInstance, 'classInstance');
         if (null === $objectInstance) {
@@ -184,6 +186,7 @@ class Validate
         if ($objectType === $classType) {
             return true;
         }
+
         throw new \InvalidArgumentException(
             sprintf(
                 Resources::INSTANCE_TYPE_VALIDATION_MSG,
@@ -199,11 +202,9 @@ class Validate
      *
      * @return callable
      */
-    public static function getIsValidHostname()
+    public static function getIsValidHostname(): callable
     {
-        return static function ($hostname) {
-            return Validate::isValidHostname($hostname);
-        };
+        return static fn($hostname) => Validate::isValidHostname($hostname);
     }
 
     /**
@@ -215,7 +216,7 @@ class Validate
      *
      * @return bool
      */
-    public static function isValidHostname($hostname)
+    public static function isValidHostname($hostname): bool
     {
         if (defined('FILTER_VALIDATE_DOMAIN')) {
             $isValid = filter_var($hostname, FILTER_VALIDATE_DOMAIN, FILTER_FLAG_HOSTNAME);
@@ -227,6 +228,7 @@ class Validate
         if ($isValid) {
             return true;
         }
+
         throw new \RuntimeException(
             sprintf(Resources::INVALID_CONFIG_HOSTNAME, $hostname),
         );
@@ -237,11 +239,9 @@ class Validate
      *
      * @return callable
      */
-    public static function getIsValidUri()
+    public static function getIsValidUri(): callable
     {
-        return static function ($uri) {
-            return Validate::isValidUri($uri);
-        };
+        return static fn($uri) => Validate::isValidUri($uri);
     }
 
     /**
@@ -253,13 +253,14 @@ class Validate
      *
      * @return bool
      */
-    public static function isValidUri($uri)
+    public static function isValidUri($uri): bool
     {
         $isValid = filter_var($uri, FILTER_VALIDATE_URL);
 
         if ($isValid) {
             return true;
         }
+
         throw new \RuntimeException(
             sprintf(Resources::INVALID_CONFIG_URI, $uri),
         );
@@ -271,11 +272,11 @@ class Validate
      * @param mixed  $var  The variable to check.
      * @param string $name The parameter name.
      *
-     * @throws InvalidArgumentTypeException.
+     * @throws InvalidArgumentTypeException
      *
      * @return bool
      */
-    public static function isObject($var, $name)
+    public static function isObject($var, $name): bool
     {
         if (!is_object($var)) {
             throw new InvalidArgumentTypeException('object', $name);
@@ -295,17 +296,18 @@ class Validate
      *
      * @return bool
      */
-    public static function isA($objectInstance, $class, $name)
+    public static function isA($objectInstance, $class, $name): bool
     {
         Validate::canCastAsString($class, 'class');
         Validate::notNull($objectInstance, 'objectInstance');
         Validate::isObject($objectInstance, 'objectInstance');
 
-        $objectType = get_class($objectInstance);
+        $objectType = $objectInstance::class;
 
         if (is_a($objectInstance, $class)) {
             return true;
         }
+
         throw new \InvalidArgumentException(
             sprintf(
                 Resources::INSTANCE_TYPE_VALIDATION_MSG,
@@ -326,7 +328,7 @@ class Validate
      *
      * @return bool
      */
-    public static function methodExists($objectInstance, $method, $name)
+    public static function methodExists($objectInstance, $method, $name): bool
     {
         Validate::canCastAsString($method, 'method');
         Validate::notNull($objectInstance, 'objectInstance');
@@ -335,6 +337,7 @@ class Validate
         if (method_exists($objectInstance, $method)) {
             return true;
         }
+
         throw new \InvalidArgumentException(
             sprintf(
                 Resources::ERROR_METHOD_NOT_FOUND,
@@ -354,14 +357,14 @@ class Validate
      *
      * @return bool
      */
-    public static function isDateString($value, $name)
+    public static function isDateString($value, $name): bool
     {
         Validate::canCastAsString($value, 'value');
 
         try {
             new \DateTime($value);
             return true;
-        } catch (\Exception $e) {
+        } catch (\Exception) {
             throw new \InvalidArgumentException(
                 sprintf(
                     Resources::ERROR_INVALID_DATE_STRING,
@@ -384,7 +387,7 @@ class Validate
      *
      * @return bool
      */
-    public static function hasKey($key, $name, array $array)
+    public static function hasKey($key, $name, array $array): bool
     {
         Validate::isArray($array, $name);
 

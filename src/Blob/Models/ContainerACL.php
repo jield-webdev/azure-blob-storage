@@ -8,7 +8,7 @@ use AzureOSS\Storage\Common\Internal\Validate;
 
 class ContainerACL extends ACLBase
 {
-    private $publicAccess;
+    private string $publicAccess;
 
     /**
      * Constructor.
@@ -30,7 +30,7 @@ class ContainerACL extends ACLBase
      *@internal
      *
      */
-    public static function create($publicAccess, ?array $parsed = null)
+    public static function create($publicAccess, ?array $parsed = null): ContainerACL
     {
         Validate::isTrue(
             PublicAccessType::isValid($publicAccess),
@@ -48,7 +48,7 @@ class ContainerACL extends ACLBase
      *
      * @return string
      */
-    public function getPublicAccess()
+    public function getPublicAccess(): string
     {
         return $this->publicAccess;
     }
@@ -58,7 +58,7 @@ class ContainerACL extends ACLBase
      *
      * @param string $publicAccess value.
      */
-    public function setPublicAccess($publicAccess)
+    public function setPublicAccess($publicAccess): void
     {
         Validate::isTrue(
             PublicAccessType::isValid($publicAccess),
@@ -66,7 +66,7 @@ class ContainerACL extends ACLBase
         );
         $this->publicAccess = $publicAccess;
         $this->setResourceType(
-            self::getResourceTypeByPublicAccess($publicAccess),
+            $this->getResourceTypeByPublicAccess($publicAccess),
         );
     }
 
@@ -79,21 +79,15 @@ class ContainerACL extends ACLBase
      *
      * @return string
      */
-    private static function getResourceTypeByPublicAccess($publicAccess)
+    private function getResourceTypeByPublicAccess($publicAccess): string
     {
         $result = '';
 
-        switch ($publicAccess) {
-            case PublicAccessType::BLOBS_ONLY:
-                $result = Resources::RESOURCE_TYPE_BLOB;
-                break;
-            case PublicAccessType::CONTAINER_AND_BLOBS:
-                $result = Resources::RESOURCE_TYPE_CONTAINER;
-                break;
-            default:
-                $result = Resources::RESOURCE_TYPE_CONTAINER;
-                break;
-        }
+        $result = match ($publicAccess) {
+            PublicAccessType::BLOBS_ONLY => Resources::RESOURCE_TYPE_BLOB,
+            PublicAccessType::CONTAINER_AND_BLOBS => Resources::RESOURCE_TYPE_CONTAINER,
+            default => Resources::RESOURCE_TYPE_CONTAINER,
+        };
 
         return $result;
     }
@@ -107,7 +101,7 @@ class ContainerACL extends ACLBase
      *
      * @internal
      */
-    protected static function validateResourceType($resourceType)
+    protected static function validateResourceType($resourceType): void
     {
         Validate::isTrue(
             $resourceType == Resources::RESOURCE_TYPE_BLOB
@@ -121,7 +115,7 @@ class ContainerACL extends ACLBase
      *
      * @return ContainerAccessPolicy
      */
-    protected static function createAccessPolicy()
+    protected static function createAccessPolicy(): ContainerAccessPolicy
     {
         return new ContainerAccessPolicy();
     }

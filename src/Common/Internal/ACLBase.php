@@ -8,15 +8,16 @@ use AzureOSS\Storage\Common\Models\SignedIdentifier;
 
 abstract class ACLBase
 {
-    private $signedIdentifiers = [];
-    private $resourceType = '';
+    private array $signedIdentifiers = [];
+
+    private string $resourceType = '';
 
     /**
      * Create an AccessPolicy object by resource type.
      *
      * @return AccessPolicy
      */
-    abstract protected static function createAccessPolicy();
+    abstract protected static function createAccessPolicy(): AccessPolicy;
 
     /**
      * Validate if the resource type for the class.
@@ -36,7 +37,7 @@ abstract class ACLBase
      *
      * @return array
      */
-    public function toArray()
+    public function toArray(): array
     {
         $array = [];
 
@@ -54,7 +55,7 @@ abstract class ACLBase
      *
      * @return string
      */
-    public function toXml(XmlSerializer $serializer)
+    public function toXml(XmlSerializer $serializer): string
     {
         $properties = [
             XmlSerializer::DEFAULT_TAG => Resources::XTAG_SIGNED_IDENTIFIER,
@@ -72,13 +73,13 @@ abstract class ACLBase
      *
      * @internal
      */
-    public function fromXmlArray(?array $parsed = null)
+    public function fromXmlArray(?array $parsed = null): void
     {
         $this->setSignedIdentifiers([]);
 
         // Initialize signed identifiers.
         if (
-            !empty($parsed)
+            $parsed !== null && $parsed !== []
             && is_array($parsed[Resources::XTAG_SIGNED_IDENTIFIER])
         ) {
             $entries = $parsed[Resources::XTAG_SIGNED_IDENTIFIER];
@@ -87,10 +88,10 @@ abstract class ACLBase
             foreach ($temp as $value) {
                 $accessPolicy = $value[Resources::XTAG_ACCESS_POLICY];
                 $startString = urldecode(
-                    $accessPolicy[Resources::XTAG_SIGNED_START],
+                    (string) $accessPolicy[Resources::XTAG_SIGNED_START],
                 );
                 $expiryString = urldecode(
-                    $accessPolicy[Resources::XTAG_SIGNED_EXPIRY],
+                    (string) $accessPolicy[Resources::XTAG_SIGNED_EXPIRY],
                 );
                 $start = Utilities::convertToDateTime($startString);
                 $expiry = Utilities::convertToDateTime($expiryString);
@@ -108,7 +109,7 @@ abstract class ACLBase
      *
      * @return string
      */
-    protected function getResourceType()
+    protected function getResourceType(): string
     {
         return $this->resourceType;
     }
@@ -118,7 +119,7 @@ abstract class ACLBase
      *
      * @internal
      */
-    protected function setResourceType($resourceType)
+    protected function setResourceType($resourceType): void
     {
         static::validateResourceType($resourceType);
         $this->resourceType = $resourceType;
@@ -146,11 +147,13 @@ abstract class ACLBase
         \DateTime $start,
         \DateTime $expiry,
         $permissions,
-    ) {
+    ): void
+    {
         Validate::canCastAsString($id, 'id');
         if ($start != null) {
             Validate::isDate($start);
         }
+
         Validate::isDate($expiry);
         Validate::canCastAsString($permissions, 'permissions');
 
@@ -182,11 +185,13 @@ abstract class ACLBase
      *
      * @return bool
      */
-    public function removeSignedIdentifier($id)
+    public function removeSignedIdentifier($id): bool
     {
         Validate::canCastAsString($id, 'id');
         //var_dump($this->signedIdentifiers);
-        for ($i = 0; $i < count($this->signedIdentifiers); ++$i) {
+        $counter = count($this->signedIdentifiers);
+        //var_dump($this->signedIdentifiers);
+        for ($i = 0; $i < $counter; ++$i) {
             if ($this->signedIdentifiers[$i]->getId() == $id) {
                 array_splice($this->signedIdentifiers, $i, 1);
                 return true;
@@ -201,12 +206,12 @@ abstract class ACLBase
      *
      * @return array
      */
-    public function getSignedIdentifiers()
+    public function getSignedIdentifiers(): array
     {
         return $this->signedIdentifiers;
     }
 
-    public function setSignedIdentifiers(array $signedIdentifiers)
+    public function setSignedIdentifiers(array $signedIdentifiers): void
     {
         // There can be no more than 5 signed identifiers at the same time.
         Validate::isTrue(

@@ -31,7 +31,7 @@ class TokenAuthScheme implements IAuthScheme
      *
      * @return \GuzzleHttp\Psr7\Request
      */
-    public function signRequest(Request $request)
+    public function signRequest(Request $request): Request
     {
         $bearerToken = 'Bearer ' . $this->tokenRef;
         return $request->withHeader(Resources::AUTHENTICATION, $bearerToken);

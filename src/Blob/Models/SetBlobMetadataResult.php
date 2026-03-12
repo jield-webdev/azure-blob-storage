@@ -8,9 +8,11 @@ use AzureOSS\Storage\Common\Internal\Validate;
 
 class SetBlobMetadataResult
 {
-    private $etag;
-    private $lastModified;
-    private $requestServerEncrypted;
+    private string $etag;
+
+    private \DateTime $lastModified;
+
+    private bool $requestServerEncrypted;
 
     /**
      * Creates SetBlobMetadataResult from response headers.
@@ -21,7 +23,7 @@ class SetBlobMetadataResult
      *
      * @return SetBlobMetadataResult
      */
-    public static function create(array $headers)
+    public static function create(array $headers): SetBlobMetadataResult
     {
         $result = new SetBlobMetadataResult();
 
@@ -54,7 +56,7 @@ class SetBlobMetadataResult
      *
      * @return \DateTime
      */
-    public function getLastModified()
+    public function getLastModified(): \DateTime
     {
         return $this->lastModified;
     }
@@ -64,7 +66,7 @@ class SetBlobMetadataResult
      *
      * @param \DateTime $lastModified value.
      */
-    protected function setLastModified(\DateTime $lastModified)
+    protected function setLastModified(\DateTime $lastModified): void
     {
         Validate::isDate($lastModified);
         $this->lastModified = $lastModified;
@@ -75,7 +77,7 @@ class SetBlobMetadataResult
      *
      * @return string
      */
-    public function getETag()
+    public function getETag(): string
     {
         return $this->etag;
     }
@@ -85,7 +87,7 @@ class SetBlobMetadataResult
      *
      * @param string $etag value.
      */
-    protected function setETag($etag)
+    protected function setETag($etag): void
     {
         Validate::canCastAsString($etag, 'etag');
         $this->etag = $etag;
@@ -96,7 +98,7 @@ class SetBlobMetadataResult
      *
      * @return bool
      */
-    public function getRequestServerEncrypted()
+    public function getRequestServerEncrypted(): bool
     {
         return $this->requestServerEncrypted;
     }
@@ -106,7 +108,7 @@ class SetBlobMetadataResult
      *
      * @param bool $requestServerEncrypted
      */
-    public function setRequestServerEncrypted($requestServerEncrypted)
+    public function setRequestServerEncrypted($requestServerEncrypted): void
     {
         $this->requestServerEncrypted = $requestServerEncrypted;
     }

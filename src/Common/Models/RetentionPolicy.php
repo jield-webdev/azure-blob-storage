@@ -6,19 +6,20 @@ use AzureOSS\Storage\Common\Internal\Utilities;
 
 class RetentionPolicy
 {
-    private $_enabled;
-    private $_days;
+    private bool $_enabled;
+
+    private ?int $_days = null;
 
     /**
      * Creates object from $parsedResponse.
      *
      * @param array|null $parsedResponse XML response parsed into array.
      *
-     * @return AzureOSS\Storage\Common\Models\RetentionPolicy
-     *@internal
+     * @return RetentionPolicy
+     * @internal
      *
      */
-    public static function create(?array $parsedResponse = null)
+    public static function create(?array $parsedResponse = null): RetentionPolicy
     {
         $result = new RetentionPolicy();
         $result->setEnabled(Utilities::toBoolean($parsedResponse['Enabled']));
@@ -34,7 +35,7 @@ class RetentionPolicy
      *
      * @return bool
      */
-    public function getEnabled()
+    public function getEnabled(): bool
     {
         return $this->_enabled;
     }
@@ -44,7 +45,7 @@ class RetentionPolicy
      *
      * @param bool $enabled value to use.
      */
-    public function setEnabled($enabled)
+    public function setEnabled($enabled): void
     {
         $this->_enabled = $enabled;
     }
@@ -54,7 +55,7 @@ class RetentionPolicy
      *
      * @return int
      */
-    public function getDays()
+    public function getDays(): int
     {
         return $this->_days;
     }
@@ -64,7 +65,7 @@ class RetentionPolicy
      *
      * @param int $days value to use.
      */
-    public function setDays($days)
+    public function setDays($days): void
     {
         $this->_days = $days;
     }
@@ -76,10 +77,10 @@ class RetentionPolicy
      *
      * @return array
      */
-    public function toArray()
+    public function toArray(): array
     {
         $array = ['Enabled' => Utilities::booleanToString($this->_enabled)];
-        if (isset($this->_days)) {
+        if ($this->_days !== null) {
             $array['Days'] = (string) ($this->_days);
         }
 

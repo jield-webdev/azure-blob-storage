@@ -6,15 +6,16 @@ use AzureOSS\Storage\Common\Internal\Validate;
 
 class DeleteBlobOptions extends BlobServiceOptions
 {
-    private $_snapshot;
-    private $_deleteSnaphotsOnly;
+    private string $_snapshot;
+
+    private bool $_deleteSnaphotsOnly;
 
     /**
      * Gets blob snapshot.
      *
      * @return string
      */
-    public function getSnapshot()
+    public function getSnapshot(): string
     {
         return $this->_snapshot;
     }
@@ -24,7 +25,7 @@ class DeleteBlobOptions extends BlobServiceOptions
      *
      * @param string $snapshot value.
      */
-    public function setSnapshot($snapshot)
+    public function setSnapshot($snapshot): void
     {
         $this->_snapshot = $snapshot;
     }
@@ -34,7 +35,7 @@ class DeleteBlobOptions extends BlobServiceOptions
      *
      * @return bool
      */
-    public function getDeleteSnaphotsOnly()
+    public function getDeleteSnaphotsOnly(): bool
     {
         return $this->_deleteSnaphotsOnly;
     }
@@ -42,11 +43,9 @@ class DeleteBlobOptions extends BlobServiceOptions
     /**
      * Sets blob deleteSnaphotsOnly.
      *
-     * @param string $deleteSnaphotsOnly value.
-     *
-     * @return bool
+     * @param bool $deleteSnaphotsOnly value.
      */
-    public function setDeleteSnaphotsOnly($deleteSnaphotsOnly)
+    public function setDeleteSnaphotsOnly(bool $deleteSnaphotsOnly): void
     {
         Validate::isBoolean($deleteSnaphotsOnly);
         $this->_deleteSnaphotsOnly = $deleteSnaphotsOnly;

@@ -6,9 +6,12 @@ use AzureOSS\Storage\Common\Models\Range;
 
 class ListPageBlobRangesOptions extends BlobServiceOptions
 {
-    private $snapshot;
-    private $range;
+    private string $snapshot;
+
+    private Range $range;
+
     private $_rangeStart;
+
     private $_rangeEnd;
 
     /**
@@ -16,7 +19,7 @@ class ListPageBlobRangesOptions extends BlobServiceOptions
      *
      * @return string
      */
-    public function getSnapshot()
+    public function getSnapshot(): string
     {
         return $this->snapshot;
     }
@@ -26,7 +29,7 @@ class ListPageBlobRangesOptions extends BlobServiceOptions
      *
      * @param string $snapshot value.
      */
-    public function setSnapshot($snapshot)
+    public function setSnapshot($snapshot): void
     {
         $this->snapshot = $snapshot;
     }
@@ -36,7 +39,7 @@ class ListPageBlobRangesOptions extends BlobServiceOptions
      *
      * @return Range
      */
-    public function getRange()
+    public function getRange(): Range
     {
         return $this->range;
     }
@@ -46,7 +49,7 @@ class ListPageBlobRangesOptions extends BlobServiceOptions
      *
      * @param Range $range value.
      */
-    public function setRange(Range $range)
+    public function setRange(Range $range): void
     {
         $this->range = $range;
     }

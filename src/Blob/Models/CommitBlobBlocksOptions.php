@@ -4,20 +4,26 @@ namespace AzureOSS\Storage\Blob\Models;
 
 class CommitBlobBlocksOptions extends BlobServiceOptions
 {
-    private $_contentType;
-    private $_contentEncoding;
-    private $_contentLanguage;
-    private $_contentMD5;
-    private $_cacheControl;
-    private $_contentDisposition;
-    private $_metadata;
+    private string $_contentType;
+
+    private string $_contentEncoding;
+
+    private string $_contentLanguage;
+
+    private string $_contentMD5;
+
+    private string $_cacheControl;
+
+    private string $_contentDisposition;
+
+    private array $_metadata;
 
     /**
      * Gets ContentType.
      *
      * @return string
      */
-    public function getContentType()
+    public function getContentType(): string
     {
         return $this->_contentType;
     }
@@ -27,7 +33,7 @@ class CommitBlobBlocksOptions extends BlobServiceOptions
      *
      * @param string $contentType value.
      */
-    public function setContentType($contentType)
+    public function setContentType($contentType): void
     {
         $this->_contentType = $contentType;
     }
@@ -37,7 +43,7 @@ class CommitBlobBlocksOptions extends BlobServiceOptions
      *
      * @return string
      */
-    public function getContentEncoding()
+    public function getContentEncoding(): string
     {
         return $this->_contentEncoding;
     }
@@ -47,7 +53,7 @@ class CommitBlobBlocksOptions extends BlobServiceOptions
      *
      * @param string $contentEncoding value.
      */
-    public function setContentEncoding($contentEncoding)
+    public function setContentEncoding($contentEncoding): void
     {
         $this->_contentEncoding = $contentEncoding;
     }
@@ -57,7 +63,7 @@ class CommitBlobBlocksOptions extends BlobServiceOptions
      *
      * @return string
      */
-    public function getContentLanguage()
+    public function getContentLanguage(): string
     {
         return $this->_contentLanguage;
     }
@@ -67,7 +73,7 @@ class CommitBlobBlocksOptions extends BlobServiceOptions
      *
      * @param string $contentLanguage value.
      */
-    public function setContentLanguage($contentLanguage)
+    public function setContentLanguage($contentLanguage): void
     {
         $this->_contentLanguage = $contentLanguage;
     }
@@ -77,7 +83,7 @@ class CommitBlobBlocksOptions extends BlobServiceOptions
      *
      * @return string
      */
-    public function getContentMD5()
+    public function getContentMD5(): string
     {
         return $this->_contentMD5;
     }
@@ -87,7 +93,7 @@ class CommitBlobBlocksOptions extends BlobServiceOptions
      *
      * @param string $contentMD5 value.
      */
-    public function setContentMD5($contentMD5)
+    public function setContentMD5($contentMD5): void
     {
         $this->_contentMD5 = $contentMD5;
     }
@@ -97,7 +103,7 @@ class CommitBlobBlocksOptions extends BlobServiceOptions
      *
      * @return string
      */
-    public function getCacheControl()
+    public function getCacheControl(): string
     {
         return $this->_cacheControl;
     }
@@ -107,7 +113,7 @@ class CommitBlobBlocksOptions extends BlobServiceOptions
      *
      * @param string $cacheControl value to use.
      */
-    public function setCacheControl($cacheControl)
+    public function setCacheControl($cacheControl): void
     {
         $this->_cacheControl = $cacheControl;
     }
@@ -117,7 +123,7 @@ class CommitBlobBlocksOptions extends BlobServiceOptions
      *
      * @return string
      */
-    public function getContentDisposition()
+    public function getContentDisposition(): string
     {
         return $this->_contentDisposition;
     }
@@ -127,7 +133,7 @@ class CommitBlobBlocksOptions extends BlobServiceOptions
      *
      * @param string $contentDisposition value to use.
      */
-    public function setContentDisposition($contentDisposition)
+    public function setContentDisposition($contentDisposition): void
     {
         $this->_contentDisposition = $contentDisposition;
     }
@@ -137,7 +143,7 @@ class CommitBlobBlocksOptions extends BlobServiceOptions
      *
      * @return array
      */
-    public function getMetadata()
+    public function getMetadata(): array
     {
         return $this->_metadata;
     }
@@ -147,7 +153,7 @@ class CommitBlobBlocksOptions extends BlobServiceOptions
      *
      * @param array|null $metadata value.
      */
-    public function setMetadata(?array $metadata = null)
+    public function setMetadata(?array $metadata = null): void
     {
         $this->_metadata = $metadata;
     }
@@ -161,7 +167,7 @@ class CommitBlobBlocksOptions extends BlobServiceOptions
      *
      * @return self
      */
-    public static function create($options)
+    public static function create($options): CommitBlobBlocksOptions
     {
         $result = new CommitBlobBlocksOptions();
         $result->setContentType($options->getContentType());

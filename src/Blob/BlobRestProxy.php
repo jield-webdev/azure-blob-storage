@@ -74,8 +74,9 @@ class BlobRestProxy extends ServiceRestProxy implements IBlob
 {
     use ServiceRestTrait;
 
-    private $singleBlobUploadThresholdInBytes = Resources::MB_IN_BYTES_32;
-    private $blockSize                        = Resources::MB_IN_BYTES_4;
+    private int $singleBlobUploadThresholdInBytes = Resources::MB_IN_BYTES_32;
+
+    private int $blockSize = Resources::MB_IN_BYTES_4;
 
     /**
      * Builds a blob service object, it accepts the following
@@ -100,7 +101,8 @@ class BlobRestProxy extends ServiceRestProxy implements IBlob
     public static function createBlobService(
         $connectionString,
         array $options = [],
-    ) {
+    ): BlobRestProxy
+    {
         $settings = StorageServiceSettings::createFromConnectionString(
             $connectionString,
         );
@@ -167,7 +169,8 @@ class BlobRestProxy extends ServiceRestProxy implements IBlob
         &$token,
         $connectionString,
         array $options = [],
-    ) {
+    ): BlobRestProxy
+    {
         $settings = StorageServiceSettings::createFromConnectionStringForTokenCredential(
             $connectionString,
         );
@@ -217,7 +220,8 @@ class BlobRestProxy extends ServiceRestProxy implements IBlob
     public static function createContainerAnonymousAccess(
         $primaryServiceEndpoint,
         array $options = [],
-    ) {
+    ): BlobRestProxy
+    {
         Validate::canCastAsString($primaryServiceEndpoint, '$primaryServiceEndpoint');
 
         $secondaryServiceEndpoint = Utilities::tryGetSecondaryEndpointFromPrimaryEndpoint(
@@ -247,7 +251,7 @@ class BlobRestProxy extends ServiceRestProxy implements IBlob
      *
      * @return int
      */
-    public function getSingleBlobUploadThresholdInBytes()
+    public function getSingleBlobUploadThresholdInBytes(): int
     {
         return $this->singleBlobUploadThresholdInBytes;
     }
@@ -257,7 +261,7 @@ class BlobRestProxy extends ServiceRestProxy implements IBlob
      *
      * @return int
      */
-    public function getBlockSize()
+    public function getBlockSize(): int
     {
         return $this->blockSize;
     }
@@ -267,7 +271,7 @@ class BlobRestProxy extends ServiceRestProxy implements IBlob
      *
      * @param int $val The max size to send as a single blob block
      */
-    public function setSingleBlobUploadThresholdInBytes($val)
+    public function setSingleBlobUploadThresholdInBytes($val): void
     {
         if ($val > Resources::MB_IN_BYTES_256) {
             // What should the proper action here be?
@@ -276,6 +280,7 @@ class BlobRestProxy extends ServiceRestProxy implements IBlob
             // another spot that could use looking at
             $val = Resources::MB_IN_BYTES_32;
         }
+
         $this->singleBlobUploadThresholdInBytes = $val;
         //If block size is larger than singleBlobUploadThresholdInBytes, honor
         //threshold.
@@ -287,7 +292,7 @@ class BlobRestProxy extends ServiceRestProxy implements IBlob
      *
      * @param int $val The max size for each block to be sent.
      */
-    public function setBlockSize($val)
+    public function setBlockSize($val): void
     {
         if ($val > Resources::MB_IN_BYTES_100) {
             // What should the proper action here be?
@@ -296,6 +301,7 @@ class BlobRestProxy extends ServiceRestProxy implements IBlob
             // another spot that could use looking at
             $val = Resources::MB_IN_BYTES_4;
         }
+
         //If block size is larger than singleBlobUploadThresholdInBytes, honor
         //threshold.
         $val             = $val > $this->singleBlobUploadThresholdInBytes ?
@@ -311,7 +317,7 @@ class BlobRestProxy extends ServiceRestProxy implements IBlob
      *
      * @return int
      */
-    private function getMultipleUploadBlockSizeUsingContent($content)
+    private function getMultipleUploadBlockSizeUsingContent($content): int
     {
         //Default value is 100 MB.
         $result = Resources::MB_IN_BYTES_100;
@@ -331,11 +337,7 @@ class BlobRestProxy extends ServiceRestProxy implements IBlob
                         (float)$size /
                         (float)(Resources::MAX_BLOB_BLOCKS)
                     );
-                    if ($this->blockSize <= $assumedSize) {
-                        $result = $assumedSize;
-                    } else {
-                        $result = $this->blockSize;
-                    }
+                    $result = $this->blockSize <= $assumedSize ? $assumedSize : $this->blockSize;
                 }
             }
         } else {
@@ -343,6 +345,7 @@ class BlobRestProxy extends ServiceRestProxy implements IBlob
             // chunk size.
             $result = $this->blockSize;
         }
+
         return $result;
     }
 
@@ -359,7 +362,8 @@ class BlobRestProxy extends ServiceRestProxy implements IBlob
         $containerName,
         $blobName,
         Models\CopyBlobOptions $options,
-    ) {
+    ): string
+    {
         $sourceName = $this->getBlobUrl($containerName, $blobName);
 
         if (null !== $options->getSourceSnapshot()) {
@@ -377,11 +381,12 @@ class BlobRestProxy extends ServiceRestProxy implements IBlob
      *
      * @return string
      */
-    private function createPath($container, $blob = '')
+    private function createPath($container, $blob = ''): string
     {
         if (empty($blob) && ($blob != '0')) {
             return empty($container) ? '/' : $container;
         }
+
         $encodedBlob = urlencode($blob);
         // Unencode the forward slashes to match what the server expects.
         $encodedBlob = str_replace('%2F', '/', $encodedBlob);
@@ -393,6 +398,7 @@ class BlobRestProxy extends ServiceRestProxy implements IBlob
         if (empty($container)) {
             return $encodedBlob;
         }
+
         return '/' . $container . '/' . $encodedBlob;
     }
 
@@ -404,7 +410,7 @@ class BlobRestProxy extends ServiceRestProxy implements IBlob
      *
      * @return string
      */
-    public function getBlobUrl($container, $blob)
+    public function getBlobUrl($container, $blob): string
     {
         $encodedBlob = $this->createPath($container, $blob);
         $uri         = $this->getPsrPrimaryUri();
@@ -432,7 +438,8 @@ class BlobRestProxy extends ServiceRestProxy implements IBlob
         $container,
         ?Models\BlobServiceOptions $options = null,
         $operation = null,
-    ) {
+    ): PromiseInterface
+    {
         Validate::canCastAsString($container, 'container');
 
         $method      = Resources::HTTP_GET;
@@ -441,7 +448,7 @@ class BlobRestProxy extends ServiceRestProxy implements IBlob
         $postParams  = [];
         $path        = $this->createPath($container);
 
-        if (null === $options) {
+        if (!$options instanceof \AzureOSS\Storage\Blob\Models\BlobServiceOptions) {
             $options = new BlobServiceOptions();
         }
 
@@ -492,7 +499,8 @@ class BlobRestProxy extends ServiceRestProxy implements IBlob
     private function addCreateBlobOptionalHeaders(
         CreateBlobOptions $options,
         array $headers,
-    ) {
+    ): array
+    {
         $headers = $this->addOptionalAccessConditionHeader(
             $headers,
             $options->getAccessConditions(),
@@ -562,7 +570,7 @@ class BlobRestProxy extends ServiceRestProxy implements IBlob
      *
      * @return array
      */
-    private function addOptionalRangeHeader(array $headers, $start, $end)
+    private function addOptionalRangeHeader(array $headers, $start, $end): array
     {
         if (null !== $start || null !== $end) {
             $range      = $start . '-' . $end;
@@ -582,24 +590,15 @@ class BlobRestProxy extends ServiceRestProxy implements IBlob
      * @throws \Exception
      *
      */
-    private static function getStatusCodeOfLeaseAction($leaseAction)
+    private function getStatusCodeOfLeaseAction($leaseAction): string
     {
-        switch ($leaseAction) {
-            case LeaseMode::ACQUIRE_ACTION:
-                $statusCode = Resources::STATUS_CREATED;
-                break;
-            case LeaseMode::RENEW_ACTION:
-                $statusCode = Resources::STATUS_OK;
-                break;
-            case LeaseMode::RELEASE_ACTION:
-                $statusCode = Resources::STATUS_OK;
-                break;
-            case LeaseMode::BREAK_ACTION:
-                $statusCode = Resources::STATUS_ACCEPTED;
-                break;
-            default:
-                throw new \Exception(Resources::NOT_IMPLEMENTED_MSG);
-        }
+        $statusCode = match ($leaseAction) {
+            LeaseMode::ACQUIRE_ACTION => Resources::STATUS_CREATED,
+            LeaseMode::RENEW_ACTION => Resources::STATUS_OK,
+            LeaseMode::RELEASE_ACTION => Resources::STATUS_OK,
+            LeaseMode::BREAK_ACTION => Resources::STATUS_ACCEPTED,
+            default => throw new \Exception(Resources::NOT_IMPLEMENTED_MSG),
+        };
 
         return $statusCode;
     }
@@ -631,7 +630,8 @@ class BlobRestProxy extends ServiceRestProxy implements IBlob
         $expectedStatusCode,
         Models\BlobServiceOptions $options,
         ?Models\AccessCondition $accessCondition = null,
-    ) {
+    ): PromiseInterface
+    {
         Validate::canCastAsString($blob, 'blob');
         Validate::canCastAsString($container, 'container');
         Validate::notNullOrEmpty($container, 'container');
@@ -651,6 +651,7 @@ class BlobRestProxy extends ServiceRestProxy implements IBlob
         } else {
             $path = $this->createPath($container, $blob);
         }
+
         $this->addOptionalQueryParam($queryParams, Resources::QP_COMP, 'lease');
         $this->addOptionalQueryParam(
             $queryParams,
@@ -681,7 +682,7 @@ class BlobRestProxy extends ServiceRestProxy implements IBlob
         );
         $this->addOptionalAccessConditionHeader($headers, $accessCondition);
 
-        if (null !== $options) {
+        if ($options instanceof \AzureOSS\Storage\Blob\Models\BlobServiceOptions) {
             $options = new BlobServiceOptions();
         }
 
@@ -718,7 +719,8 @@ class BlobRestProxy extends ServiceRestProxy implements IBlob
         Range $range,
         $content,
         ?CreateBlobPagesOptions $options = null,
-    ) {
+    ): PromiseInterface
+    {
         Validate::canCastAsString($blob, 'blob');
         Validate::notNullOrEmpty($blob, 'blob');
         Validate::canCastAsString($container, 'container');
@@ -728,7 +730,7 @@ class BlobRestProxy extends ServiceRestProxy implements IBlob
             sprintf(
                 Resources::INVALID_PARAM_MSG,
                 'range',
-                get_class(new Range(0)),
+                (new Range(0))::class,
             ),
         );
         $body = Utils::streamFor($content);
@@ -739,7 +741,7 @@ class BlobRestProxy extends ServiceRestProxy implements IBlob
         $postParams  = [];
         $path        = $this->createPath($container, $blob);
 
-        if (null === $options) {
+        if (!$options instanceof \AzureOSS\Storage\Blob\Models\CreateBlobPagesOptions) {
             $options = new CreateBlobPagesOptions();
         }
 
@@ -787,11 +789,9 @@ class BlobRestProxy extends ServiceRestProxy implements IBlob
             Resources::STATUS_CREATED,
             $body,
             $options,
-        )->then(static function ($response) {
-            return CreateBlobPagesResult::create(
-                HttpFormatter::formatHeaders($response->getHeaders()),
-            );
-        }, null);
+        )->then(static fn($response) => CreateBlobPagesResult::create(
+            HttpFormatter::formatHeaders($response->getHeaders()),
+        ), null);
     }
 
     /**
@@ -803,7 +803,7 @@ class BlobRestProxy extends ServiceRestProxy implements IBlob
      *
      * @see http://msdn.microsoft.com/en-us/library/windowsazure/dd179352.aspx
      */
-    public function listContainers(?ListContainersOptions $options = null)
+    public function listContainers(?ListContainersOptions $options = null): ListContainersResult
     {
         return $this->listContainersAsync($options)->wait();
     }
@@ -818,14 +818,15 @@ class BlobRestProxy extends ServiceRestProxy implements IBlob
      */
     public function listContainersAsync(
         ?ListContainersOptions $options = null,
-    ) {
+    ): PromiseInterface
+    {
         $method      = Resources::HTTP_GET;
         $headers     = [];
         $queryParams = [];
         $postParams  = [];
         $path        = Resources::EMPTY_STRING;
 
-        if (null === $options) {
+        if (!$options instanceof \AzureOSS\Storage\Blob\Models\ListContainersOptions) {
             $options = new ListContainersOptions();
         }
 
@@ -869,7 +870,7 @@ class BlobRestProxy extends ServiceRestProxy implements IBlob
             Resources::EMPTY_STRING,
             $options,
         )->then(function ($response) use ($dataSerializer) {
-            $parsed = $this->dataSerializer->unserialize($response->getBody());
+            $parsed = $dataSerializer->unserialize($response->getBody());
             return ListContainersResult::create(
                 $parsed,
                 Utilities::getLocationFromHeaders($response->getHeaders()),
@@ -888,7 +889,8 @@ class BlobRestProxy extends ServiceRestProxy implements IBlob
     public function createContainer(
         $container,
         ?Models\CreateContainerOptions $options = null,
-    ) {
+    ): void
+    {
         $this->createContainerAsync($container, $options)->wait();
     }
 
@@ -905,7 +907,8 @@ class BlobRestProxy extends ServiceRestProxy implements IBlob
     public function createContainerAsync(
         $container,
         ?Models\CreateContainerOptions $options = null,
-    ) {
+    ): PromiseInterface
+    {
         Validate::canCastAsString($container, 'container');
         Validate::notNullOrEmpty($container, 'container');
 
@@ -914,7 +917,7 @@ class BlobRestProxy extends ServiceRestProxy implements IBlob
         $queryParams = [Resources::QP_REST_TYPE => 'container'];
         $path        = $this->createPath($container);
 
-        if (null === $options) {
+        if (!$options instanceof \AzureOSS\Storage\Blob\Models\CreateContainerOptions) {
             $options = new CreateContainerOptions();
         }
 
@@ -951,7 +954,8 @@ class BlobRestProxy extends ServiceRestProxy implements IBlob
     public function deleteContainer(
         $container,
         ?Models\BlobServiceOptions $options = null,
-    ) {
+    ): void
+    {
         $this->deleteContainerAsync($container, $options)->wait();
     }
 
@@ -966,7 +970,8 @@ class BlobRestProxy extends ServiceRestProxy implements IBlob
     public function deleteContainerAsync(
         $container,
         ?Models\BlobServiceOptions $options = null,
-    ) {
+    ): PromiseInterface
+    {
         Validate::canCastAsString($container, 'container');
         Validate::notNullOrEmpty($container, 'container');
 
@@ -976,7 +981,7 @@ class BlobRestProxy extends ServiceRestProxy implements IBlob
         $queryParams = [];
         $path        = $this->createPath($container);
 
-        if (null === $options) {
+        if (!$options instanceof \AzureOSS\Storage\Blob\Models\BlobServiceOptions) {
             $options = new BlobServiceOptions();
         }
 
@@ -1023,7 +1028,8 @@ class BlobRestProxy extends ServiceRestProxy implements IBlob
     public function getContainerProperties(
         $container,
         ?Models\BlobServiceOptions $options = null,
-    ) {
+    ): GetContainerPropertiesResult
+    {
         return $this->getContainerPropertiesAsync($container, $options)->wait();
     }
 
@@ -1040,7 +1046,8 @@ class BlobRestProxy extends ServiceRestProxy implements IBlob
     public function getContainerPropertiesAsync(
         $container,
         ?Models\BlobServiceOptions $options = null,
-    ) {
+    ): PromiseInterface
+    {
         return $this->getContainerPropertiesAsyncImpl($container, $options);
     }
 
@@ -1057,7 +1064,8 @@ class BlobRestProxy extends ServiceRestProxy implements IBlob
     public function getContainerMetadata(
         $container,
         ?Models\BlobServiceOptions $options = null,
-    ) {
+    ): GetContainerPropertiesResult
+    {
         return $this->getContainerMetadataAsync($container, $options)->wait();
     }
 
@@ -1075,7 +1083,8 @@ class BlobRestProxy extends ServiceRestProxy implements IBlob
     public function getContainerMetadataAsync(
         $container,
         ?Models\BlobServiceOptions $options = null,
-    ) {
+    ): PromiseInterface
+    {
         return $this->getContainerPropertiesAsyncImpl($container, $options, 'metadata');
     }
 
@@ -1093,7 +1102,8 @@ class BlobRestProxy extends ServiceRestProxy implements IBlob
     public function getContainerAcl(
         $container,
         ?Models\BlobServiceOptions $options = null,
-    ) {
+    ): GetContainerACLResult
+    {
         return $this->getContainerAclAsync($container, $options)->wait();
     }
 
@@ -1111,7 +1121,8 @@ class BlobRestProxy extends ServiceRestProxy implements IBlob
     public function getContainerAclAsync(
         $container,
         ?Models\BlobServiceOptions $options = null,
-    ) {
+    ): PromiseInterface
+    {
         Validate::canCastAsString($container, 'container');
 
         $method      = Resources::HTTP_GET;
@@ -1120,7 +1131,7 @@ class BlobRestProxy extends ServiceRestProxy implements IBlob
         $queryParams = [];
         $path        = $this->createPath($container);
 
-        if (null === $options) {
+        if (!$options instanceof \AzureOSS\Storage\Blob\Models\BlobServiceOptions) {
             $options = new BlobServiceOptions();
         }
 
@@ -1195,7 +1206,8 @@ class BlobRestProxy extends ServiceRestProxy implements IBlob
         $container,
         Models\ContainerACL $acl,
         ?Models\BlobServiceOptions $options = null,
-    ) {
+    ): void
+    {
         $this->setContainerAclAsync($container, $acl, $options)->wait();
     }
 
@@ -1215,7 +1227,8 @@ class BlobRestProxy extends ServiceRestProxy implements IBlob
         $container,
         Models\ContainerACL $acl,
         ?Models\BlobServiceOptions $options = null,
-    ) {
+    ): PromiseInterface
+    {
         Validate::canCastAsString($container, 'container');
         Validate::notNullOrEmpty($acl, 'acl');
 
@@ -1226,7 +1239,7 @@ class BlobRestProxy extends ServiceRestProxy implements IBlob
         $path        = $this->createPath($container);
         $body        = $acl->toXml($this->dataSerializer);
 
-        if (null === $options) {
+        if (!$options instanceof \AzureOSS\Storage\Blob\Models\BlobServiceOptions) {
             $options = new BlobServiceOptions();
         }
 
@@ -1287,7 +1300,8 @@ class BlobRestProxy extends ServiceRestProxy implements IBlob
         $container,
         array $metadata,
         ?Models\BlobServiceOptions $options = null,
-    ) {
+    ): void
+    {
         $this->setContainerMetadataAsync($container, $metadata, $options)->wait();
     }
 
@@ -1306,7 +1320,8 @@ class BlobRestProxy extends ServiceRestProxy implements IBlob
         $container,
         array $metadata,
         ?Models\BlobServiceOptions $options = null,
-    ) {
+    ): PromiseInterface
+    {
         Validate::canCastAsString($container, 'container');
         Utilities::validateMetadata($metadata);
 
@@ -1316,7 +1331,7 @@ class BlobRestProxy extends ServiceRestProxy implements IBlob
         $queryParams = [];
         $path        = $this->createPath($container);
 
-        if (null === $options) {
+        if (!$options instanceof \AzureOSS\Storage\Blob\Models\BlobServiceOptions) {
             $options = new BlobServiceOptions();
         }
 
@@ -1369,7 +1384,8 @@ class BlobRestProxy extends ServiceRestProxy implements IBlob
         $container,
         $blob,
         ?Models\SetBlobTierOptions $options = null,
-    ) {
+    ): void
+    {
         $this->setBlobTierAsync($container, $blob, $options)->wait();
     }
 
@@ -1388,7 +1404,8 @@ class BlobRestProxy extends ServiceRestProxy implements IBlob
         $container,
         $blob,
         ?Models\SetBlobTierOptions $options = null,
-    ) {
+    ): PromiseInterface
+    {
         Validate::canCastAsString($container, 'container');
         Validate::canCastAsString($blob, 'blob');
         Validate::notNullOrEmpty($blob, 'blob');
@@ -1399,7 +1416,7 @@ class BlobRestProxy extends ServiceRestProxy implements IBlob
         $queryParams = [];
         $path        = $this->createPath($container, $blob);
 
-        if (null === $options) {
+        if (!$options instanceof \AzureOSS\Storage\Blob\Models\SetBlobTierOptions) {
             $options = new SetBlobTierOptions();
         }
 
@@ -1439,7 +1456,7 @@ class BlobRestProxy extends ServiceRestProxy implements IBlob
      *
      * @see http://msdn.microsoft.com/en-us/library/windowsazure/dd135734.aspx
      */
-    public function listBlobs($container, ?Models\ListBlobsOptions $options = null)
+    public function listBlobs($container, ?Models\ListBlobsOptions $options = null): ListBlobsResult
     {
         return $this->listBlobsAsync($container, $options)->wait();
     }
@@ -1457,7 +1474,8 @@ class BlobRestProxy extends ServiceRestProxy implements IBlob
     public function listBlobsAsync(
         $container,
         ?Models\ListBlobsOptions $options = null,
-    ) {
+    ): PromiseInterface
+    {
         Validate::notNull($container, 'container');
         Validate::canCastAsString($container, 'container');
 
@@ -1467,7 +1485,7 @@ class BlobRestProxy extends ServiceRestProxy implements IBlob
         $queryParams = [];
         $path        = $this->createPath($container);
 
-        if (null === $options) {
+        if (!$options instanceof \AzureOSS\Storage\Blob\Models\ListBlobsOptions) {
             $options = new ListBlobsOptions();
         }
 
@@ -1488,6 +1506,7 @@ class BlobRestProxy extends ServiceRestProxy implements IBlob
                 str_replace('\\', '/', $options->getPrefix()),
             );
         }
+
         $this->addOptionalQueryParam(
             $queryParams,
             Resources::QP_MARKER_LOWERCASE,
@@ -1569,7 +1588,8 @@ class BlobRestProxy extends ServiceRestProxy implements IBlob
         $blob,
         $length,
         ?Models\CreatePageBlobOptions $options = null,
-    ) {
+    ): PutBlobResult
+    {
         return $this->createPageBlobAsync(
             $container,
             $blob,
@@ -1601,7 +1621,8 @@ class BlobRestProxy extends ServiceRestProxy implements IBlob
         $blob,
         $length,
         ?Models\CreatePageBlobOptions $options = null,
-    ) {
+    ): PromiseInterface
+    {
         Validate::canCastAsString($container, 'container');
         Validate::canCastAsString($blob, 'blob');
         Validate::notNullOrEmpty($blob, 'blob');
@@ -1614,7 +1635,7 @@ class BlobRestProxy extends ServiceRestProxy implements IBlob
         $queryParams = [];
         $path        = $this->createPath($container, $blob);
 
-        if (null === $options) {
+        if (!$options instanceof \AzureOSS\Storage\Blob\Models\CreatePageBlobOptions) {
             $options = new CreatePageBlobOptions();
         }
 
@@ -1651,11 +1672,9 @@ class BlobRestProxy extends ServiceRestProxy implements IBlob
             Resources::STATUS_CREATED,
             Resources::EMPTY_STRING,
             $options,
-        )->then(static function ($response) {
-            return PutBlobResult::create(
-                HttpFormatter::formatHeaders($response->getHeaders()),
-            );
-        }, null);
+        )->then(static fn($response) => PutBlobResult::create(
+            HttpFormatter::formatHeaders($response->getHeaders()),
+        ), null);
     }
 
     /**
@@ -1674,7 +1693,8 @@ class BlobRestProxy extends ServiceRestProxy implements IBlob
         $container,
         $blob,
         ?Models\CreateBlobOptions $options = null,
-    ) {
+    ): PutBlobResult
+    {
         return $this->createAppendBlobAsync(
             $container,
             $blob,
@@ -1698,7 +1718,8 @@ class BlobRestProxy extends ServiceRestProxy implements IBlob
         $container,
         $blob,
         ?Models\CreateBlobOptions $options = null,
-    ) {
+    ): PromiseInterface
+    {
         Validate::canCastAsString($container, 'container');
         Validate::notNullOrEmpty($container, 'container');
         Validate::canCastAsString($blob, 'blob');
@@ -1710,7 +1731,7 @@ class BlobRestProxy extends ServiceRestProxy implements IBlob
         $queryParams = [];
         $path        = $this->createPath($container, $blob);
 
-        if (null === $options) {
+        if (!$options instanceof \AzureOSS\Storage\Blob\Models\CreateBlobOptions) {
             $options = new CreateBlobOptions();
         }
 
@@ -1732,11 +1753,9 @@ class BlobRestProxy extends ServiceRestProxy implements IBlob
             Resources::STATUS_CREATED,
             Resources::EMPTY_STRING,
             $options,
-        )->then(static function ($response) {
-            return PutBlobResult::create(
-                HttpFormatter::formatHeaders($response->getHeaders()),
-            );
-        }, null);
+        )->then(static fn($response) => PutBlobResult::create(
+            HttpFormatter::formatHeaders($response->getHeaders()),
+        ), null);
     }
 
     /**
@@ -1763,7 +1782,8 @@ class BlobRestProxy extends ServiceRestProxy implements IBlob
         $blob,
         $content,
         ?Models\CreateBlockBlobOptions $options = null,
-    ) {
+    ): PutBlobResult
+    {
         return $this->createBlockBlobAsync(
             $container,
             $blob,
@@ -1797,7 +1817,8 @@ class BlobRestProxy extends ServiceRestProxy implements IBlob
         $blob,
         $content,
         ?Models\CreateBlockBlobOptions $options = null,
-    ) {
+    ): PromiseInterface
+    {
         $body = Utils::streamFor($content);
 
         //If the size of the stream is not seekable or larger than the single
@@ -1845,7 +1866,8 @@ class BlobRestProxy extends ServiceRestProxy implements IBlob
         $length,
         $content,
         ?Models\CreatePageBlobFromContentOptions $options = null,
-    ) {
+    ): GetBlobPropertiesResult
+    {
         return $this->createPageBlobFromContentAsync(
             $container,
             $blob,
@@ -1874,11 +1896,12 @@ class BlobRestProxy extends ServiceRestProxy implements IBlob
         $length,
         $content,
         ?Models\CreatePageBlobFromContentOptions $options = null,
-    ) {
+    ): PromiseInterface
+    {
         $body = Utils::streamFor($content);
         $self = $this;
 
-        if (null === $options) {
+        if (!$options instanceof \AzureOSS\Storage\Blob\Models\CreatePageBlobFromContentOptions) {
             $options = new Models\CreatePageBlobFromContentOptions();
         }
 
@@ -1951,7 +1974,8 @@ class BlobRestProxy extends ServiceRestProxy implements IBlob
         $blob,
         $content,
         ?Models\CreateBlobOptions $options = null,
-    ) {
+    ): PromiseInterface
+    {
         Validate::canCastAsString($container, 'container');
         Validate::canCastAsString($blob, 'blob');
         Validate::notNullOrEmpty($blob, 'blob');
@@ -1961,7 +1985,7 @@ class BlobRestProxy extends ServiceRestProxy implements IBlob
             sprintf(
                 Resources::INVALID_PARAM_MSG,
                 'options',
-                get_class(new CreateBlobOptions()),
+                (new CreateBlobOptions())::class,
             ),
         );
 
@@ -1971,7 +1995,7 @@ class BlobRestProxy extends ServiceRestProxy implements IBlob
         $queryParams = [];
         $path        = $this->createPath($container, $blob);
 
-        if (null === $options) {
+        if (!$options instanceof \AzureOSS\Storage\Blob\Models\CreateBlobOptions) {
             $options = new CreateBlobOptions();
         }
 
@@ -1995,11 +2019,9 @@ class BlobRestProxy extends ServiceRestProxy implements IBlob
             $content,
             $options,
         )->then(
-            static function ($response) {
-                return PutBlobResult::create(
-                    HttpFormatter::formatHeaders($response->getHeaders()),
-                );
-            },
+            static fn($response) => PutBlobResult::create(
+                HttpFormatter::formatHeaders($response->getHeaders()),
+            ),
             null,
         );
     }
@@ -2022,7 +2044,8 @@ class BlobRestProxy extends ServiceRestProxy implements IBlob
         $blob,
         $content,
         ?Models\CreateBlockBlobOptions $options = null,
-    ) {
+    ): PromiseInterface
+    {
         Validate::canCastAsString($container, 'container');
         Validate::canCastAsString($blob, 'blob');
 
@@ -2033,7 +2056,7 @@ class BlobRestProxy extends ServiceRestProxy implements IBlob
             );
         }
 
-        if (null === $options) {
+        if (!$options instanceof \AzureOSS\Storage\Blob\Models\CreateBlockBlobOptions) {
             $options = new Models\CreateBlockBlobOptions();
         }
 
@@ -2086,7 +2109,7 @@ class BlobRestProxy extends ServiceRestProxy implements IBlob
             }
 
             //add the id to array.
-            array_push($blockIds, new Block($blockId, 'Uncommitted'));
+            $blockIds[] = new Block($blockId, 'Uncommitted');
             $queryParams = $selfInstance->createBlobBlockQueryParams(
                 $createBlobBlockOptions,
                 $blockId,
@@ -2119,7 +2142,6 @@ class BlobRestProxy extends ServiceRestProxy implements IBlob
                 $container,
                 $blob,
                 &$blockIds,
-                $putBlobPromise,
                 $options
             ) {
                 return $selfInstance->commitBlobBlocksAsync(
@@ -2148,14 +2170,15 @@ class BlobRestProxy extends ServiceRestProxy implements IBlob
         $blob,
         $content,
         ?Models\CreatePageBlobFromContentOptions $options = null,
-    ) {
+    ): PromiseInterface
+    {
         Validate::canCastAsString($container, 'container');
         Validate::notNullOrEmpty($container, 'container');
 
         Validate::canCastAsString($blob, 'blob');
         Validate::notNullOrEmpty($blob, 'blob');
 
-        if (null === $options) {
+        if (!$options instanceof \AzureOSS\Storage\Blob\Models\CreatePageBlobFromContentOptions) {
             $options = new Models\CreatePageBlobFromContentOptions();
         }
 
@@ -2276,7 +2299,8 @@ class BlobRestProxy extends ServiceRestProxy implements IBlob
         $blob,
         Range $range,
         ?Models\CreateBlobPagesOptions $options = null,
-    ) {
+    ): CreateBlobPagesResult
+    {
         return $this->clearBlobPagesAsync(
             $container,
             $blob,
@@ -2306,7 +2330,8 @@ class BlobRestProxy extends ServiceRestProxy implements IBlob
         $blob,
         Range $range,
         ?Models\CreateBlobPagesOptions $options = null,
-    ) {
+    ): PromiseInterface
+    {
         return $this->updatePageBlobPagesAsyncImpl(
             PageWriteOption::CLEAR_OPTION,
             $container,
@@ -2339,7 +2364,8 @@ class BlobRestProxy extends ServiceRestProxy implements IBlob
         Range $range,
         $content,
         ?Models\CreateBlobPagesOptions $options = null,
-    ) {
+    ): CreateBlobPagesResult
+    {
         return $this->createBlobPagesAsync(
             $container,
             $blob,
@@ -2371,7 +2397,8 @@ class BlobRestProxy extends ServiceRestProxy implements IBlob
         Range $range,
         $content,
         ?Models\CreateBlobPagesOptions $options = null,
-    ) {
+    ): PromiseInterface
+    {
         $contentStream = Utils::streamFor($content);
         //because the content is at most 4MB long, can retrieve all the data
         //here at once.
@@ -2419,7 +2446,8 @@ class BlobRestProxy extends ServiceRestProxy implements IBlob
         $blockId,
         $content,
         ?Models\CreateBlobBlockOptions $options = null,
-    ) {
+    ): PutBlockResult
+    {
         return $this->createBlobBlockAsync(
             $container,
             $blob,
@@ -2455,14 +2483,15 @@ class BlobRestProxy extends ServiceRestProxy implements IBlob
         $blockId,
         $content,
         ?Models\CreateBlobBlockOptions $options = null,
-    ) {
+    ): PromiseInterface
+    {
         Validate::canCastAsString($container, 'container');
         Validate::canCastAsString($blob, 'blob');
         Validate::notNullOrEmpty($blob, 'blob');
         Validate::canCastAsString($blockId, 'blockId');
         Validate::notNullOrEmpty($blockId, 'blockId');
 
-        if (null === $options) {
+        if (!$options instanceof \AzureOSS\Storage\Blob\Models\CreateBlobBlockOptions) {
             $options = new CreateBlobBlockOptions();
         }
 
@@ -2485,11 +2514,9 @@ class BlobRestProxy extends ServiceRestProxy implements IBlob
             Resources::STATUS_CREATED,
             $body,
             $options,
-        )->then(static function ($response) {
-            return PutBlockResult::create(
-                HttpFormatter::formatHeaders($response->getHeaders()),
-            );
-        });
+        )->then(static fn($response) => PutBlockResult::create(
+            HttpFormatter::formatHeaders($response->getHeaders()),
+        ));
     }
 
     /**
@@ -2509,7 +2536,8 @@ class BlobRestProxy extends ServiceRestProxy implements IBlob
         $blob,
         $content,
         ?Models\AppendBlockOptions $options = null,
-    ) {
+    ): AppendBlockResult
+    {
         return $this->appendBlockAsync(
             $container,
             $blob,
@@ -2535,13 +2563,14 @@ class BlobRestProxy extends ServiceRestProxy implements IBlob
         $blob,
         $content,
         ?Models\AppendBlockOptions $options = null,
-    ) {
+    ): PromiseInterface
+    {
         Validate::canCastAsString($container, 'container');
         Validate::notNullOrEmpty($container, 'container');
         Validate::canCastAsString($blob, 'blob');
         Validate::notNullOrEmpty($blob, 'blob');
 
-        if (null === $options) {
+        if (!$options instanceof \AzureOSS\Storage\Blob\Models\AppendBlockOptions) {
             $options = new AppendBlockOptions();
         }
 
@@ -2603,11 +2632,9 @@ class BlobRestProxy extends ServiceRestProxy implements IBlob
             Resources::STATUS_CREATED,
             $body,
             $options,
-        )->then(static function ($response) {
-            return AppendBlockResult::create(
-                HttpFormatter::formatHeaders($response->getHeaders()),
-            );
-        });
+        )->then(static fn($response) => AppendBlockResult::create(
+            HttpFormatter::formatHeaders($response->getHeaders()),
+        ));
     }
 
     /**
@@ -2617,7 +2644,7 @@ class BlobRestProxy extends ServiceRestProxy implements IBlob
      *
      * @return array
      */
-    protected function createBlobBlockHeader(?Models\CreateBlobBlockOptions $options = null)
+    protected function createBlobBlockHeader(?Models\CreateBlobBlockOptions $options = null): array
     {
         $headers = [];
         $this->addOptionalHeader(
@@ -2656,7 +2683,8 @@ class BlobRestProxy extends ServiceRestProxy implements IBlob
         Models\CreateBlobBlockOptions $options,
         $blockId,
         $isConcurrent = false,
-    ) {
+    ): array
+    {
         $queryParams = [];
         $this->addOptionalQueryParam(
             $queryParams,
@@ -2705,7 +2733,8 @@ class BlobRestProxy extends ServiceRestProxy implements IBlob
         $blob,
         $blockList,
         ?Models\CommitBlobBlocksOptions $options = null,
-    ) {
+    ): PutBlobResult
+    {
         return $this->commitBlobBlocksAsync(
             $container,
             $blob,
@@ -2740,7 +2769,8 @@ class BlobRestProxy extends ServiceRestProxy implements IBlob
         $blob,
         $blockList,
         ?Models\CommitBlobBlocksOptions $options = null,
-    ) {
+    ): PromiseInterface
+    {
         Validate::canCastAsString($container, 'container');
         Validate::canCastAsString($blob, 'blob');
         Validate::notNullOrEmpty($blob, 'blob');
@@ -2749,7 +2779,7 @@ class BlobRestProxy extends ServiceRestProxy implements IBlob
             sprintf(
                 Resources::INVALID_PARAM_MSG,
                 'blockList',
-                get_class(new BlockList()),
+                (new BlockList())::class,
             ),
         );
 
@@ -2761,7 +2791,7 @@ class BlobRestProxy extends ServiceRestProxy implements IBlob
         $blockList   = $isArray ? BlockList::create($blockList) : $blockList;
         $body        = $blockList->toXml($this->dataSerializer);
 
-        if (null === $options) {
+        if (!$options instanceof \AzureOSS\Storage\Blob\Models\CommitBlobBlocksOptions) {
             $options = new CommitBlobBlocksOptions();
         }
 
@@ -2839,11 +2869,9 @@ class BlobRestProxy extends ServiceRestProxy implements IBlob
             Resources::STATUS_CREATED,
             $body,
             $options,
-        )->then(static function ($response) {
-            return PutBlobResult::create(
-                HttpFormatter::formatHeaders($response->getHeaders()),
-            );
-        }, null);
+        )->then(static fn($response) => PutBlobResult::create(
+            HttpFormatter::formatHeaders($response->getHeaders()),
+        ), null);
     }
 
     /**
@@ -2869,7 +2897,8 @@ class BlobRestProxy extends ServiceRestProxy implements IBlob
         $container,
         $blob,
         ?Models\ListBlobBlocksOptions $options = null,
-    ) {
+    ): ListBlobBlocksResult
+    {
         return $this->listBlobBlocksAsync($container, $blob, $options)->wait();
     }
 
@@ -2897,7 +2926,8 @@ class BlobRestProxy extends ServiceRestProxy implements IBlob
         $container,
         $blob,
         ?Models\ListBlobBlocksOptions $options = null,
-    ) {
+    ): PromiseInterface
+    {
         Validate::canCastAsString($container, 'container');
         Validate::canCastAsString($blob, 'blob');
         Validate::notNullOrEmpty($blob, 'blob');
@@ -2908,7 +2938,7 @@ class BlobRestProxy extends ServiceRestProxy implements IBlob
         $queryParams = [];
         $path        = $this->createPath($container, $blob);
 
-        if (null === $options) {
+        if (!$options instanceof \AzureOSS\Storage\Blob\Models\ListBlobBlocksOptions) {
             $options = new ListBlobBlocksOptions();
         }
 
@@ -2968,7 +2998,8 @@ class BlobRestProxy extends ServiceRestProxy implements IBlob
         $container,
         $blob,
         ?Models\GetBlobPropertiesOptions $options = null,
-    ) {
+    ): GetBlobPropertiesResult
+    {
         return $this->getBlobPropertiesAsync(
             $container,
             $blob,
@@ -2991,7 +3022,8 @@ class BlobRestProxy extends ServiceRestProxy implements IBlob
         $container,
         $blob,
         ?Models\GetBlobPropertiesOptions $options = null,
-    ) {
+    ): PromiseInterface
+    {
         Validate::canCastAsString($container, 'container');
         Validate::canCastAsString($blob, 'blob');
         Validate::notNullOrEmpty($blob, 'blob');
@@ -3002,7 +3034,7 @@ class BlobRestProxy extends ServiceRestProxy implements IBlob
         $queryParams = [];
         $path        = $this->createPath($container, $blob);
 
-        if (null === $options) {
+        if (!$options instanceof \AzureOSS\Storage\Blob\Models\GetBlobPropertiesOptions) {
             $options = new GetBlobPropertiesOptions();
         }
 
@@ -3052,7 +3084,8 @@ class BlobRestProxy extends ServiceRestProxy implements IBlob
         $container,
         $blob,
         ?Models\GetBlobMetadataOptions $options = null,
-    ) {
+    ): GetBlobMetadataResult
+    {
         return $this->getBlobMetadataAsync($container, $blob, $options)->wait();
     }
 
@@ -3071,7 +3104,8 @@ class BlobRestProxy extends ServiceRestProxy implements IBlob
         $container,
         $blob,
         ?Models\GetBlobMetadataOptions $options = null,
-    ) {
+    ): PromiseInterface
+    {
         Validate::canCastAsString($container, 'container');
         Validate::canCastAsString($blob, 'blob');
         Validate::notNullOrEmpty($blob, 'blob');
@@ -3082,7 +3116,7 @@ class BlobRestProxy extends ServiceRestProxy implements IBlob
         $queryParams = [];
         $path        = $this->createPath($container, $blob);
 
-        if (null === $options) {
+        if (!$options instanceof \AzureOSS\Storage\Blob\Models\GetBlobMetadataOptions) {
             $options = new GetBlobMetadataOptions();
         }
 
@@ -3139,7 +3173,8 @@ class BlobRestProxy extends ServiceRestProxy implements IBlob
         $container,
         $blob,
         ?Models\ListPageBlobRangesOptions $options = null,
-    ) {
+    ): ListPageBlobRangesResult
+    {
         return $this->listPageBlobRangesAsync(
             $container,
             $blob,
@@ -3163,7 +3198,8 @@ class BlobRestProxy extends ServiceRestProxy implements IBlob
         $container,
         $blob,
         ?Models\ListPageBlobRangesOptions $options = null,
-    ) {
+    ): PromiseInterface
+    {
         return $this->listPageBlobRangesAsyncImpl($container, $blob, null, $options);
     }
 
@@ -3193,7 +3229,8 @@ class BlobRestProxy extends ServiceRestProxy implements IBlob
         $blob,
         $previousSnapshotTime,
         ?Models\ListPageBlobRangesOptions $options = null,
-    ) {
+    ): ListPageBlobRangesDiffResult
+    {
         return $this->listPageBlobRangesDiffAsync(
             $container,
             $blob,
@@ -3229,7 +3266,8 @@ class BlobRestProxy extends ServiceRestProxy implements IBlob
         $blob,
         $previousSnapshotTime,
         ?Models\ListPageBlobRangesOptions $options = null,
-    ) {
+    ): PromiseInterface
+    {
         return $this->listPageBlobRangesAsyncImpl(
             $container,
             $blob,
@@ -3262,7 +3300,8 @@ class BlobRestProxy extends ServiceRestProxy implements IBlob
         $blob,
         $previousSnapshotTime = null,
         ?Models\ListPageBlobRangesOptions $options = null,
-    ) {
+    ): PromiseInterface
+    {
         Validate::canCastAsString($container, 'container');
         Validate::canCastAsString($blob, 'blob');
         Validate::notNullOrEmpty($blob, 'blob');
@@ -3273,7 +3312,7 @@ class BlobRestProxy extends ServiceRestProxy implements IBlob
         $postParams  = [];
         $path        = $this->createPath($container, $blob);
 
-        if (null === $options) {
+        if (!$options instanceof \AzureOSS\Storage\Blob\Models\ListPageBlobRangesOptions) {
             $options = new ListPageBlobRangesOptions();
         }
 
@@ -3331,6 +3370,7 @@ class BlobRestProxy extends ServiceRestProxy implements IBlob
                     $parsed,
                 );
             }
+
             return ListPageBlobRangesDiffResult::create(
                 HttpFormatter::formatHeaders($response->getHeaders()),
                 $parsed,
@@ -3353,7 +3393,8 @@ class BlobRestProxy extends ServiceRestProxy implements IBlob
         $container,
         $blob,
         ?Models\SetBlobPropertiesOptions $options = null,
-    ) {
+    ): SetBlobPropertiesResult
+    {
         return $this->setBlobPropertiesAsync(
             $container,
             $blob,
@@ -3376,7 +3417,8 @@ class BlobRestProxy extends ServiceRestProxy implements IBlob
         $container,
         $blob,
         ?Models\SetBlobPropertiesOptions $options = null,
-    ) {
+    ): PromiseInterface
+    {
         Validate::canCastAsString($container, 'container');
         Validate::canCastAsString($blob, 'blob');
         Validate::notNullOrEmpty($blob, 'blob');
@@ -3387,7 +3429,7 @@ class BlobRestProxy extends ServiceRestProxy implements IBlob
         $queryParams = [];
         $path        = $this->createPath($container, $blob);
 
-        if (null === $options) {
+        if (!$options instanceof \AzureOSS\Storage\Blob\Models\SetBlobPropertiesOptions) {
             $options = new SetBlobPropertiesOptions();
         }
 
@@ -3471,11 +3513,9 @@ class BlobRestProxy extends ServiceRestProxy implements IBlob
             Resources::STATUS_OK,
             Resources::EMPTY_STRING,
             $options,
-        )->then(static function ($response) {
-            return SetBlobPropertiesResult::create(
-                HttpFormatter::formatHeaders($response->getHeaders()),
-            );
-        }, null);
+        )->then(static fn($response) => SetBlobPropertiesResult::create(
+            HttpFormatter::formatHeaders($response->getHeaders()),
+        ), null);
     }
 
     /**
@@ -3495,7 +3535,8 @@ class BlobRestProxy extends ServiceRestProxy implements IBlob
         $blob,
         array $metadata,
         ?Models\BlobServiceOptions $options = null,
-    ) {
+    ): SetBlobMetadataResult
+    {
         return $this->setBlobMetadataAsync(
             $container,
             $blob,
@@ -3521,7 +3562,8 @@ class BlobRestProxy extends ServiceRestProxy implements IBlob
         $blob,
         array $metadata,
         ?Models\BlobServiceOptions $options = null,
-    ) {
+    ): PromiseInterface
+    {
         Validate::canCastAsString($container, 'container');
         Validate::canCastAsString($blob, 'blob');
         Validate::notNullOrEmpty($blob, 'blob');
@@ -3533,7 +3575,7 @@ class BlobRestProxy extends ServiceRestProxy implements IBlob
         $queryParams = [];
         $path        = $this->createPath($container, $blob);
 
-        if (null === $options) {
+        if (!$options instanceof \AzureOSS\Storage\Blob\Models\BlobServiceOptions) {
             $options = new BlobServiceOptions();
         }
 
@@ -3565,11 +3607,9 @@ class BlobRestProxy extends ServiceRestProxy implements IBlob
             Resources::STATUS_OK,
             Resources::EMPTY_STRING,
             $options,
-        )->then(static function ($response) {
-            return SetBlobMetadataResult::create(
-                HttpFormatter::formatHeaders($response->getHeaders()),
-            );
-        }, null);
+        )->then(static fn($response) => SetBlobMetadataResult::create(
+            HttpFormatter::formatHeaders($response->getHeaders()),
+        ), null);
     }
 
     /**
@@ -3592,7 +3632,8 @@ class BlobRestProxy extends ServiceRestProxy implements IBlob
         $container,
         $blob,
         ?Models\GetBlobOptions $options = null,
-    ) {
+    ): GetBlobResult
+    {
         return $this->saveBlobToFileAsync(
             $path,
             $container,
@@ -3621,13 +3662,15 @@ class BlobRestProxy extends ServiceRestProxy implements IBlob
         $container,
         $blob,
         ?Models\GetBlobOptions $options = null,
-    ) {
+    ): PromiseInterface
+    {
         $resource = fopen($path, 'w+');
         if ($resource == null) {
             throw new \Exception(Resources::ERROR_FILE_COULD_NOT_BE_OPENED);
         }
+
         return $this->getBlobAsync($container, $blob, $options)->then(
-            static function ($result) use ($path, $resource) {
+            static function ($result) use ($resource) {
                 $content = $result->getContentStream();
                 while (!feof($content)) {
                     fwrite(
@@ -3661,7 +3704,8 @@ class BlobRestProxy extends ServiceRestProxy implements IBlob
         $container,
         $blob,
         ?Models\GetBlobOptions $options = null,
-    ) {
+    ): GetBlobResult
+    {
         return $this->getBlobAsync($container, $blob, $options)->wait();
     }
 
@@ -3681,7 +3725,8 @@ class BlobRestProxy extends ServiceRestProxy implements IBlob
         $container,
         $blob,
         ?Models\GetBlobOptions $options = null,
-    ) {
+    ): PromiseInterface
+    {
         Validate::canCastAsString($container, 'container');
         Validate::canCastAsString($blob, 'blob');
 
@@ -3691,7 +3736,7 @@ class BlobRestProxy extends ServiceRestProxy implements IBlob
         $queryParams = [];
         $path        = $this->createPath($container, $blob);
 
-        if (null === $options) {
+        if (!$options instanceof \AzureOSS\Storage\Blob\Models\GetBlobOptions) {
             $options = new GetBlobOptions();
         }
 
@@ -3763,7 +3808,8 @@ class BlobRestProxy extends ServiceRestProxy implements IBlob
         $container,
         $blob,
         ?Models\UndeleteBlobOptions $options = null,
-    ) {
+    ): void
+    {
         $this->undeleteBlobAsync($container, $blob, $options)->wait();
     }
 
@@ -3782,7 +3828,8 @@ class BlobRestProxy extends ServiceRestProxy implements IBlob
         $container,
         $blob,
         ?Models\UndeleteBlobOptions $options = null,
-    ) {
+    ): PromiseInterface
+    {
         Validate::canCastAsString($container, 'container');
         Validate::canCastAsString($blob, 'blob');
         Validate::notNullOrEmpty($blob, 'blob');
@@ -3793,7 +3840,7 @@ class BlobRestProxy extends ServiceRestProxy implements IBlob
         $queryParams = [];
         $path        = $this->createPath($container, $blob);
 
-        if (null === $options) {
+        if (!$options instanceof \AzureOSS\Storage\Blob\Models\UndeleteBlobOptions) {
             $options = new UndeleteBlobOptions();
         }
 
@@ -3843,7 +3890,8 @@ class BlobRestProxy extends ServiceRestProxy implements IBlob
         $container,
         $blob,
         ?Models\DeleteBlobOptions $options = null,
-    ) {
+    ): void
+    {
         $this->deleteBlobAsync($container, $blob, $options)->wait();
     }
 
@@ -3866,7 +3914,8 @@ class BlobRestProxy extends ServiceRestProxy implements IBlob
         $container,
         $blob,
         ?Models\DeleteBlobOptions $options = null,
-    ) {
+    ): PromiseInterface
+    {
         Validate::canCastAsString($container, 'container');
         Validate::canCastAsString($blob, 'blob');
         Validate::notNullOrEmpty($blob, 'blob');
@@ -3877,7 +3926,7 @@ class BlobRestProxy extends ServiceRestProxy implements IBlob
         $queryParams = [];
         $path        = $this->createPath($container, $blob);
 
-        if (null === $options) {
+        if (!$options instanceof \AzureOSS\Storage\Blob\Models\DeleteBlobOptions) {
             $options = new DeleteBlobOptions();
         }
 
@@ -3936,7 +3985,8 @@ class BlobRestProxy extends ServiceRestProxy implements IBlob
         $container,
         $blob,
         ?Models\CreateBlobSnapshotOptions $options = null,
-    ) {
+    ): CreateBlobSnapshotResult
+    {
         return $this->createBlobSnapshotAsync(
             $container,
             $blob,
@@ -3959,7 +4009,8 @@ class BlobRestProxy extends ServiceRestProxy implements IBlob
         $container,
         $blob,
         ?Models\CreateBlobSnapshotOptions $options = null,
-    ) {
+    ): PromiseInterface
+    {
         Validate::canCastAsString($container, 'container');
         Validate::canCastAsString($blob, 'blob');
         Validate::notNullOrEmpty($blob, 'blob');
@@ -3970,7 +4021,7 @@ class BlobRestProxy extends ServiceRestProxy implements IBlob
         $queryParams = [];
         $path        = $this->createPath($container, $blob);
 
-        if (null === $options) {
+        if (!$options instanceof \AzureOSS\Storage\Blob\Models\CreateBlobSnapshotOptions) {
             $options = new CreateBlobSnapshotOptions();
         }
 
@@ -3998,11 +4049,9 @@ class BlobRestProxy extends ServiceRestProxy implements IBlob
             Resources::STATUS_CREATED,
             Resources::EMPTY_STRING,
             $options,
-        )->then(static function ($response) {
-            return CreateBlobSnapshotResult::create(
-                HttpFormatter::formatHeaders($response->getHeaders()),
-            );
-        }, null);
+        )->then(static fn($response) => CreateBlobSnapshotResult::create(
+            HttpFormatter::formatHeaders($response->getHeaders()),
+        ), null);
     }
 
     /**
@@ -4029,7 +4078,8 @@ class BlobRestProxy extends ServiceRestProxy implements IBlob
         $sourceContainer,
         $sourceBlob,
         ?Models\CopyBlobOptions $options = null,
-    ) {
+    ): CopyBlobResult
+    {
         return $this->copyBlobAsync(
             $destinationContainer,
             $destinationBlob,
@@ -4064,8 +4114,9 @@ class BlobRestProxy extends ServiceRestProxy implements IBlob
         $sourceContainer,
         $sourceBlob,
         ?Models\CopyBlobOptions $options = null,
-    ) {
-        if (null === $options) {
+    ): PromiseInterface
+    {
+        if (!$options instanceof \AzureOSS\Storage\Blob\Models\CopyBlobOptions) {
             $options = new CopyBlobOptions();
         }
 
@@ -4108,7 +4159,8 @@ class BlobRestProxy extends ServiceRestProxy implements IBlob
         $destinationBlob,
         $sourceURL,
         ?Models\CopyBlobFromURLOptions $options = null,
-    ) {
+    ): CopyBlobResult
+    {
         return $this->copyBlobFromURLAsync(
             $destinationContainer,
             $destinationBlob,
@@ -4142,7 +4194,8 @@ class BlobRestProxy extends ServiceRestProxy implements IBlob
         $destinationBlob,
         $sourceURL,
         ?Models\CopyBlobFromURLOptions $options = null,
-    ) {
+    ): PromiseInterface
+    {
         $method              = Resources::HTTP_PUT;
         $headers             = [];
         $postParams          = [];
@@ -4152,7 +4205,7 @@ class BlobRestProxy extends ServiceRestProxy implements IBlob
             $destinationBlob,
         );
 
-        if (null === $options) {
+        if (!$options instanceof \AzureOSS\Storage\Blob\Models\CopyBlobFromURLOptions) {
             $options = new CopyBlobFromURLOptions();
         }
 
@@ -4211,11 +4264,9 @@ class BlobRestProxy extends ServiceRestProxy implements IBlob
             Resources::STATUS_ACCEPTED,
             Resources::EMPTY_STRING,
             $options,
-        )->then(static function ($response) {
-            return CopyBlobResult::create(
-                HttpFormatter::formatHeaders($response->getHeaders()),
-            );
-        }, null);
+        )->then(static fn($response) => CopyBlobResult::create(
+            HttpFormatter::formatHeaders($response->getHeaders()),
+        ), null);
     }
 
     /**
@@ -4259,7 +4310,8 @@ class BlobRestProxy extends ServiceRestProxy implements IBlob
         $blob,
         $copyId,
         ?Models\BlobServiceOptions $options = null,
-    ) {
+    ): PromiseInterface
+    {
         Validate::canCastAsString($container, 'container');
         Validate::canCastAsString($blob, 'blob');
         Validate::canCastAsString($copyId, 'copyId');
@@ -4276,7 +4328,7 @@ class BlobRestProxy extends ServiceRestProxy implements IBlob
             $blob,
         );
 
-        if (null === $options) {
+        if (!$options instanceof \AzureOSS\Storage\Blob\Models\BlobServiceOptions) {
             $options = new BlobServiceOptions();
         }
 
@@ -4347,7 +4399,8 @@ class BlobRestProxy extends ServiceRestProxy implements IBlob
         $proposedLeaseId = null,
         $leaseDuration = null,
         ?Models\BlobServiceOptions $options = null,
-    ) {
+    ): LeaseResult
+    {
         return $this->acquireLeaseAsync(
             $container,
             $blob,
@@ -4382,8 +4435,9 @@ class BlobRestProxy extends ServiceRestProxy implements IBlob
         $proposedLeaseId = null,
         $leaseDuration = null,
         ?Models\BlobServiceOptions $options = null,
-    ) {
-        if ($options === null) {
+    ): PromiseInterface
+    {
+        if (!$options instanceof \AzureOSS\Storage\Blob\Models\BlobServiceOptions) {
             $options = new BlobServiceOptions();
         }
 
@@ -4399,14 +4453,12 @@ class BlobRestProxy extends ServiceRestProxy implements IBlob
             $leaseDuration,
             null /* leaseId */,
             null /* breakPeriod */,
-            self::getStatusCodeOfLeaseAction(LeaseMode::ACQUIRE_ACTION),
+            $this->getStatusCodeOfLeaseAction(LeaseMode::ACQUIRE_ACTION),
             $options,
             $options->getAccessConditions(),
-        )->then(static function ($response) {
-            return LeaseResult::create(
-                HttpFormatter::formatHeaders($response->getHeaders()),
-            );
-        }, null);
+        )->then(static fn($response) => LeaseResult::create(
+            HttpFormatter::formatHeaders($response->getHeaders()),
+        ), null);
     }
 
     /**
@@ -4428,7 +4480,8 @@ class BlobRestProxy extends ServiceRestProxy implements IBlob
         $leaseId,
         $proposedLeaseId,
         ?Models\BlobServiceOptions $options = null,
-    ) {
+    ): LeaseResult
+    {
         return $this->changeLeaseAsync(
             $container,
             $blob,
@@ -4457,7 +4510,8 @@ class BlobRestProxy extends ServiceRestProxy implements IBlob
         $leaseId,
         $proposedLeaseId,
         ?Models\BlobServiceOptions $options = null,
-    ) {
+    ): PromiseInterface
+    {
         return $this->putLeaseAsyncImpl(
             LeaseMode::CHANGE_ACTION,
             $container,
@@ -4466,13 +4520,11 @@ class BlobRestProxy extends ServiceRestProxy implements IBlob
             null /* leaseDuration */,
             $leaseId,
             null /* breakPeriod */,
-            self::getStatusCodeOfLeaseAction(LeaseMode::RENEW_ACTION),
-            null === $options ? new BlobServiceOptions() : $options,
-        )->then(static function ($response) {
-            return LeaseResult::create(
-                HttpFormatter::formatHeaders($response->getHeaders()),
-            );
-        }, null);
+            $this->getStatusCodeOfLeaseAction(LeaseMode::RENEW_ACTION),
+            $options ?? new BlobServiceOptions(),
+        )->then(static fn($response) => LeaseResult::create(
+            HttpFormatter::formatHeaders($response->getHeaders()),
+        ), null);
     }
 
     /**
@@ -4492,7 +4544,8 @@ class BlobRestProxy extends ServiceRestProxy implements IBlob
         $blob,
         $leaseId,
         ?Models\BlobServiceOptions $options = null,
-    ) {
+    ): LeaseResult
+    {
         return $this->renewLeaseAsync(
             $container,
             $blob,
@@ -4518,7 +4571,8 @@ class BlobRestProxy extends ServiceRestProxy implements IBlob
         $blob,
         $leaseId,
         ?Models\BlobServiceOptions $options = null,
-    ) {
+    ): PromiseInterface
+    {
         return $this->putLeaseAsyncImpl(
             LeaseMode::RENEW_ACTION,
             $container,
@@ -4527,13 +4581,11 @@ class BlobRestProxy extends ServiceRestProxy implements IBlob
             null /* leaseDuration */,
             $leaseId,
             null /* breakPeriod */,
-            self::getStatusCodeOfLeaseAction(LeaseMode::RENEW_ACTION),
-            null === $options ? new BlobServiceOptions() : $options,
-        )->then(static function ($response) {
-            return LeaseResult::create(
-                HttpFormatter::formatHeaders($response->getHeaders()),
-            );
-        }, null);
+            $this->getStatusCodeOfLeaseAction(LeaseMode::RENEW_ACTION),
+            $options ?? new BlobServiceOptions(),
+        )->then(static fn($response) => LeaseResult::create(
+            HttpFormatter::formatHeaders($response->getHeaders()),
+        ), null);
     }
 
     /**
@@ -4552,7 +4604,8 @@ class BlobRestProxy extends ServiceRestProxy implements IBlob
         $blob,
         $leaseId,
         ?Models\BlobServiceOptions $options = null,
-    ) {
+    ): void
+    {
         $this->releaseLeaseAsync($container, $blob, $leaseId, $options)->wait();
     }
 
@@ -4574,7 +4627,8 @@ class BlobRestProxy extends ServiceRestProxy implements IBlob
         $blob,
         $leaseId,
         ?Models\BlobServiceOptions $options = null,
-    ) {
+    ): PromiseInterface
+    {
         return $this->putLeaseAsyncImpl(
             LeaseMode::RELEASE_ACTION,
             $container,
@@ -4583,8 +4637,8 @@ class BlobRestProxy extends ServiceRestProxy implements IBlob
             null /* leaseDuration */,
             $leaseId,
             null /* breakPeriod */,
-            self::getStatusCodeOfLeaseAction(LeaseMode::RELEASE_ACTION),
-            null === $options ? new BlobServiceOptions() : $options,
+            $this->getStatusCodeOfLeaseAction(LeaseMode::RELEASE_ACTION),
+            $options ?? new BlobServiceOptions(),
         );
     }
 
@@ -4608,7 +4662,8 @@ class BlobRestProxy extends ServiceRestProxy implements IBlob
         $blob,
         $breakPeriod = null,
         ?Models\BlobServiceOptions $options = null,
-    ) {
+    ): BreakLeaseResult
+    {
         return $this->breakLeaseAsync(
             $container,
             $blob,
@@ -4635,7 +4690,8 @@ class BlobRestProxy extends ServiceRestProxy implements IBlob
         $blob,
         $breakPeriod = null,
         ?Models\BlobServiceOptions $options = null,
-    ) {
+    ): PromiseInterface
+    {
         return $this->putLeaseAsyncImpl(
             LeaseMode::BREAK_ACTION,
             $container,
@@ -4644,13 +4700,11 @@ class BlobRestProxy extends ServiceRestProxy implements IBlob
             null /* leaseDuration */,
             null /* leaseId */,
             $breakPeriod,
-            self::getStatusCodeOfLeaseAction(LeaseMode::BREAK_ACTION),
-            null === $options ? new BlobServiceOptions() : $options,
-        )->then(static function ($response) {
-            return BreakLeaseResult::create(
-                HttpFormatter::formatHeaders($response->getHeaders()),
-            );
-        }, null);
+            $this->getStatusCodeOfLeaseAction(LeaseMode::BREAK_ACTION),
+            $options ?? new BlobServiceOptions(),
+        )->then(static fn($response) => BreakLeaseResult::create(
+            HttpFormatter::formatHeaders($response->getHeaders()),
+        ), null);
     }
 
     /**
@@ -4663,8 +4717,9 @@ class BlobRestProxy extends ServiceRestProxy implements IBlob
     public function addOptionalAccessConditionHeader(
         array $headers,
         ?array $accessConditions = null,
-    ) {
-        if (!empty($accessConditions)) {
+    ): array
+    {
+        if ($accessConditions !== null && $accessConditions !== []) {
             foreach ($accessConditions as $accessCondition) {
                 if (null !== $accessCondition) {
                     $header = $accessCondition->getHeader();
@@ -4677,6 +4732,7 @@ class BlobRestProxy extends ServiceRestProxy implements IBlob
                                 $value->getTimestamp(),
                             );
                         }
+
                         $headers[$header] = $value;
                     }
                 }
@@ -4696,31 +4752,23 @@ class BlobRestProxy extends ServiceRestProxy implements IBlob
     public function addOptionalSourceAccessConditionHeader(
         array $headers,
         ?array $accessConditions = null,
-    ) {
-        if (!empty($accessConditions)) {
+    ): array
+    {
+        if ($accessConditions !== null && $accessConditions !== []) {
             foreach ($accessConditions as $accessCondition) {
                 if (null !== $accessCondition) {
                     $header     = $accessCondition->getHeader();
                     $headerName = null;
                     if (!empty($header)) {
-                        switch ($header) {
-                            case Resources::IF_MATCH:
-                                $headerName = Resources::X_MS_SOURCE_IF_MATCH;
-                                break;
-                            case Resources::IF_UNMODIFIED_SINCE:
-                                $headerName = Resources::X_MS_SOURCE_IF_UNMODIFIED_SINCE;
-                                break;
-                            case Resources::IF_MODIFIED_SINCE:
-                                $headerName = Resources::X_MS_SOURCE_IF_MODIFIED_SINCE;
-                                break;
-                            case Resources::IF_NONE_MATCH:
-                                $headerName = Resources::X_MS_SOURCE_IF_NONE_MATCH;
-                                break;
-                            default:
-                                throw new \Exception(Resources::INVALID_ACH_MSG);
-                                break;
-                        }
+                        $headerName = match ($header) {
+                            Resources::IF_MATCH => Resources::X_MS_SOURCE_IF_MATCH,
+                            Resources::IF_UNMODIFIED_SINCE => Resources::X_MS_SOURCE_IF_UNMODIFIED_SINCE,
+                            Resources::IF_MODIFIED_SINCE => Resources::X_MS_SOURCE_IF_MODIFIED_SINCE,
+                            Resources::IF_NONE_MATCH => Resources::X_MS_SOURCE_IF_NONE_MATCH,
+                            default => throw new \Exception(Resources::INVALID_ACH_MSG),
+                        };
                     }
+
                     $value = $accessCondition->getValue();
                     if ($value instanceof \DateTime) {
                         $value = gmdate(

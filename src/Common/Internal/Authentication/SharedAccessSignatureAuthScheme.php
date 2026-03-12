@@ -10,7 +10,7 @@ class SharedAccessSignatureAuthScheme implements IAuthScheme
     /**
      * The sas token
      */
-    protected $sasToken;
+    protected string|array $sasToken;
 
     /**
      * Constructor.
@@ -41,13 +41,13 @@ class SharedAccessSignatureAuthScheme implements IAuthScheme
      *
      * @return \GuzzleHttp\Psr7\Request
      */
-    public function signRequest(Request $request)
+    public function signRequest(Request $request): Request
     {
         // initial URI
         $uri = $request->getUri();
 
         // new query values from SAS token
-        $queryValues = explode('&', $this->sasToken);
+        $queryValues = explode('&', (string) $this->sasToken);
 
         // append SAS token query values to existing URI
         foreach ($queryValues as $queryField) {

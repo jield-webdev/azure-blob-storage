@@ -8,9 +8,11 @@ use Psr\Http\Message\ResponseInterface;
 
 class ServiceException extends \LogicException
 {
-    private $response;
-    private $errorText;
-    private $errorMessage;
+    private ResponseInterface $response;
+
+    private string $errorText;
+
+    private string $errorMessage;
 
     /**
      * Constructor
@@ -47,7 +49,7 @@ class ServiceException extends \LogicException
      *
      * @return string
      */
-    protected static function parseErrorMessage(ResponseInterface $response)
+    protected static function parseErrorMessage(ResponseInterface $response): string
     {
         //try to parse using xml serializer, if failed, return the whole body
         //as the error message.
@@ -60,20 +62,23 @@ class ServiceException extends \LogicException
             foreach (libxml_get_errors() as $error) {
                 $messages[] = $error->message;
             }
-            if (!empty($messages)) {
+
+            if ($messages !== []) {
                 throw new \Exception(
                     sprintf(Resources::ERROR_CANNOT_PARSE_XML, implode('; ', $messages)),
                 );
             }
+
             libxml_use_internal_errors($internalErrors);
             if (array_key_exists(Resources::XTAG_MESSAGE, $parsedArray)) {
                 $errorMessage = $parsedArray[Resources::XTAG_MESSAGE];
             } else {
                 $errorMessage = $response->getBody();
             }
-        } catch (\Exception $e) {
+        } catch (\Exception) {
             $errorMessage = $response->getBody();
         }
+
         return $errorMessage;
     }
 
@@ -82,7 +87,7 @@ class ServiceException extends \LogicException
      *
      * @return string
      */
-    public function getErrorText()
+    public function getErrorText(): string
     {
         return $this->errorText;
     }
@@ -92,7 +97,7 @@ class ServiceException extends \LogicException
      *
      * @return string
      */
-    public function getErrorMessage()
+    public function getErrorMessage(): string
     {
         return $this->errorMessage;
     }
@@ -102,7 +107,7 @@ class ServiceException extends \LogicException
      *
      * @return string
      */
-    public function getRequestID()
+    public function getRequestID(): string
     {
         $requestID = '';
         if (array_key_exists(
@@ -112,6 +117,7 @@ class ServiceException extends \LogicException
             $requestID = $this->getResponse()
                 ->getHeaders()[Resources::X_MS_REQUEST_ID][0];
         }
+
         return $requestID;
     }
 
@@ -120,7 +126,7 @@ class ServiceException extends \LogicException
      *
      * @return string
      */
-    public function getDate()
+    public function getDate(): string
     {
         $date = '';
         if (array_key_exists(
@@ -130,6 +136,7 @@ class ServiceException extends \LogicException
             $date = $this->getResponse()
                 ->getHeaders()[Resources::DATE][0];
         }
+
         return $date;
     }
 
@@ -138,7 +145,7 @@ class ServiceException extends \LogicException
      *
      * @return ResponseInterface
      */
-    public function getResponse()
+    public function getResponse(): ResponseInterface
     {
         return $this->response;
     }

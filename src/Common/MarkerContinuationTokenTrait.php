@@ -6,7 +6,7 @@ use AzureOSS\Storage\Common\Models\MarkerContinuationToken;
 
 trait MarkerContinuationTokenTrait
 {
-    private $continuationToken;
+    private MarkerContinuationToken $continuationToken;
 
     /**
      * Setter for continuationToken
@@ -14,16 +14,17 @@ trait MarkerContinuationTokenTrait
      * @param MarkerContinuationToken|null $continuationToken the continuation
      *                                                        token to be set.
      */
-    public function setContinuationToken(?MarkerContinuationToken $continuationToken = null)
+    public function setContinuationToken(?MarkerContinuationToken $continuationToken = null): void
     {
         $this->continuationToken = $continuationToken;
     }
 
-    public function setMarker($marker)
+    public function setMarker($marker): void
     {
         if ($this->continuationToken == null) {
             $this->continuationToken = new MarkerContinuationToken();
         }
+
         $this->continuationToken->setNextMarker($marker);
     }
 
@@ -32,7 +33,7 @@ trait MarkerContinuationTokenTrait
      *
      * @return MarkerContinuationToken
      */
-    public function getContinuationToken()
+    public function getContinuationToken(): MarkerContinuationToken
     {
         return $this->continuationToken;
     }
@@ -42,11 +43,12 @@ trait MarkerContinuationTokenTrait
      *
      * @return string
      */
-    public function getNextMarker()
+    public function getNextMarker(): ?string
     {
         if ($this->continuationToken == null) {
             return null;
         }
+
         return $this->continuationToken->getNextMarker();
     }
 
@@ -55,22 +57,13 @@ trait MarkerContinuationTokenTrait
      *
      * @return string
      */
-    public function getLocation()
+    public function getLocation(): ?string
     {
         if ($this->continuationToken == null) {
             return null;
         }
+
         return $this->continuationToken->getLocation();
     }
 
-    public function getLocationMode()
-    {
-        if ($this->continuationToken == null) {
-            return parent::getLocationMode();
-        }
-        if ($this->continuationToken->getLocation() == '') {
-            return parent::getLocationMode();
-        }
-        return $this->getLocation();
-    }
 }

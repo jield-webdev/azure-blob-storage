@@ -8,12 +8,17 @@ use AzureOSS\Storage\Common\Internal\Validate;
 
 class ListBlobBlocksResult
 {
-    private $lastModified;
-    private $etag;
-    private $contentType;
-    private $contentLength;
-    private $committedBlocks;
-    private $uncommittedBlocks;
+    private \DateTime $lastModified;
+
+    private string $etag;
+
+    private string $contentType;
+
+    private int $contentLength;
+
+    private array $committedBlocks;
+
+    private array $uncommittedBlocks;
 
     /**
      * Gets block entries from parsed response
@@ -23,7 +28,7 @@ class ListBlobBlocksResult
      *
      * @return array
      */
-    private static function getEntries(array $parsed, $type)
+    private static function getEntries(array $parsed, $type): array
     {
         $entries = [];
 
@@ -33,7 +38,7 @@ class ListBlobBlocksResult
             if (
                 array_key_exists($type, $parsed)
                 && is_array($parsed[$type])
-                && !empty($parsed[$type])
+                && (isset($parsed[$type]) && $parsed[$type] !== [])
             ) {
                 $rawEntries = Utilities::getArray($parsed[$type]['Block']);
             }
@@ -56,7 +61,7 @@ class ListBlobBlocksResult
      *
      * @return ListBlobBlocksResult
      */
-    public static function create(array $headers, array $parsed)
+    public static function create(array $headers, array $parsed): ListBlobBlocksResult
     {
         $result = new ListBlobBlocksResult();
         $clean = array_change_key_case($headers);
@@ -67,6 +72,7 @@ class ListBlobBlocksResult
             $date = Utilities::rfc1123ToDateTime($date);
             $result->setLastModified($date);
         }
+
         $result->setContentLength(
             (int) (
                 Utilities::tryGetValue($clean, Resources::X_MS_BLOB_CONTENT_LENGTH)
@@ -90,7 +96,7 @@ class ListBlobBlocksResult
      *
      * @return \DateTime
      */
-    public function getLastModified()
+    public function getLastModified(): \DateTime
     {
         return $this->lastModified;
     }
@@ -100,7 +106,7 @@ class ListBlobBlocksResult
      *
      * @param \DateTime $lastModified value.
      */
-    protected function setLastModified(\DateTime $lastModified)
+    protected function setLastModified(\DateTime $lastModified): void
     {
         Validate::isDate($lastModified);
         $this->lastModified = $lastModified;
@@ -111,7 +117,7 @@ class ListBlobBlocksResult
      *
      * @return string
      */
-    public function getETag()
+    public function getETag(): string
     {
         return $this->etag;
     }
@@ -121,7 +127,7 @@ class ListBlobBlocksResult
      *
      * @param string $etag value.
      */
-    protected function setETag($etag)
+    protected function setETag($etag): void
     {
         $this->etag = $etag;
     }
@@ -131,7 +137,7 @@ class ListBlobBlocksResult
      *
      * @return string
      */
-    public function getContentType()
+    public function getContentType(): string
     {
         return $this->contentType;
     }
@@ -141,7 +147,7 @@ class ListBlobBlocksResult
      *
      * @param string $contentType value.
      */
-    protected function setContentType($contentType)
+    protected function setContentType($contentType): void
     {
         $this->contentType = $contentType;
     }
@@ -151,7 +157,7 @@ class ListBlobBlocksResult
      *
      * @return int
      */
-    public function getContentLength()
+    public function getContentLength(): int
     {
         return $this->contentLength;
     }
@@ -161,7 +167,7 @@ class ListBlobBlocksResult
      *
      * @param int $contentLength value.
      */
-    protected function setContentLength($contentLength)
+    protected function setContentLength($contentLength): void
     {
         Validate::isInteger($contentLength, 'contentLength');
         $this->contentLength = $contentLength;
@@ -172,7 +178,7 @@ class ListBlobBlocksResult
      *
      * @return array
      */
-    public function getUncommittedBlocks()
+    public function getUncommittedBlocks(): array
     {
         return $this->uncommittedBlocks;
     }
@@ -182,7 +188,7 @@ class ListBlobBlocksResult
      *
      * @param array $uncommittedBlocks The uncommitted blocks entries
      */
-    protected function setUncommittedBlocks(array $uncommittedBlocks)
+    protected function setUncommittedBlocks(array $uncommittedBlocks): void
     {
         $this->uncommittedBlocks = $uncommittedBlocks;
     }
@@ -192,7 +198,7 @@ class ListBlobBlocksResult
      *
      * @return array
      */
-    public function getCommittedBlocks()
+    public function getCommittedBlocks(): array
     {
         return $this->committedBlocks;
     }
@@ -202,7 +208,7 @@ class ListBlobBlocksResult
      *
      * @param array $committedBlocks The committed blocks entries
      */
-    protected function setCommittedBlocks(array $committedBlocks)
+    protected function setCommittedBlocks(array $committedBlocks): void
     {
         $this->committedBlocks = $committedBlocks;
     }

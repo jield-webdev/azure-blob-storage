@@ -6,7 +6,7 @@ use AzureOSS\Storage\Common\Internal\Validate;
 
 class MarkerContinuationToken extends ContinuationToken
 {
-    private $nextMarker;
+    private string $nextMarker;
 
     public function __construct(
         $nextMarker = '',
@@ -21,7 +21,7 @@ class MarkerContinuationToken extends ContinuationToken
      *
      * @param string $nextMarker the next marker to be set.
      */
-    public function setNextMarker($nextMarker)
+    public function setNextMarker($nextMarker): void
     {
         Validate::canCastAsString($nextMarker, 'nextMarker');
         $this->nextMarker = $nextMarker;
@@ -32,7 +32,7 @@ class MarkerContinuationToken extends ContinuationToken
      *
      * @return string
      */
-    public function getNextMarker()
+    public function getNextMarker(): string
     {
         return $this->nextMarker;
     }

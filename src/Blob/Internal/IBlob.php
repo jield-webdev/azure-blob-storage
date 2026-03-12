@@ -3,7 +3,6 @@
 namespace AzureOSS\Storage\Blob\Internal;
 
 use AzureOSS\Storage\Blob\Models as BlobModels;
-use AzureOSS\Storage\Blob\Models\AcquireLeaseResult;
 use AzureOSS\Storage\Blob\Models\AppendBlockOptions;
 use AzureOSS\Storage\Blob\Models\AppendBlockResult;
 use AzureOSS\Storage\Blob\Models\BlobServiceOptions;
@@ -50,6 +49,8 @@ use AzureOSS\Storage\Blob\Models\SetBlobPropertiesResult;
 use AzureOSS\Storage\Blob\Models\SetBlobTierOptions;
 use AzureOSS\Storage\Blob\Models\UndeleteBlobOptions;
 use AzureOSS\Storage\Common\Models\Range;
+use AzureOSS\Storage\Common\Models\GetServicePropertiesResult;
+use AzureOSS\Storage\Common\Models\GetServiceStatsResult;
 use AzureOSS\Storage\Common\Models\ServiceOptions;
 use AzureOSS\Storage\Common\Models\ServiceProperties;
 use GuzzleHttp\Promise\PromiseInterface;
@@ -66,7 +67,7 @@ interface IBlob
      *
      * @see http://msdn.microsoft.com/en-us/library/windowsazure/hh452239.aspx
      */
-    public function getServiceProperties(?ServiceOptions $options = null);
+    public function getServiceProperties(?ServiceOptions $options = null): GetServicePropertiesResult;
 
     /**
      * Creates promise to get the properties of the service.
@@ -77,7 +78,7 @@ interface IBlob
      *
      * @see http://msdn.microsoft.com/en-us/library/windowsazure/hh452239.aspx
      */
-    public function getServicePropertiesAsync(?ServiceOptions $options = null);
+    public function getServicePropertiesAsync(?ServiceOptions $options = null): PromiseInterface;
 
     /**
      * Sets the properties of the service.
@@ -102,7 +103,7 @@ interface IBlob
      *
      * @see https://docs.microsoft.com/en-us/rest/api/storageservices/get-blob-service-stats
      */
-    public function getServiceStats(?ServiceOptions $options = null);
+    public function getServiceStats(?ServiceOptions $options = null): GetServiceStatsResult;
 
     /**
      * Creates promise that retrieves statistics related to replication for the
@@ -114,7 +115,7 @@ interface IBlob
      *
      * @see  https://docs.microsoft.com/en-us/rest/api/storageservices/get-blob-service-stats
      */
-    public function getServiceStatsAsync(?ServiceOptions $options = null);
+    public function getServiceStatsAsync(?ServiceOptions $options = null): PromiseInterface;
 
     /**
      * Creates the promise to set the properties of the service.
@@ -132,7 +133,7 @@ interface IBlob
     public function setServicePropertiesAsync(
         ServiceProperties $serviceProperties,
         ?ServiceOptions $options = null,
-    );
+    ): PromiseInterface;
 
     /**
      * Lists all of the containers in the given storage account.
@@ -143,7 +144,7 @@ interface IBlob
      *
      * @see http://msdn.microsoft.com/en-us/library/windowsazure/dd179352.aspx
      */
-    public function listContainers(?BlobModels\ListContainersOptions $options = null);
+    public function listContainers(?BlobModels\ListContainersOptions $options = null): ListContainersResult;
 
     /**
      * Create a promise for lists all of the containers in the given
@@ -155,7 +156,7 @@ interface IBlob
      */
     public function listContainersAsync(
         ?BlobModels\ListContainersOptions $options = null,
-    );
+    ): PromiseInterface;
 
     /**
      * Creates a new container in the given storage account.
@@ -183,7 +184,7 @@ interface IBlob
     public function createContainerAsync(
         $container,
         ?BlobModels\CreateContainerOptions $options = null,
-    );
+    ): PromiseInterface;
 
     /**
      * Creates a new container in the given storage account.
@@ -209,7 +210,7 @@ interface IBlob
     public function deleteContainerAsync(
         $container,
         ?BlobModels\BlobServiceOptions $options = null,
-    );
+    ): PromiseInterface;
 
     /**
      * Returns all properties and metadata on the container.
@@ -224,7 +225,7 @@ interface IBlob
     public function getContainerProperties(
         $container,
         ?BlobModels\BlobServiceOptions $options = null,
-    );
+    ): GetContainerPropertiesResult;
 
     /**
      * Create promise to return all properties and metadata on the container.
@@ -239,7 +240,7 @@ interface IBlob
     public function getContainerPropertiesAsync(
         $container,
         ?BlobModels\BlobServiceOptions $options = null,
-    );
+    ): PromiseInterface;
 
     /**
      * Returns only user-defined metadata for the specified container.
@@ -254,7 +255,7 @@ interface IBlob
     public function getContainerMetadata(
         $container,
         ?BlobModels\BlobServiceOptions $options = null,
-    );
+    ): GetContainerPropertiesResult;
 
     /**
      * Create promise to return only user-defined metadata for the specified
@@ -270,7 +271,7 @@ interface IBlob
     public function getContainerMetadataAsync(
         $container,
         ?BlobModels\BlobServiceOptions $options = null,
-    );
+    ): PromiseInterface;
 
     /**
      * Gets the access control list (ACL) and any container-level access policies
@@ -286,7 +287,7 @@ interface IBlob
     public function getContainerAcl(
         $container,
         ?BlobModels\BlobServiceOptions $options = null,
-    );
+    ): GetContainerACLResult;
 
     /**
      * Creates the promise to get the access control list (ACL) and any
@@ -302,7 +303,7 @@ interface IBlob
     public function getContainerAclAsync(
         $container,
         ?BlobModels\BlobServiceOptions $options = null,
-    );
+    ): PromiseInterface;
 
     /**
      * Sets the ACL and any container-level access policies for the container.
@@ -335,7 +336,7 @@ interface IBlob
         $container,
         BlobModels\ContainerACL $acl,
         ?BlobModels\BlobServiceOptions $options = null,
-    );
+    ): PromiseInterface;
 
     /**
      * Sets metadata headers on the container.
@@ -367,7 +368,7 @@ interface IBlob
         $container,
         array $metadata,
         ?BlobModels\BlobServiceOptions $options = null,
-    );
+    ): PromiseInterface;
 
     /**
      * Lists all of the blobs in the given container.
@@ -382,7 +383,7 @@ interface IBlob
     public function listBlobs(
         $container,
         ?BlobModels\ListBlobsOptions $options = null,
-    );
+    ): ListBlobsResult;
 
     /**
      * Creates promise to list all of the blobs in the given container.
@@ -397,7 +398,7 @@ interface IBlob
     public function listBlobsAsync(
         $container,
         ?BlobModels\ListBlobsOptions $options = null,
-    );
+    ): PromiseInterface;
 
     /**
      * Creates a new page blob. Note that calling createPageBlob to create a page
@@ -420,7 +421,7 @@ interface IBlob
         $blob,
         $length,
         ?BlobModels\CreatePageBlobOptions $options = null,
-    );
+    ): PutBlobResult;
 
     /**
      * Creates promise to create a new page blob. Note that calling
@@ -445,7 +446,7 @@ interface IBlob
         $blob,
         $length,
         ?BlobModels\CreatePageBlobOptions $options = null,
-    );
+    ): PromiseInterface;
 
     /**
      * Create a new append blob.
@@ -463,7 +464,7 @@ interface IBlob
         $container,
         $blob,
         ?BlobModels\CreateBlobOptions $options = null,
-    );
+    ): PutBlobResult;
 
     /**
      * Creates promise to create a new append blob.
@@ -481,7 +482,7 @@ interface IBlob
         $container,
         $blob,
         ?BlobModels\CreateBlobOptions $options = null,
-    );
+    ): PromiseInterface;
 
     /**
      * Creates a new block blob or updates the content of an existing block blob.
@@ -504,7 +505,7 @@ interface IBlob
         $blob,
         $content,
         ?BlobModels\CreateBlockBlobOptions $options = null,
-    );
+    ): PutBlobResult;
 
     /**
      * Creates a promise to create a new block blob or updates the content of
@@ -530,7 +531,7 @@ interface IBlob
         $blob,
         $content,
         ?BlobModels\CreateBlockBlobOptions $options = null,
-    );
+    ): PromiseInterface;
 
     /**
      * Create a new page blob and upload the content to the page blob.
@@ -550,7 +551,7 @@ interface IBlob
         $length,
         $content,
         ?BlobModels\CreatePageBlobFromContentOptions $options = null,
-    );
+    ): GetBlobPropertiesResult;
 
     /**
      * Creates a promise to create a new page blob and upload the content
@@ -571,7 +572,7 @@ interface IBlob
         $length,
         $content,
         ?BlobModels\CreatePageBlobFromContentOptions $options = null,
-    );
+    ): PromiseInterface;
 
     /**
      * Clears a range of pages from the blob.
@@ -582,7 +583,7 @@ interface IBlob
      *                                                     of the blob's full size.
      * @param CreateBlobPagesOptions|null $options optional parameters
      *
-     * @return CreateBlobPagesResult.
+     * @return CreateBlobPagesResult
      *
      * @see http://msdn.microsoft.com/en-us/library/windowsazure/ee691975.aspx
      */
@@ -591,7 +592,7 @@ interface IBlob
         $blob,
         Range $range,
         ?BlobModels\CreateBlobPagesOptions $options = null,
-    );
+    ): CreateBlobPagesResult;
 
     /**
      * Creates promise to clear a range of pages from the blob.
@@ -614,7 +615,7 @@ interface IBlob
         $blob,
         Range $range,
         ?BlobModels\CreateBlobPagesOptions $options = null,
-    );
+    ): PromiseInterface;
 
     /**
      * Creates a range of pages to a page blob.
@@ -635,7 +636,7 @@ interface IBlob
         Range $range,
         $content,
         ?BlobModels\CreateBlobPagesOptions $options = null,
-    );
+    ): CreateBlobPagesResult;
 
     /**
      * Creates promise to create a range of pages to a page blob.
@@ -659,7 +660,7 @@ interface IBlob
         Range $range,
         $content,
         ?BlobModels\CreateBlobPagesOptions $options = null,
-    );
+    ): PromiseInterface;
 
     /**
      * Creates a new block to be committed as part of a block blob.
@@ -709,7 +710,7 @@ interface IBlob
         $blockId,
         $content,
         ?BlobModels\CreateBlobBlockOptions $options = null,
-    );
+    ): PromiseInterface;
 
     /**
      * Commits a new block of data to the end of an existing append blob.
@@ -728,7 +729,7 @@ interface IBlob
         $blob,
         $content,
         ?BlobModels\AppendBlockOptions $options = null,
-    );
+    ): AppendBlockResult;
 
     /**
      * Creates promise to commit a new block of data to the end of an existing append blob.
@@ -747,7 +748,7 @@ interface IBlob
         $blob,
         $content,
         ?BlobModels\AppendBlockOptions $options = null,
-    );
+    ): PromiseInterface;
 
     /**
      * This method writes a blob by specifying the list of block IDs that make up the
@@ -774,7 +775,7 @@ interface IBlob
         $blob,
         $blockList,
         ?BlobModels\CommitBlobBlocksOptions $options = null,
-    );
+    ): PutBlobResult;
 
     /**
      * This method writes a blob by specifying the list of block IDs that make up the
@@ -802,7 +803,7 @@ interface IBlob
         $blob,
         $blockList,
         ?BlobModels\CommitBlobBlocksOptions $options = null,
-    );
+    ): PromiseInterface;
 
     /**
      * Retrieves the list of blocks that have been uploaded as part of a block blob.
@@ -827,7 +828,7 @@ interface IBlob
         $container,
         $blob,
         ?BlobModels\ListBlobBlocksOptions $options = null,
-    );
+    ): ListBlobBlocksResult;
 
     /**
      * Creates promise to retrieve the list of blocks that have been uploaded as
@@ -853,7 +854,7 @@ interface IBlob
         $container,
         $blob,
         ?BlobModels\ListBlobBlocksOptions $options = null,
-    );
+    ): PromiseInterface;
 
     /**
      * Returns all properties and metadata on the blob.
@@ -870,7 +871,7 @@ interface IBlob
         $container,
         $blob,
         ?BlobModels\GetBlobPropertiesOptions $options = null,
-    );
+    ): GetBlobPropertiesResult;
 
     /**
      * Creates promise to return all properties and metadata on the blob.
@@ -887,7 +888,7 @@ interface IBlob
         $container,
         $blob,
         ?BlobModels\GetBlobPropertiesOptions $options = null,
-    );
+    ): PromiseInterface;
 
     /**
      * Returns all properties and metadata on the blob.
@@ -904,7 +905,7 @@ interface IBlob
         $container,
         $blob,
         ?BlobModels\GetBlobMetadataOptions $options = null,
-    );
+    ): GetBlobMetadataResult;
 
     /**
      * Creates promise to return all properties and metadata on the blob.
@@ -921,7 +922,7 @@ interface IBlob
         $container,
         $blob,
         ?BlobModels\GetBlobMetadataOptions $options = null,
-    );
+    ): PromiseInterface;
 
     /**
      * Returns a list of active page ranges for a page blob. Active page ranges are
@@ -939,7 +940,7 @@ interface IBlob
         $container,
         $blob,
         ?BlobModels\ListPageBlobRangesOptions $options = null,
-    );
+    ): ListPageBlobRangesResult;
 
     /**
      * Creates promise to return a list of active page ranges for a page blob.
@@ -958,7 +959,7 @@ interface IBlob
         $container,
         $blob,
         ?BlobModels\ListPageBlobRangesOptions $options = null,
-    );
+    ): PromiseInterface;
 
     /**
      * Returns a list of page ranges that have been updated or cleared.
@@ -986,7 +987,7 @@ interface IBlob
         $blob,
         $previousSnapshotTime,
         ?BlobModels\ListPageBlobRangesOptions $options = null,
-    );
+    ): ListPageBlobRangesDiffResult;
 
     /**
      * Creates promise to return a list of page ranges that have been updated
@@ -1015,7 +1016,7 @@ interface IBlob
         $blob,
         $previousSnapshotTime,
         ?BlobModels\ListPageBlobRangesOptions $options = null,
-    );
+    ): PromiseInterface;
 
     /**
      * Sets blob tier on the blob.
@@ -1047,7 +1048,7 @@ interface IBlob
         $container,
         $blob,
         ?BlobModels\SetBlobTierOptions $options = null,
-    );
+    ): PromiseInterface;
 
     /**
      * Sets system properties defined for a blob.
@@ -1064,7 +1065,7 @@ interface IBlob
         $container,
         $blob,
         ?BlobModels\SetBlobPropertiesOptions $options = null,
-    );
+    ): SetBlobPropertiesResult;
 
     /**
      * Creates promise to set system properties defined for a blob.
@@ -1081,7 +1082,7 @@ interface IBlob
         $container,
         $blob,
         ?BlobModels\SetBlobPropertiesOptions $options = null,
-    );
+    ): PromiseInterface;
 
     /**
      * Sets metadata headers on the blob.
@@ -1100,7 +1101,7 @@ interface IBlob
         $blob,
         array $metadata,
         ?BlobModels\BlobServiceOptions $options = null,
-    );
+    ): SetBlobMetadataResult;
 
     /**
      * Creates promise to set metadata headers on the blob.
@@ -1119,7 +1120,7 @@ interface IBlob
         $blob,
         array $metadata,
         ?BlobModels\BlobServiceOptions $options = null,
-    );
+    ): PromiseInterface;
 
     /**
      * Downloads a blob to a file, the result contains its metadata and
@@ -1140,7 +1141,7 @@ interface IBlob
         $container,
         $blob,
         ?BlobModels\GetBlobOptions $options = null,
-    );
+    ): GetBlobResult;
 
     /**
      * Creates promise to download a blob to a file, the result contains its
@@ -1162,7 +1163,7 @@ interface IBlob
         $container,
         $blob,
         ?BlobModels\GetBlobOptions $options = null,
-    );
+    ): PromiseInterface;
 
     /**
      * Undeletes a blob.
@@ -1194,7 +1195,7 @@ interface IBlob
         $container,
         $blob,
         ?BlobModels\UndeleteBlobOptions $options = null,
-    );
+    ): PromiseInterface;
 
     /**
      * Reads or downloads a blob from the system, including its metadata and
@@ -1212,7 +1213,7 @@ interface IBlob
         $container,
         $blob,
         ?BlobModels\GetBlobOptions $options = null,
-    );
+    ): GetBlobResult;
 
     /**
      * Creates promise to read or download a blob from the system, including its
@@ -1230,7 +1231,7 @@ interface IBlob
         $container,
         $blob,
         ?BlobModels\GetBlobOptions $options = null,
-    );
+    ): PromiseInterface;
 
     /**
      * Deletes a blob or blob snapshot.
@@ -1270,7 +1271,7 @@ interface IBlob
         $container,
         $blob,
         ?BlobModels\DeleteBlobOptions $options = null,
-    );
+    ): PromiseInterface;
 
     /**
      * Creates a snapshot of a blob.
@@ -1287,7 +1288,7 @@ interface IBlob
         $container,
         $blob,
         ?BlobModels\CreateBlobSnapshotOptions $options = null,
-    );
+    ): CreateBlobSnapshotResult;
 
     /**
      * Creates promise to create a snapshot of a blob.
@@ -1307,7 +1308,7 @@ interface IBlob
         $container,
         $blob,
         ?BlobModels\CreateBlobSnapshotOptions $options = null,
-    );
+    ): PromiseInterface;
 
     /**
      * Copies a source blob to a destination blob within the same storage account.
@@ -1328,7 +1329,7 @@ interface IBlob
         $sourceContainer,
         $sourceBlob,
         ?BlobModels\CopyBlobOptions $options = null,
-    );
+    ): CopyBlobResult;
 
     /**
      * Creates promise to copy a source blob to a destination blob within the
@@ -1355,7 +1356,7 @@ interface IBlob
         $sourceContainer,
         $sourceBlob,
         ?BlobModels\CopyBlobOptions $options = null,
-    );
+    ): PromiseInterface;
 
     /**
      * Copies from a source URL to a destination blob.
@@ -1381,7 +1382,7 @@ interface IBlob
         $destinationBlob,
         $sourceURL,
         ?BlobModels\CopyBlobFromURLOptions $options = null,
-    );
+    ): CopyBlobResult;
 
     /**
      * Creates promise to copy from source URL to a destination blob.
@@ -1407,7 +1408,7 @@ interface IBlob
         $destinationBlob,
         $sourceURL,
         ?BlobModels\CopyBlobFromURLOptions $options = null,
-    );
+    ): PromiseInterface;
 
     /**
      * Abort a blob copy operation
@@ -1443,7 +1444,7 @@ interface IBlob
         $blob,
         $copyId,
         ?BlobModels\BlobServiceOptions $options = null,
-    );
+    ): PromiseInterface;
 
     /**
      * Establishes an exclusive write lock on a blob. To write to a locked
@@ -1467,7 +1468,7 @@ interface IBlob
         $proposedLeaseId = null,
         $leaseDuration = null,
         ?BlobModels\BlobServiceOptions $options = null,
-    );
+    ): LeaseResult;
 
     /**
      * Creates promise to establish an exclusive one-minute write lock on a blob.
@@ -1491,7 +1492,7 @@ interface IBlob
         $proposedLeaseId = null,
         $leaseDuration = null,
         ?BlobModels\BlobServiceOptions $options = null,
-    );
+    ): PromiseInterface;
 
     /**
      * change an existing lease
@@ -1512,7 +1513,7 @@ interface IBlob
         $leaseId,
         $proposedLeaseId,
         ?BlobModels\BlobServiceOptions $options = null,
-    );
+    ): LeaseResult;
 
     /**
      * Creates promise to change an existing lease
@@ -1533,7 +1534,7 @@ interface IBlob
         $leaseId,
         $proposedLeaseId,
         ?BlobModels\BlobServiceOptions $options = null,
-    );
+    ): PromiseInterface;
 
     /**
      * Renews an existing lease
@@ -1543,7 +1544,7 @@ interface IBlob
      * @param string $leaseId lease id when acquiring
      * @param BlobServiceOptions|null $options optional parameters
      *
-     * @return AcquireLeaseResult
+     * @return LeaseResult
      *
      * @see http://msdn.microsoft.com/en-us/library/windowsazure/ee691972.aspx
      */
@@ -1552,7 +1553,7 @@ interface IBlob
         $blob,
         $leaseId,
         ?BlobModels\BlobServiceOptions $options = null,
-    );
+    ): LeaseResult;
 
     /**
      * Creates promise to renew an existing lease
@@ -1571,7 +1572,7 @@ interface IBlob
         $blob,
         $leaseId,
         ?BlobModels\BlobServiceOptions $options = null,
-    );
+    ): PromiseInterface;
 
     /**
      * Frees the lease if it is no longer needed so that another client may
@@ -1609,7 +1610,7 @@ interface IBlob
         $blob,
         $leaseId,
         ?BlobModels\BlobServiceOptions $options = null,
-    );
+    ): PromiseInterface;
 
     /**
      * Ends the lease but ensure that another client cannot acquire a new lease until
@@ -1647,5 +1648,5 @@ interface IBlob
         $blob,
         $breakPeriod = null,
         ?BlobModels\BlobServiceOptions $options = null,
-    );
+    ): PromiseInterface;
 }

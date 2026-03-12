@@ -4,9 +4,11 @@ namespace AzureOSS\Storage\Blob\Models;
 
 class PublicAccessType
 {
-    public const NONE = null;
-    public const BLOBS_ONLY = 'blob';
-    public const CONTAINER_AND_BLOBS = 'container';
+    public const null NONE = null;
+
+    public const string BLOBS_ONLY = 'blob';
+
+    public const string CONTAINER_AND_BLOBS = 'container';
 
     /**
      * Validates the public access.
@@ -17,7 +19,7 @@ class PublicAccessType
      *
      * @return bool
      */
-    public static function isValid($type)
+    public static function isValid($type): bool
     {
         // When $type is null, switch statement will take it
         // equal to self::NONE (EMPTY_STRING)

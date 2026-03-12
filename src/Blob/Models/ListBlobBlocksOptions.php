@@ -6,9 +6,12 @@ use AzureOSS\Storage\Common\Internal\Validate;
 
 class ListBlobBlocksOptions extends BlobServiceOptions
 {
-    private $_snapshot;
-    private $_includeUncommittedBlobs;
-    private $_includeCommittedBlobs;
+    private string $_snapshot;
+
+    private bool $_includeUncommittedBlobs = false;
+
+    private bool $_includeCommittedBlobs = false;
+
     private static $_listType;
 
     /**
@@ -21,9 +24,6 @@ class ListBlobBlocksOptions extends BlobServiceOptions
         self::$_listType[true][false] = 'uncommitted';
         self::$_listType[false][true] = 'committed';
         self::$_listType[false][false] = 'all';
-
-        $this->_includeUncommittedBlobs = false;
-        $this->_includeCommittedBlobs = false;
     }
 
     /**
@@ -31,7 +31,7 @@ class ListBlobBlocksOptions extends BlobServiceOptions
      *
      * @return string
      */
-    public function getSnapshot()
+    public function getSnapshot(): string
     {
         return $this->_snapshot;
     }
@@ -41,7 +41,7 @@ class ListBlobBlocksOptions extends BlobServiceOptions
      *
      * @param string $snapshot value.
      */
-    public function setSnapshot($snapshot)
+    public function setSnapshot($snapshot): void
     {
         $this->_snapshot = $snapshot;
     }
@@ -51,7 +51,7 @@ class ListBlobBlocksOptions extends BlobServiceOptions
      *
      * @param bool $includeUncommittedBlobs value.
      */
-    public function setIncludeUncommittedBlobs($includeUncommittedBlobs)
+    public function setIncludeUncommittedBlobs($includeUncommittedBlobs): void
     {
         Validate::isBoolean($includeUncommittedBlobs);
         $this->_includeUncommittedBlobs = $includeUncommittedBlobs;
@@ -62,7 +62,7 @@ class ListBlobBlocksOptions extends BlobServiceOptions
      *
      * @return bool
      */
-    public function getIncludeUncommittedBlobs()
+    public function getIncludeUncommittedBlobs(): bool
     {
         return $this->_includeUncommittedBlobs;
     }
@@ -72,7 +72,7 @@ class ListBlobBlocksOptions extends BlobServiceOptions
      *
      * @param bool $includeCommittedBlobs value.
      */
-    public function setIncludeCommittedBlobs($includeCommittedBlobs)
+    public function setIncludeCommittedBlobs($includeCommittedBlobs): void
     {
         Validate::isBoolean($includeCommittedBlobs);
         $this->_includeCommittedBlobs = $includeCommittedBlobs;
@@ -83,7 +83,7 @@ class ListBlobBlocksOptions extends BlobServiceOptions
      *
      * @return bool
      */
-    public function getIncludeCommittedBlobs()
+    public function getIncludeCommittedBlobs(): bool
     {
         return $this->_includeCommittedBlobs;
     }
@@ -93,7 +93,7 @@ class ListBlobBlocksOptions extends BlobServiceOptions
      *
      * @return string
      */
-    public function getBlockListType()
+    public function getBlockListType(): string
     {
         $includeUncommitted = $this->_includeUncommittedBlobs;
         $includeCommitted = $this->_includeCommittedBlobs;

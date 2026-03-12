@@ -15,49 +15,49 @@ class ServiceOptions
      *
      * @internal
      */
-    protected $middlewares;
+    protected array $middlewares;
 
     /**
      * The middleware stack used for the operation.
      *
      * @internal
      */
-    protected $middlewareStack;
+    protected ?MiddlewareStack $middlewareStack;
 
     /**
      * The number of concurrency when performing concurrent requests.
      *
      * @internal
      */
-    protected $numberOfConcurrency;
+    protected int $numberOfConcurrency;
 
     /**
      * If streamming is used for the operation.
      *
      * @internal
      */
-    protected $isStreaming;
+    protected bool $isStreaming;
 
     /**
      * The location mode of the operation.
      *
      * @internal
      */
-    protected $locationMode;
+    protected string $locationMode;
 
     /**
      * If to decode the content of the response body.
      *
      * @internal
      */
-    protected $decodeContent;
+    protected bool $decodeContent;
 
     /**
      * The timeout of the operation
      *
      * @internal
      */
-    protected $timeout;
+    protected string $timeout;
 
     /**
      * Initialize the properties to default value.
@@ -86,9 +86,9 @@ class ServiceOptions
      *
      * @param callable|IMiddleware $middleware middleware to be pushed.
      */
-    public function pushMiddleware($middleware)
+    public function pushMiddleware($middleware): void
     {
-        self::validateIsMiddleware($middleware);
+        $this->validateIsMiddleware($middleware);
         $this->middlewares[] = $middleware;
     }
 
@@ -97,7 +97,7 @@ class ServiceOptions
      *
      * @return array
      */
-    public function getMiddlewares()
+    public function getMiddlewares(): array
     {
         return $this->middlewares;
     }
@@ -107,11 +107,12 @@ class ServiceOptions
      *
      * @param array $middlewares value.
      */
-    public function setMiddlewares(array $middlewares)
+    public function setMiddlewares(array $middlewares): void
     {
         foreach ($middlewares as $middleware) {
-            self::validateIsMiddleware($middleware);
+            $this->validateIsMiddleware($middleware);
         }
+
         $this->middlewares = $middlewares;
     }
 
@@ -120,7 +121,7 @@ class ServiceOptions
      *
      * @return MiddlewareStack
      */
-    public function getMiddlewareStack()
+    public function getMiddlewareStack(): ?MiddlewareStack
     {
         return $this->middlewareStack;
     }
@@ -130,7 +131,7 @@ class ServiceOptions
      *
      * @param MiddlewareStack $middlewareStack value.
      */
-    public function setMiddlewareStack(MiddlewareStack $middlewareStack)
+    public function setMiddlewareStack(MiddlewareStack $middlewareStack): void
     {
         $this->middlewareStack = $middlewareStack;
     }
@@ -140,7 +141,7 @@ class ServiceOptions
      *
      * @return int
      */
-    public function getNumberOfConcurrency()
+    public function getNumberOfConcurrency(): int
     {
         return $this->numberOfConcurrency;
     }
@@ -150,7 +151,7 @@ class ServiceOptions
      *
      * @param int $numberOfConcurrency value.
      */
-    public function setNumberOfConcurrency($numberOfConcurrency)
+    public function setNumberOfConcurrency($numberOfConcurrency): void
     {
         $this->numberOfConcurrency = $numberOfConcurrency;
     }
@@ -160,7 +161,7 @@ class ServiceOptions
      *
      * @return bool
      */
-    public function getIsStreaming()
+    public function getIsStreaming(): bool
     {
         return $this->isStreaming;
     }
@@ -170,7 +171,7 @@ class ServiceOptions
      *
      * @param bool $isStreaming value.
      */
-    public function setIsStreaming($isStreaming)
+    public function setIsStreaming($isStreaming): void
     {
         $this->isStreaming = $isStreaming;
     }
@@ -180,7 +181,7 @@ class ServiceOptions
      *
      * @return string
      */
-    public function getLocationMode()
+    public function getLocationMode(): string
     {
         return $this->locationMode;
     }
@@ -190,7 +191,7 @@ class ServiceOptions
      *
      * @param string $locationMode value.
      */
-    public function setLocationMode($locationMode)
+    public function setLocationMode($locationMode): void
     {
         $this->locationMode = $locationMode;
     }
@@ -200,7 +201,7 @@ class ServiceOptions
      *
      * @return bool
      */
-    public function getDecodeContent()
+    public function getDecodeContent(): bool
     {
         return $this->decodeContent;
     }
@@ -210,7 +211,7 @@ class ServiceOptions
      *
      * @param bool $decodeContent value.
      */
-    public function setDecodeContent($decodeContent)
+    public function setDecodeContent($decodeContent): void
     {
         $this->decodeContent = $decodeContent;
     }
@@ -220,7 +221,7 @@ class ServiceOptions
      *
      * @return string
      */
-    public function getTimeout()
+    public function getTimeout(): string
     {
         return $this->timeout;
     }
@@ -230,7 +231,7 @@ class ServiceOptions
      *
      * @param string $timeout value.
      */
-    public function setTimeout($timeout)
+    public function setTimeout($timeout): void
     {
         $this->timeout = $timeout;
     }
@@ -242,7 +243,7 @@ class ServiceOptions
      *
      * @return array
      */
-    public function generateRequestOptions(array $options)
+    public function generateRequestOptions(array $options): array
     {
         return [];
     }
@@ -252,9 +253,9 @@ class ServiceOptions
      *
      * @param void $middleware the middleware to be validated.
      */
-    private static function validateIsMiddleware($middleware)
+    private function validateIsMiddleware($middleware): void
     {
-        if (!(is_callable($middleware) || $middleware instanceof IMiddleware)) {
+        if (!is_callable($middleware) && !$middleware instanceof IMiddleware) {
             Validate::isTrue(
                 false,
                 Resources::INVALID_TYPE_MSG . 'callable or IMiddleware',

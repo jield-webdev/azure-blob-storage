@@ -7,8 +7,9 @@ use AzureOSS\Storage\Common\Internal\Validate;
 
 class AccessCondition
 {
-    private $_header = Resources::EMPTY_STRING;
-    private $_value;
+    private string $_header = Resources::EMPTY_STRING;
+
+    private string $_value;
 
     /**
      * Constructor
@@ -29,7 +30,7 @@ class AccessCondition
      *
      * @return \AzureOSS\Storage\Blob\Models\AccessCondition
      */
-    public static function none()
+    public static function none(): AccessCondition
     {
         return new AccessCondition(Resources::EMPTY_STRING, null);
     }
@@ -51,7 +52,7 @@ class AccessCondition
      *
      * @return \AzureOSS\Storage\Blob\Models\AccessCondition
      */
-    public static function ifMatch($etag)
+    public static function ifMatch($etag): AccessCondition
     {
         return new AccessCondition(Resources::IF_MATCH, $etag);
     }
@@ -74,7 +75,7 @@ class AccessCondition
      *
      * @return \AzureOSS\Storage\Blob\Models\AccessCondition
      */
-    public static function ifModifiedSince(\DateTime $lastModified)
+    public static function ifModifiedSince(\DateTime $lastModified): AccessCondition
     {
         Validate::isDate($lastModified);
         return new AccessCondition(
@@ -100,7 +101,7 @@ class AccessCondition
      *
      * @return \AzureOSS\Storage\Blob\Models\AccessCondition
      */
-    public static function ifNoneMatch($etag)
+    public static function ifNoneMatch($etag): AccessCondition
     {
         return new AccessCondition(Resources::IF_NONE_MATCH, $etag);
     }
@@ -123,7 +124,7 @@ class AccessCondition
      *
      * @return \AzureOSS\Storage\Blob\Models\AccessCondition
      */
-    public static function ifNotModifiedSince(\DateTime $lastModified)
+    public static function ifNotModifiedSince(\DateTime $lastModified): AccessCondition
     {
         Validate::isDate($lastModified);
         return new AccessCondition(
@@ -149,7 +150,7 @@ class AccessCondition
      *
      * @return \AzureOSS\Storage\Blob\Models\AccessCondition
      */
-    public static function appendPosition($appendPosition)
+    public static function appendPosition($appendPosition): AccessCondition
     {
         return new AccessCondition(Resources::MAX_APPEND_POSITION, $appendPosition);
     }
@@ -173,7 +174,7 @@ class AccessCondition
      *
      * @return \AzureOSS\Storage\Blob\Models\AccessCondition
      */
-    public static function maxBlobSize($maxBlobSize)
+    public static function maxBlobSize($maxBlobSize): AccessCondition
     {
         return new AccessCondition(Resources::MAX_BLOB_SIZE, $maxBlobSize);
     }
@@ -195,7 +196,7 @@ class AccessCondition
      *
      * @return \AzureOSS\Storage\Blob\Models\AccessCondition
      */
-    public static function ifSequenceNumberLessThan($sequenceNumber)
+    public static function ifSequenceNumberLessThan($sequenceNumber): AccessCondition
     {
         return new AccessCondition(Resources::SEQUENCE_NUMBER_LESS_THAN, $sequenceNumber);
     }
@@ -217,7 +218,7 @@ class AccessCondition
      *
      * @return \AzureOSS\Storage\Blob\Models\AccessCondition
      */
-    public static function ifSequenceNumberEqual($sequenceNumber)
+    public static function ifSequenceNumberEqual($sequenceNumber): AccessCondition
     {
         return new AccessCondition(Resources::SEQUENCE_NUMBER_EQUAL, $sequenceNumber);
     }
@@ -239,7 +240,7 @@ class AccessCondition
      *
      * @return \AzureOSS\Storage\Blob\Models\AccessCondition
      */
-    public static function ifSequenceNumberLessThanOrEqual($sequenceNumber)
+    public static function ifSequenceNumberLessThanOrEqual($sequenceNumber): AccessCondition
     {
         return new AccessCondition(Resources::SEQUENCE_NUMBER_LESS_THAN_OR_EQUAL, $sequenceNumber);
     }
@@ -249,7 +250,7 @@ class AccessCondition
      *
      * @param string $headerType can be one of Resources
      */
-    public function setHeader($headerType)
+    public function setHeader($headerType): void
     {
         $valid = AccessCondition::isValid($headerType);
         Validate::isTrue($valid, Resources::INVALID_HT_MSG);
@@ -262,7 +263,7 @@ class AccessCondition
      *
      * @return string
      */
-    public function getHeader()
+    public function getHeader(): string
     {
         return $this->_header;
     }
@@ -272,7 +273,7 @@ class AccessCondition
      *
      * @param string $value the value to use
      */
-    public function setValue($value)
+    public function setValue($value): void
     {
         $this->_value = $value;
     }
@@ -282,7 +283,7 @@ class AccessCondition
      *
      * @return string
      */
-    public function getValue()
+    public function getValue(): string
     {
         return $this->_value;
     }
@@ -296,22 +297,8 @@ class AccessCondition
      *
      * @return bool
      */
-    public static function isValid($headerType)
+    public static function isValid($headerType): bool
     {
-        if (
-            $headerType == Resources::EMPTY_STRING
-            || $headerType == Resources::IF_UNMODIFIED_SINCE
-            || $headerType == Resources::IF_MATCH
-            || $headerType == Resources::IF_MODIFIED_SINCE
-            || $headerType == Resources::IF_NONE_MATCH
-            || $headerType == Resources::MAX_BLOB_SIZE
-            || $headerType == Resources::MAX_APPEND_POSITION
-            || $headerType == Resources::SEQUENCE_NUMBER_LESS_THAN_OR_EQUAL
-            || $headerType == Resources::SEQUENCE_NUMBER_LESS_THAN
-            || $headerType == Resources::SEQUENCE_NUMBER_EQUAL
-        ) {
-            return true;
-        }
-        return false;
+        return $headerType == Resources::EMPTY_STRING || $headerType == Resources::IF_UNMODIFIED_SINCE || $headerType == Resources::IF_MATCH || $headerType == Resources::IF_MODIFIED_SINCE || $headerType == Resources::IF_NONE_MATCH || $headerType == Resources::MAX_BLOB_SIZE || $headerType == Resources::MAX_APPEND_POSITION || $headerType == Resources::SEQUENCE_NUMBER_LESS_THAN_OR_EQUAL || $headerType == Resources::SEQUENCE_NUMBER_LESS_THAN || $headerType == Resources::SEQUENCE_NUMBER_EQUAL;
     }
 }

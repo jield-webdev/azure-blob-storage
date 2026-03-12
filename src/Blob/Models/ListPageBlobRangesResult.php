@@ -9,9 +9,12 @@ use AzureOSS\Storage\Common\Models\Range;
 
 class ListPageBlobRangesResult
 {
-    private $_lastModified;
-    private $_etag;
-    private $_contentLength;
+    private \DateTime $_lastModified;
+
+    private string $_etag;
+
+    private int $_contentLength;
+
     private $_pageRanges;
 
     /**
@@ -24,13 +27,14 @@ class ListPageBlobRangesResult
      *@internal
      *
      */
-    public static function create(array $headers, ?array $parsed = null)
+    public static function create(array $headers, ?array $parsed = null): ListPageBlobRangesResult
     {
         $result = new ListPageBlobRangesResult();
         $headers = array_change_key_case($headers);
 
         $date = $headers[Resources::LAST_MODIFIED];
         $date = Utilities::rfc1123ToDateTime($date);
+
         $blobLength = (int) ($headers[Resources::X_MS_BLOB_CONTENT_LENGTH]);
         $rawRanges = [];
 
@@ -46,6 +50,7 @@ class ListPageBlobRangesResult
                 (int) ($value[Resources::XTAG_RANGE_END]),
             );
         }
+
         $result->setRanges($pageRanges);
         $result->setContentLength($blobLength);
         $result->setETag($headers[Resources::ETAG]);
@@ -59,7 +64,7 @@ class ListPageBlobRangesResult
      *
      * @return \DateTime
      */
-    public function getLastModified()
+    public function getLastModified(): \DateTime
     {
         return $this->_lastModified;
     }
@@ -69,7 +74,7 @@ class ListPageBlobRangesResult
      *
      * @param \DateTime $lastModified value.
      */
-    protected function setLastModified(\DateTime $lastModified)
+    protected function setLastModified(\DateTime $lastModified): void
     {
         Validate::isDate($lastModified);
         $this->_lastModified = $lastModified;
@@ -80,7 +85,7 @@ class ListPageBlobRangesResult
      *
      * @return string
      */
-    public function getETag()
+    public function getETag(): string
     {
         return $this->_etag;
     }
@@ -90,7 +95,7 @@ class ListPageBlobRangesResult
      *
      * @param string $etag value.
      */
-    protected function setETag($etag)
+    protected function setETag($etag): void
     {
         Validate::canCastAsString($etag, 'etag');
         $this->_etag = $etag;
@@ -101,7 +106,7 @@ class ListPageBlobRangesResult
      *
      * @return int
      */
-    public function getContentLength()
+    public function getContentLength(): int
     {
         return $this->_contentLength;
     }
@@ -111,7 +116,7 @@ class ListPageBlobRangesResult
      *
      * @param int $contentLength value.
      */
-    protected function setContentLength($contentLength)
+    protected function setContentLength($contentLength): void
     {
         Validate::isInteger($contentLength, 'contentLength');
         $this->_contentLength = $contentLength;
@@ -122,7 +127,7 @@ class ListPageBlobRangesResult
      *
      * @return array
      */
-    public function getRanges()
+    public function getRanges(): array
     {
         return $this->_pageRanges;
     }
@@ -132,7 +137,7 @@ class ListPageBlobRangesResult
      *
      * @param array $pageRanges page ranges to set
      */
-    protected function setRanges(array $pageRanges)
+    protected function setRanges(array $pageRanges): void
     {
         $this->_pageRanges = [];
         foreach ($pageRanges as $pageRange) {

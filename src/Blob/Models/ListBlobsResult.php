@@ -11,13 +11,19 @@ class ListBlobsResult
 {
     use MarkerContinuationTokenTrait;
 
-    private $blobPrefixes;
-    private $blobs;
-    private $delimiter;
-    private $prefix;
-    private $marker;
-    private $maxResults;
-    private $containerName;
+    private array $blobPrefixes;
+
+    private array $blobs;
+
+    private string $delimiter;
+
+    private string $prefix;
+
+    private string $marker;
+
+    private int $maxResults;
+
+    private string $containerName;
 
     /**
      * Creates ListBlobsResult object from parsed XML response.
@@ -30,7 +36,7 @@ class ListBlobsResult
      *
      * @return ListBlobsResult
      */
-    public static function create(array $parsed, $location = '')
+    public static function create(array $parsed, $location = ''): ListBlobsResult
     {
         $result = new ListBlobsResult();
         $serviceEndpoint = Utilities::tryGetKeysChainValue(
@@ -126,7 +132,7 @@ class ListBlobsResult
      *
      * @return Blob[]
      */
-    public function getBlobs()
+    public function getBlobs(): array
     {
         return $this->blobs;
     }
@@ -136,7 +142,7 @@ class ListBlobsResult
      *
      * @param Blob[] $blobs list of blobs
      */
-    protected function setBlobs(array $blobs)
+    protected function setBlobs(array $blobs): void
     {
         $this->blobs = [];
         foreach ($blobs as $blob) {
@@ -149,7 +155,7 @@ class ListBlobsResult
      *
      * @return array
      */
-    public function getBlobPrefixes()
+    public function getBlobPrefixes(): array
     {
         return $this->blobPrefixes;
     }
@@ -159,7 +165,7 @@ class ListBlobsResult
      *
      * @param array $blobPrefixes list of blobPrefixes
      */
-    protected function setBlobPrefixes(array $blobPrefixes)
+    protected function setBlobPrefixes(array $blobPrefixes): void
     {
         $this->blobPrefixes = [];
         foreach ($blobPrefixes as $blob) {
@@ -172,7 +178,7 @@ class ListBlobsResult
      *
      * @return string
      */
-    public function getPrefix()
+    public function getPrefix(): string
     {
         return $this->prefix;
     }
@@ -182,7 +188,7 @@ class ListBlobsResult
      *
      * @param string $prefix value.
      */
-    protected function setPrefix($prefix)
+    protected function setPrefix($prefix): void
     {
         $this->prefix = $prefix;
     }
@@ -192,7 +198,7 @@ class ListBlobsResult
      *
      * @return string
      */
-    public function getDelimiter()
+    public function getDelimiter(): string
     {
         return $this->delimiter;
     }
@@ -202,7 +208,7 @@ class ListBlobsResult
      *
      * @param string $delimiter value.
      */
-    protected function setDelimiter($delimiter)
+    protected function setDelimiter($delimiter): void
     {
         $this->delimiter = $delimiter;
     }
@@ -212,7 +218,7 @@ class ListBlobsResult
      *
      * @return string
      */
-    public function getMarker()
+    public function getMarker(): string
     {
         return $this->marker;
     }
@@ -222,7 +228,7 @@ class ListBlobsResult
      *
      * @param string $marker value.
      */
-    protected function setMarker($marker)
+    protected function setMarker($marker): void
     {
         $this->marker = $marker;
     }
@@ -232,7 +238,7 @@ class ListBlobsResult
      *
      * @return int
      */
-    public function getMaxResults()
+    public function getMaxResults(): int
     {
         return $this->maxResults;
     }
@@ -242,7 +248,7 @@ class ListBlobsResult
      *
      * @param int $maxResults value.
      */
-    protected function setMaxResults($maxResults)
+    protected function setMaxResults($maxResults): void
     {
         $this->maxResults = $maxResults;
     }
@@ -252,7 +258,7 @@ class ListBlobsResult
      *
      * @return string
      */
-    public function getContainerName()
+    public function getContainerName(): string
     {
         return $this->containerName;
     }
@@ -262,7 +268,7 @@ class ListBlobsResult
      *
      * @param string $containerName value.
      */
-    protected function setContainerName($containerName)
+    protected function setContainerName($containerName): void
     {
         $this->containerName = $containerName;
     }

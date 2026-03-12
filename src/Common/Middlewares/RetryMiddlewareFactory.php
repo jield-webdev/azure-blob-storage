@@ -11,14 +11,17 @@ class RetryMiddlewareFactory
 {
     //The interval will be increased linearly, the nth retry will have a
     //wait time equal to n * interval.
-    public const LINEAR_INTERVAL_ACCUMULATION = 'Linear';
+    public const string LINEAR_INTERVAL_ACCUMULATION = 'Linear';
+
     //The interval will be increased exponentially, the nth retry will have a
     //wait time equal to pow(2, n) * interval.
-    public const EXPONENTIAL_INTERVAL_ACCUMULATION = 'Exponential';
+    public const string EXPONENTIAL_INTERVAL_ACCUMULATION = 'Exponential';
+
     //This is for the general type of logic that handles retry.
-    public const GENERAL_RETRY_TYPE = 'General';
+    public const string GENERAL_RETRY_TYPE = 'General';
+
     //This is for the append blob retry only.
-    public const APPEND_BLOB_RETRY_TYPE = 'Append Blob Retry';
+    public const string APPEND_BLOB_RETRY_TYPE = 'Append Blob Retry';
 
     /**
      * Create the retry handler for the Guzzle client, according to the given
@@ -48,7 +51,8 @@ class RetryMiddlewareFactory
         $interval = Resources::DEFAULT_RETRY_INTERVAL,
         $accumulationMethod = self::LINEAR_INTERVAL_ACCUMULATION,
         $retryConnect = false,
-    ) {
+    ): RetryMiddleware
+    {
         //Validate the input parameters
         //type
         Validate::isTrue(
@@ -114,7 +118,7 @@ class RetryMiddlewareFactory
      * @return callable The callable that will return if the request should
      *                  be retried.
      */
-    protected static function createRetryDecider($type, $maxRetries, $retryConnect)
+    protected static function createRetryDecider($type, $maxRetries, $retryConnect): callable
     {
         return static function (
             $retries,
@@ -136,11 +140,13 @@ class RetryMiddlewareFactory
                 if (!$exception || !($exception instanceof RequestException)) {
                     return false;
                 }
+
                 if ($exception instanceof ConnectException) {
                     return $retryConnect;
                 }
+
                 $response = $exception->getResponse();
-                if (!$response) {
+                if (!$response instanceof \Psr\Http\Message\ResponseInterface) {
                     return true;
                 }
             }
@@ -151,6 +157,7 @@ class RetryMiddlewareFactory
                     $isSecondary,
                 );
             }
+
             return static::appendBlobRetryDecider(
                 $response->getStatusCode(),
                 $isSecondary,
@@ -168,7 +175,7 @@ class RetryMiddlewareFactory
      *
      * @return bool true if the request should be retried.
      */
-    protected static function generalRetryDecider($statusCode, $isSecondary)
+    protected static function generalRetryDecider($statusCode, $isSecondary): bool
     {
         $retry = false;
         if ($statusCode == 408) {
@@ -180,6 +187,7 @@ class RetryMiddlewareFactory
         } elseif ($isSecondary && $statusCode == 404) {
             $retry = true;
         }
+
         return $retry;
     }
 
@@ -192,7 +200,7 @@ class RetryMiddlewareFactory
      *
      * @return bool true if the request should be retried.
      */
-    protected static function appendBlobRetryDecider($statusCode, $isSecondary)
+    protected static function appendBlobRetryDecider($statusCode, $isSecondary): bool
     {
         //The retry logic is different for append blob.
         //First it will need to record the former status code if it is
@@ -213,11 +221,9 @@ class RetryMiddlewareFactory
      * @return callable a calculator that will return the interval
      *                  according to the number of retries.
      */
-    protected static function createLinearDelayCalculator($interval)
+    protected static function createLinearDelayCalculator($interval): callable
     {
-        return static function ($retries) use ($interval) {
-            return $retries * $interval;
-        };
+        return static fn($retries) => $retries * $interval;
     }
 
     /**
@@ -229,10 +235,8 @@ class RetryMiddlewareFactory
      * @return callable a calculator that will return the interval
      *                  according to the number of retries.
      */
-    protected static function createExponentialDelayCalculator($interval)
+    protected static function createExponentialDelayCalculator($interval): callable
     {
-        return static function ($retries) use ($interval) {
-            return $interval * ((int) 2 ** $retries);
-        };
+        return static fn($retries) => $interval * ((int) 2 ** $retries);
     }
 }
