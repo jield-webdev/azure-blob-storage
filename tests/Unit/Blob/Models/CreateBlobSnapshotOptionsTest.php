@@ -28,27 +28,27 @@ use AzureOSS\Storage\Blob\Models\CreateBlobSnapshotOptions;
  */
 class CreateBlobSnapshotOptionsTest extends \PHPUnit\Framework\TestCase
 {
-    public function testSetMetadata()
-    {
-        $createBlobSnapshotOptions = new CreateBlobSnapshotOptions();
-        $expected = ['key1' => 'value1', 'key2' => 'value2'];
-        $createBlobSnapshotOptions->setMetadata($expected);
+	public function testSetMetadata()
+	{
+		$createBlobSnapshotOptions = new CreateBlobSnapshotOptions();
+		$expected = ['key1' => 'value1', 'key2' => 'value2'];
+		$createBlobSnapshotOptions->setMetadata($expected);
 
-        self::assertEquals(
-            $expected,
-            $createBlobSnapshotOptions->getMetadata(),
-        );
-    }
+		self::assertEquals(
+			$expected,
+			$createBlobSnapshotOptions->getMetadata(),
+		);
+	}
 
-    public function testSetLeaseId()
-    {
-        $createBlobSnapshotOptions = new CreateBlobSnapshotOptions();
-        $expected = '123456789';
-        $createBlobSnapshotOptions->setLeaseId($expected);
+	public function testSetLeaseId()
+	{
+		$createBlobSnapshotOptions = new CreateBlobSnapshotOptions();
+		$expected = '123456789';
+		$createBlobSnapshotOptions->setLeaseId($expected);
 
-        self::assertEquals(
-            $expected,
-            $createBlobSnapshotOptions->getLeaseId(),
-        );
-    }
+		self::assertEquals(
+			$expected,
+			$createBlobSnapshotOptions->getLeaseId(),
+		);
+	}
 }

@@ -28,9 +28,9 @@ use AzureOSS\Storage\Blob\Models\BlobType;
  */
 class BlobTypeTest extends \PHPUnit\Framework\TestCase
 {
-    public function testBlobType()
-    {
-        self::assertEquals(BlobType::BLOCK_BLOB, 'BlockBlob');
-        self::assertEquals(BlobType::PAGE_BLOB, 'PageBlob');
-    }
+	public function testBlobType()
+	{
+		self::assertEquals(BlobType::BLOCK_BLOB, 'BlockBlob');
+		self::assertEquals(BlobType::PAGE_BLOB, 'PageBlob');
+	}
 }

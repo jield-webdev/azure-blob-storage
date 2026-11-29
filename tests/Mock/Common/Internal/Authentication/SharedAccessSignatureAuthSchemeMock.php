@@ -28,13 +28,8 @@ use AzureOSS\Storage\Common\Internal\Authentication\SharedAccessSignatureAuthSch
  */
 class SharedAccessSignatureAuthSchemeMock extends SharedAccessSignatureAuthScheme
 {
-    public function __construct($sasToken)
-    {
-        parent::__construct($sasToken);
-    }
-
-    public function getSasToken()
-    {
-        return $this->sasToken;
-    }
+	public function getSasToken(): string
+	{
+		return $this->sasToken;
+	}
 }

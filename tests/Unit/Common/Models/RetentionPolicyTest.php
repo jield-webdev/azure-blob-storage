@@ -30,110 +30,110 @@ use AzureOSS\Storage\Tests\Framework\TestResources;
  */
 class RetentionPolicyTest extends \PHPUnit\Framework\TestCase
 {
-    public function testCreate()
-    {
-        // Setup
-        $sample = TestResources::getServicePropertiesSample();
-        $expectedEnabled = Utilities::toBoolean($sample['Logging']['RetentionPolicy']['Enabled']);
-        $expectedDays = (int) ($sample['Logging']['RetentionPolicy']['Days']);
+	public function testCreate()
+	{
+		// Setup
+		$sample = TestResources::getServicePropertiesSample();
+		$expectedEnabled = Utilities::toBoolean($sample['Logging']['RetentionPolicy']['Enabled']);
+		$expectedDays = (int) $sample['Logging']['RetentionPolicy']['Days'];
 
-        // Test
-        $actual = RetentionPolicy::create($sample['Logging']['RetentionPolicy']);
+		// Test
+		$actual = RetentionPolicy::create($sample['Logging']['RetentionPolicy']);
 
-        // Assert
-        self::assertEquals($expectedEnabled, $actual->getEnabled());
-        self::assertEquals($expectedDays, $actual->getDays());
-    }
+		// Assert
+		self::assertEquals($expectedEnabled, $actual->getEnabled());
+		self::assertEquals($expectedDays, $actual->getDays());
+	}
 
-    public function testGetEnabled()
-    {
-        // Setup
-        $sample = TestResources::getServicePropertiesSample();
-        $retentionPolicy = new RetentionPolicy();
-        $expected = Utilities::toBoolean($sample['Logging']['RetentionPolicy']['Enabled']);
-        $retentionPolicy->setEnabled($expected);
+	public function testGetEnabled()
+	{
+		// Setup
+		$sample = TestResources::getServicePropertiesSample();
+		$retentionPolicy = new RetentionPolicy();
+		$expected = Utilities::toBoolean($sample['Logging']['RetentionPolicy']['Enabled']);
+		$retentionPolicy->setEnabled($expected);
 
-        // Test
-        $actual = $retentionPolicy->getEnabled();
+		// Test
+		$actual = $retentionPolicy->getEnabled();
 
-        // Assert
-        self::assertEquals($expected, $actual);
-    }
+		// Assert
+		self::assertEquals($expected, $actual);
+	}
 
-    public function testSetEnabled()
-    {
-        // Setup
-        $sample = TestResources::getServicePropertiesSample();
-        $retentionPolicy = new RetentionPolicy();
-        $expected = Utilities::toBoolean($sample['Logging']['RetentionPolicy']['Enabled']);
+	public function testSetEnabled()
+	{
+		// Setup
+		$sample = TestResources::getServicePropertiesSample();
+		$retentionPolicy = new RetentionPolicy();
+		$expected = Utilities::toBoolean($sample['Logging']['RetentionPolicy']['Enabled']);
 
-        // Test
-        $retentionPolicy->setEnabled($expected);
+		// Test
+		$retentionPolicy->setEnabled($expected);
 
-        // Assert
-        $actual = $retentionPolicy->getEnabled();
-        self::assertEquals($expected, $actual);
-    }
+		// Assert
+		$actual = $retentionPolicy->getEnabled();
+		self::assertEquals($expected, $actual);
+	}
 
-    public function testGetDays()
-    {
-        // Setup
-        $sample = TestResources::getServicePropertiesSample();
-        $retentionPolicy = new RetentionPolicy();
-        $expected = (int) ($sample['Logging']['RetentionPolicy']['Days']);
-        $retentionPolicy->setDays($expected);
+	public function testGetDays()
+	{
+		// Setup
+		$sample = TestResources::getServicePropertiesSample();
+		$retentionPolicy = new RetentionPolicy();
+		$expected = (int) $sample['Logging']['RetentionPolicy']['Days'];
+		$retentionPolicy->setDays($expected);
 
-        // Test
-        $actual = $retentionPolicy->getDays();
+		// Test
+		$actual = $retentionPolicy->getDays();
 
-        // Assert
-        self::assertEquals($expected, $actual);
-    }
+		// Assert
+		self::assertEquals($expected, $actual);
+	}
 
-    public function testSetDays()
-    {
-        // Setup
-        $sample = TestResources::getServicePropertiesSample();
-        $retentionPolicy = new RetentionPolicy();
-        $expected = (int) ($sample['Logging']['RetentionPolicy']['Days']);
+	public function testSetDays()
+	{
+		// Setup
+		$sample = TestResources::getServicePropertiesSample();
+		$retentionPolicy = new RetentionPolicy();
+		$expected = (int) $sample['Logging']['RetentionPolicy']['Days'];
 
-        // Test
-        $retentionPolicy->setDays($expected);
+		// Test
+		$retentionPolicy->setDays($expected);
 
-        // Assert
-        $actual = $retentionPolicy->getDays();
-        self::assertEquals($expected, $actual);
-    }
+		// Assert
+		$actual = $retentionPolicy->getDays();
+		self::assertEquals($expected, $actual);
+	}
 
-    public function testToArray()
-    {
-        // Setup
-        $sample = TestResources::getServicePropertiesSample();
-        $retentionPolicy = RetentionPolicy::create($sample['Logging']['RetentionPolicy']);
-        $expected = [
-            'Enabled' => $sample['Logging']['RetentionPolicy']['Enabled'],
-            'Days' => $sample['Logging']['RetentionPolicy']['Days'],
-        ];
+	public function testToArray()
+	{
+		// Setup
+		$sample = TestResources::getServicePropertiesSample();
+		$retentionPolicy = RetentionPolicy::create($sample['Logging']['RetentionPolicy']);
+		$expected = [
+			'Enabled' => $sample['Logging']['RetentionPolicy']['Enabled'],
+			'Days' => $sample['Logging']['RetentionPolicy']['Days'],
+		];
 
-        // Test
-        $actual = $retentionPolicy->toArray();
+		// Test
+		$actual = $retentionPolicy->toArray();
 
-        // Assert
-        self::assertEquals($expected, $actual);
-    }
+		// Assert
+		self::assertEquals($expected, $actual);
+	}
 
-    public function testToArrayWithoutDays()
-    {
-        // Setup
-        $sample = TestResources::getServicePropertiesSample();
-        $retentionPolicy = RetentionPolicy::create($sample['Logging']['RetentionPolicy']);
-        $expected = ['Enabled' => $sample['Logging']['RetentionPolicy']['Enabled']];
-        $retentionPolicy->setDays(null);
+	public function testToArrayWithoutDays()
+	{
+		// Setup
+		$sample = TestResources::getServicePropertiesSample();
+		$retentionPolicy = RetentionPolicy::create($sample['Logging']['RetentionPolicy']);
+		$expected = ['Enabled' => $sample['Logging']['RetentionPolicy']['Enabled']];
+		$retentionPolicy->setDays(null);
 
-        // Test
-        $actual = $retentionPolicy->toArray();
+		// Test
+		$actual = $retentionPolicy->toArray();
 
-        // Assert
-        self::assertEquals($expected, $actual);
-    }
+		// Assert
+		self::assertEquals($expected, $actual);
+	}
 }

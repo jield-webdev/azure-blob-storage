@@ -29,111 +29,111 @@ use AzureOSS\Storage\Tests\Framework\TestResources;
  */
 class ListBlobBlocksOptionsTest extends \PHPUnit\Framework\TestCase
 {
-    public function testSetSnapshot()
-    {
-        // Setup
-        $blob = new ListBlobBlocksOptions();
-        $expected = TestResources::QUEUE1_NAME;
+	public function testSetSnapshot()
+	{
+		// Setup
+		$blob = new ListBlobBlocksOptions();
+		$expected = TestResources::QUEUE1_NAME;
 
-        // Test
-        $blob->setSnapshot($expected);
+		// Test
+		$blob->setSnapshot($expected);
 
-        // Assert
-        self::assertEquals($expected, $blob->getSnapshot());
-    }
+		// Assert
+		self::assertEquals($expected, $blob->getSnapshot());
+	}
 
-    public function testGetSnapshot()
-    {
-        // Setup
-        $blob = new ListBlobBlocksOptions();
-        $expected = TestResources::QUEUE_URI;
-        $blob->setSnapshot($expected);
+	public function testGetSnapshot()
+	{
+		// Setup
+		$blob = new ListBlobBlocksOptions();
+		$expected = TestResources::QUEUE_URI;
+		$blob->setSnapshot($expected);
 
-        // Test
-        $actual = $blob->getSnapshot();
+		// Test
+		$actual = $blob->getSnapshot();
 
-        // Assert
-        self::assertEquals($expected, $actual);
-    }
+		// Assert
+		self::assertEquals($expected, $actual);
+	}
 
-    public function testSetLeaseId()
-    {
-        // Setup
-        $expected = '0x8CAFB82EFF70C46';
-        $options = new ListBlobBlocksOptions();
-        $options->setLeaseId($expected);
+	public function testSetLeaseId()
+	{
+		// Setup
+		$expected = '0x8CAFB82EFF70C46';
+		$options = new ListBlobBlocksOptions();
+		$options->setLeaseId($expected);
 
-        // Test
-        $options->setLeaseId($expected);
+		// Test
+		$options->setLeaseId($expected);
 
-        // Assert
-        self::assertEquals($expected, $options->getLeaseId());
-    }
+		// Assert
+		self::assertEquals($expected, $options->getLeaseId());
+	}
 
-    public function testSetIncludeUncommittedBlobs()
-    {
-        // Setup
-        $options = new ListBlobBlocksOptions();
-        $expected = true;
+	public function testSetIncludeUncommittedBlobs()
+	{
+		// Setup
+		$options = new ListBlobBlocksOptions();
+		$expected = true;
 
-        // Test
-        $options->setIncludeUncommittedBlobs($expected);
+		// Test
+		$options->setIncludeUncommittedBlobs($expected);
 
-        // Assert
-        self::assertEquals($expected, $options->getIncludeUncommittedBlobs());
-    }
+		// Assert
+		self::assertEquals($expected, $options->getIncludeUncommittedBlobs());
+	}
 
-    public function testGetIncludeUncommittedBlobs()
-    {
-        // Setup
-        $options = new ListBlobBlocksOptions();
-        $expected = true;
-        $options->setIncludeUncommittedBlobs($expected);
+	public function testGetIncludeUncommittedBlobs()
+	{
+		// Setup
+		$options = new ListBlobBlocksOptions();
+		$expected = true;
+		$options->setIncludeUncommittedBlobs($expected);
 
-        // Test
-        $actual = $options->getIncludeUncommittedBlobs();
+		// Test
+		$actual = $options->getIncludeUncommittedBlobs();
 
-        // Assert
-        self::assertEquals($expected, $actual);
-    }
+		// Assert
+		self::assertEquals($expected, $actual);
+	}
 
-    public function testSetIncludeCommittedBlobs()
-    {
-        // Setup
-        $options = new ListBlobBlocksOptions();
-        $expected = true;
+	public function testSetIncludeCommittedBlobs()
+	{
+		// Setup
+		$options = new ListBlobBlocksOptions();
+		$expected = true;
 
-        // Test
-        $options->setIncludeCommittedBlobs($expected);
+		// Test
+		$options->setIncludeCommittedBlobs($expected);
 
-        // Assert
-        self::assertEquals($expected, $options->getIncludeCommittedBlobs());
-    }
+		// Assert
+		self::assertEquals($expected, $options->getIncludeCommittedBlobs());
+	}
 
-    public function testGetIncludeCommittedBlobs()
-    {
-        // Setup
-        $options = new ListBlobBlocksOptions();
-        $expected = true;
-        $options->setIncludeCommittedBlobs($expected);
+	public function testGetIncludeCommittedBlobs()
+	{
+		// Setup
+		$options = new ListBlobBlocksOptions();
+		$expected = true;
+		$options->setIncludeCommittedBlobs($expected);
 
-        // Test
-        $actual = $options->getIncludeCommittedBlobs();
+		// Test
+		$actual = $options->getIncludeCommittedBlobs();
 
-        // Assert
-        self::assertEquals($expected, $actual);
-    }
+		// Assert
+		self::assertEquals($expected, $actual);
+	}
 
-    public function testGetBlockListType()
-    {
-        // Setup
-        $options = new ListBlobBlocksOptions();
-        $expected = 'all';
+	public function testGetBlockListType()
+	{
+		// Setup
+		$options = new ListBlobBlocksOptions();
+		$expected = 'all';
 
-        // Test
-        $actual = $options->getBlockListType();
+		// Test
+		$actual = $options->getBlockListType();
 
-        // Assert
-        self::assertEquals($expected, $actual);
-    }
+		// Assert
+		self::assertEquals($expected, $actual);
+	}
 }

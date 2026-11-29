@@ -30,138 +30,138 @@ use AzureOSS\Storage\Tests\Framework\TestResources;
  */
 class BlobTest extends \PHPUnit\Framework\TestCase
 {
-    public function testSetName()
-    {
-        // Setup
-        $blob = new Blob();
-        $expected = TestResources::QUEUE1_NAME;
+	public function testSetName()
+	{
+		// Setup
+		$blob = new Blob();
+		$expected = TestResources::QUEUE1_NAME;
 
-        // Test
-        $blob->setName($expected);
+		// Test
+		$blob->setName($expected);
 
-        // Assert
-        self::assertEquals($expected, $blob->getName());
-    }
+		// Assert
+		self::assertEquals($expected, $blob->getName());
+	}
 
-    public function testGetName()
-    {
-        // Setup
-        $blob = new Blob();
-        $expected = TestResources::QUEUE1_NAME;
-        $blob->setName($expected);
+	public function testGetName()
+	{
+		// Setup
+		$blob = new Blob();
+		$expected = TestResources::QUEUE1_NAME;
+		$blob->setName($expected);
 
-        // Test
-        $actual = $blob->getName();
+		// Test
+		$actual = $blob->getName();
 
-        // Assert
-        self::assertEquals($expected, $actual);
-    }
+		// Assert
+		self::assertEquals($expected, $actual);
+	}
 
-    public function testSetUrl()
-    {
-        // Setup
-        $blob = new Blob();
-        $expected = TestResources::QUEUE1_NAME;
+	public function testSetUrl()
+	{
+		// Setup
+		$blob = new Blob();
+		$expected = TestResources::QUEUE1_NAME;
 
-        // Test
-        $blob->setUrl($expected);
+		// Test
+		$blob->setUrl($expected);
 
-        // Assert
-        self::assertEquals($expected, $blob->getUrl());
-    }
+		// Assert
+		self::assertEquals($expected, $blob->getUrl());
+	}
 
-    public function testGetUrl()
-    {
-        // Setup
-        $blob = new Blob();
-        $expected = TestResources::QUEUE_URI;
-        $blob->setUrl($expected);
+	public function testGetUrl()
+	{
+		// Setup
+		$blob = new Blob();
+		$expected = TestResources::QUEUE_URI;
+		$blob->setUrl($expected);
 
-        // Test
-        $actual = $blob->getUrl();
+		// Test
+		$actual = $blob->getUrl();
 
-        // Assert
-        self::assertEquals($expected, $actual);
-    }
+		// Assert
+		self::assertEquals($expected, $actual);
+	}
 
-    public function testSetSnapshot()
-    {
-        // Setup
-        $blob = new Blob();
-        $expected = TestResources::QUEUE1_NAME;
+	public function testSetSnapshot()
+	{
+		// Setup
+		$blob = new Blob();
+		$expected = TestResources::QUEUE1_NAME;
 
-        // Test
-        $blob->setSnapshot($expected);
+		// Test
+		$blob->setSnapshot($expected);
 
-        // Assert
-        self::assertEquals($expected, $blob->getSnapshot());
-    }
+		// Assert
+		self::assertEquals($expected, $blob->getSnapshot());
+	}
 
-    public function testGetSnapshot()
-    {
-        // Setup
-        $blob = new Blob();
-        $expected = TestResources::QUEUE_URI;
-        $blob->setSnapshot($expected);
+	public function testGetSnapshot()
+	{
+		// Setup
+		$blob = new Blob();
+		$expected = TestResources::QUEUE_URI;
+		$blob->setSnapshot($expected);
 
-        // Test
-        $actual = $blob->getSnapshot();
+		// Test
+		$actual = $blob->getSnapshot();
 
-        // Assert
-        self::assertEquals($expected, $actual);
-    }
+		// Assert
+		self::assertEquals($expected, $actual);
+	}
 
-    public function testSetMetadata()
-    {
-        // Setup
-        $blob = new Blob();
-        $expected = ['key1' => 'value1', 'key2' => 'value2'];
+	public function testSetMetadata()
+	{
+		// Setup
+		$blob = new Blob();
+		$expected = ['key1' => 'value1', 'key2' => 'value2'];
 
-        // Test
-        $blob->setMetadata($expected);
+		// Test
+		$blob->setMetadata($expected);
 
-        // Assert
-        self::assertEquals($expected, $blob->getMetadata());
-    }
+		// Assert
+		self::assertEquals($expected, $blob->getMetadata());
+	}
 
-    public function testGetMetadata()
-    {
-        // Setup
-        $blob = new Blob();
-        $expected = ['key1' => 'value1', 'key2' => 'value2'];
-        $blob->setMetadata($expected);
+	public function testGetMetadata()
+	{
+		// Setup
+		$blob = new Blob();
+		$expected = ['key1' => 'value1', 'key2' => 'value2'];
+		$blob->setMetadata($expected);
 
-        // Test
-        $actual = $blob->getMetadata();
+		// Test
+		$actual = $blob->getMetadata();
 
-        // Assert
-        self::assertEquals($expected, $actual);
-    }
+		// Assert
+		self::assertEquals($expected, $actual);
+	}
 
-    public function testSetProperties()
-    {
-        // Setup
-        $blob = new Blob();
-        $expected = new BlobProperties();
+	public function testSetProperties()
+	{
+		// Setup
+		$blob = new Blob();
+		$expected = new BlobProperties();
 
-        // Test
-        $blob->setProperties($expected);
+		// Test
+		$blob->setProperties($expected);
 
-        // Assert
-        self::assertEquals($expected, $blob->getProperties());
-    }
+		// Assert
+		self::assertEquals($expected, $blob->getProperties());
+	}
 
-    public function testGetProperties()
-    {
-        // Setup
-        $blob = new Blob();
-        $expected = new BlobProperties();
-        $blob->setProperties($expected);
+	public function testGetProperties()
+	{
+		// Setup
+		$blob = new Blob();
+		$expected = new BlobProperties();
+		$blob->setProperties($expected);
 
-        // Test
-        $actual = $blob->getProperties();
+		// Test
+		$actual = $blob->getProperties();
 
-        // Assert
-        self::assertEquals($expected, $actual);
-    }
+		// Assert
+		self::assertEquals($expected, $actual);
+	}
 }

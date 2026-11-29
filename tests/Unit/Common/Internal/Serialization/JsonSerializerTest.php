@@ -30,100 +30,100 @@ use AzureOSS\Storage\Tests\Framework\TestResources;
  */
 class JsonSerializerTest extends \PHPUnit\Framework\TestCase
 {
-    public function testObjectSerialize()
-    {
-        // Setup
-        $testData = TestResources::getSimpleJson();
-        $rootName = 'testRoot';
-        $expected = "{\"{$rootName}\":{$testData['jsonObject']}}";
+	public function testObjectSerialize()
+	{
+		// Setup
+		$testData = TestResources::getSimpleJson();
+		$rootName = 'testRoot';
+		$expected = "{\"{$rootName}\":{$testData['jsonObject']}}";
 
-        // Test
-        $actual = JsonSerializer::objectSerialize($testData['dataObject'], $rootName);
+		// Test
+		$actual = JsonSerializer::objectSerialize($testData['dataObject'], $rootName);
 
-        // Assert
-        self::assertEquals($expected, $actual);
-    }
+		// Assert
+		self::assertEquals($expected, $actual);
+	}
 
-    public function testUnserializeArray()
-    {
-        // Setup
-        $jsonSerializer = new JsonSerializer();
-        $testData = TestResources::getSimpleJson();
-        $expected = $testData['dataArray'];
+	public function testUnserializeArray()
+	{
+		// Setup
+		$jsonSerializer = new JsonSerializer();
+		$testData = TestResources::getSimpleJson();
+		$expected = $testData['dataArray'];
 
-        // Test
-        $actual = $jsonSerializer->unserialize($testData['jsonArray']);
+		// Test
+		$actual = $jsonSerializer->unserialize($testData['jsonArray']);
 
-        // Assert
-        self::assertEquals($expected, $actual);
-    }
+		// Assert
+		self::assertEquals($expected, $actual);
+	}
 
-    public function testUnserializeObject()
-    {
-        // Setup
-        $jsonSerializer = new JsonSerializer();
-        $testData = TestResources::getSimpleJson();
-        $expected = $testData['dataObject'];
+	public function testUnserializeObject()
+	{
+		// Setup
+		$jsonSerializer = new JsonSerializer();
+		$testData = TestResources::getSimpleJson();
+		$expected = $testData['dataObject'];
 
-        // Test
-        $actual = $jsonSerializer->unserialize($testData['jsonObject']);
+		// Test
+		$actual = $jsonSerializer->unserialize($testData['jsonObject']);
 
-        // Assert
-        self::assertEquals($expected, $actual);
-    }
+		// Assert
+		self::assertEquals($expected, $actual);
+	}
 
-    public function testUnserializeEmptyString()
-    {
-        // Setup
-        $jsonSerializer = new JsonSerializer();
-        $testData = '';
-        $expected = null;
+	public function testUnserializeEmptyString()
+	{
+		// Setup
+		$jsonSerializer = new JsonSerializer();
+		$testData = '';
+		$expected = null;
 
-        // Test
-        $actual = $jsonSerializer->unserialize($testData);
+		// Test
+		$actual = $jsonSerializer->unserialize($testData);
 
-        // Assert
-        self::assertEquals($expected, $actual);
-    }
+		// Assert
+		self::assertEquals($expected, $actual);
+	}
 
-    public function testUnserializeInvalidString()
-    {
-        // Setup
-        $jsonSerializer = new JsonSerializer();
-        $testData = '{]{{test]';
-        $expected = null;
+	public function testUnserializeInvalidString()
+	{
+		// Setup
+		$jsonSerializer = new JsonSerializer();
+		$testData = '{]{{test]';
+		$expected = null;
 
-        // Test
-        $actual = $jsonSerializer->unserialize($testData);
+		// Test
+		$actual = $jsonSerializer->unserialize($testData);
 
-        // Assert
-        self::assertEquals($expected, $actual);
-    }
+		// Assert
+		self::assertEquals($expected, $actual);
+	}
 
-    public function testSerialize()
-    {
-        // Setup
-        $jsonSerializer = new JsonSerializer();
-        $testData = TestResources::getSimpleJson();
-        $expected = $testData['jsonArray'];
+	public function testSerialize()
+	{
+		// Setup
+		$jsonSerializer = new JsonSerializer();
+		$testData = TestResources::getSimpleJson();
+		$expected = $testData['jsonArray'];
 
-        // Test
-        $actual = $jsonSerializer->serialize($testData['dataArray']);
+		// Test
+		$actual = $jsonSerializer->serialize($testData['dataArray']);
 
-        // Assert
-        self::assertEquals($expected, $actual);
-    }
+		// Assert
+		self::assertEquals($expected, $actual);
+	}
 
-    public function testSerializeNull()
-    {
-        // Setup
-        $jsonSerializer = new JsonSerializer();
-        $testData = null;
-        $expected = '';
-        $this->expectException('AzureOSS\Storage\Common\Exceptions\InvalidArgumentTypeException');
-        $this->expectExceptionMessage(sprintf(Resources::INVALID_PARAM_MSG, 'array', 'array'));
+	public function testSerializeNull()
+	{
+		// Setup
+		$jsonSerializer = new JsonSerializer();
+		$testData = null;
+		$expected = '';
+		$this->expectException('AzureOSS\Storage\Common\Exceptions\InvalidArgumentTypeException');
+		$this->expectExceptionMessage(sprintf(Resources::INVALID_PARAM_MSG, 'array', 'array'));
 
-        // Test
-        $actual = $jsonSerializer->serialize($testData);
-    }
+		// Test
+		$actual = $jsonSerializer->serialize($testData);
+	}
 }

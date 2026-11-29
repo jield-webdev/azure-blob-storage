@@ -4,667 +4,659 @@ namespace AzureOSS\Storage\Common\Internal;
 
 class StorageServiceSettings extends ServiceSettings
 {
+	private static $devStoreAccount;
+
+	private static $useDevelopmentStorageSetting;
 
-
-
-
-
-
-
-
-
-
-    private static $devStoreAccount;
-
-    private static $useDevelopmentStorageSetting;
-
-    private static $developmentStorageProxyUriSetting;
-
-    private static $defaultEndpointsProtocolSetting;
-
-    private static $accountNameSetting;
-
-    private static $accountKeySetting;
-
-    private static $sasTokenSetting;
-
-    private static $blobEndpointSetting;
-
-    private static $queueEndpointSetting;
-
-    private static $tableEndpointSetting;
-
-    private static $fileEndpointSetting;
-
-    private static $endpointSuffixSetting;
-
-    /**
-     * If initialized or not
-     *
-     * @internal
-     */
-    protected static bool $isInitialized = false;
-
-    /**
-     * Valid setting keys
-     *
-     * @internal
-     */
-    protected static array $validSettingKeys = [];
-
-    /**
-     * Initializes static members of the class.
-     */
-    protected static function init(): void
-    {
-        self::$useDevelopmentStorageSetting = self::setting(
-            Resources::USE_DEVELOPMENT_STORAGE_NAME,
-            'true',
-        );
-
-        self::$developmentStorageProxyUriSetting = self::settingWithFunc(
-            Resources::DEVELOPMENT_STORAGE_PROXY_URI_NAME,
-            Validate::getIsValidUri(),
-        );
-
-        self::$defaultEndpointsProtocolSetting = self::setting(
-            Resources::DEFAULT_ENDPOINTS_PROTOCOL_NAME,
-            'http',
-            'https',
-        );
-
-        self::$accountNameSetting = self::setting(Resources::ACCOUNT_NAME_NAME);
-
-        self::$accountKeySetting = self::settingWithFunc(
-            Resources::ACCOUNT_KEY_NAME,
-            // base64_decode will return false if the $key is not in base64 format.
-            static function ($key) {
-                $isValidBase64String = base64_decode($key, true);
-                if ($isValidBase64String) {
-                    return true;
-                }
-
-                throw new \RuntimeException(
-                    sprintf(Resources::INVALID_ACCOUNT_KEY_FORMAT, $key),
-                );
-            },
-        );
-
-        self::$sasTokenSetting = self::setting(Resources::SAS_TOKEN_NAME);
-
-        self::$blobEndpointSetting = self::settingWithFunc(
-            Resources::BLOB_ENDPOINT_NAME,
-            Validate::getIsValidUri(),
-        );
-
-        self::$queueEndpointSetting = self::settingWithFunc(
-            Resources::QUEUE_ENDPOINT_NAME,
-            Validate::getIsValidUri(),
-        );
-
-        self::$tableEndpointSetting = self::settingWithFunc(
-            Resources::TABLE_ENDPOINT_NAME,
-            Validate::getIsValidUri(),
-        );
-
-        self::$fileEndpointSetting = self::settingWithFunc(
-            Resources::FILE_ENDPOINT_NAME,
-            Validate::getIsValidUri(),
-        );
-
-        self::$endpointSuffixSetting = self::settingWithFunc(
-            Resources::ENDPOINT_SUFFIX_NAME,
-            Validate::getIsValidHostname(),
-        );
-
-        self::$validSettingKeys[] = Resources::USE_DEVELOPMENT_STORAGE_NAME;
-        self::$validSettingKeys[] = Resources::DEVELOPMENT_STORAGE_PROXY_URI_NAME;
-        self::$validSettingKeys[] = Resources::DEFAULT_ENDPOINTS_PROTOCOL_NAME;
-        self::$validSettingKeys[] = Resources::ACCOUNT_NAME_NAME;
-        self::$validSettingKeys[] = Resources::ACCOUNT_KEY_NAME;
-        self::$validSettingKeys[] = Resources::SAS_TOKEN_NAME;
-        self::$validSettingKeys[] = Resources::BLOB_ENDPOINT_NAME;
-        self::$validSettingKeys[] = Resources::QUEUE_ENDPOINT_NAME;
-        self::$validSettingKeys[] = Resources::TABLE_ENDPOINT_NAME;
-        self::$validSettingKeys[] = Resources::FILE_ENDPOINT_NAME;
-        self::$validSettingKeys[] = Resources::ENDPOINT_SUFFIX_NAME;
-    }
-
-    /**
-     * Creates new storage service settings instance.
-     *
-     * @param string $name                      The storage service name.
-     * @param string $key                       The storage service key.
-     * @param string $blobEndpointUri           The storage service blob
-     *                                          endpoint.
-     * @param string $queueEndpointUri          The storage service queue
-     *                                          endpoint.
-     * @param string $tableEndpointUri          The storage service table
-     *                                          endpoint.
-     * @param string $fileEndpointUri           The storage service file
-     *                                          endpoint.
-     * @param string $blobSecondaryEndpointUri  The storage service secondary
-     *                                          blob endpoint.
-     * @param string $queueSecondaryEndpointUri The storage service secondary
-     *                                          queue endpoint.
-     * @param string $tableSecondaryEndpointUri The storage service secondary
-     *                                          table endpoint.
-     * @param string $fileSecondaryEndpointUri  The storage service secondary
-     *                                          file endpoint.
-     * @param string $sas                       The storage service SAS token.
-     */
-    public function __construct(private $name, private $key, private $blobEndpointUri, private $queueEndpointUri, private $tableEndpointUri, private $fileEndpointUri, private $blobSecondaryEndpointUri = null, private $queueSecondaryEndpointUri = null, private $tableSecondaryEndpointUri = null, private $fileSecondaryEndpointUri = null, private $sas = null)
-    {
-    }
-
-    /**
-     * Returns a StorageServiceSettings with development storage credentials using
-     * the specified proxy Uri.
-     *
-     * @param string $proxyUri The proxy endpoint to use.
-     *
-     * @return StorageServiceSettings
-     */
-    private static function getDevelopmentStorageAccount($proxyUri): StorageServiceSettings
-    {
-        if (null === $proxyUri) {
-            return self::developmentStorageAccount();
-        }
-
-        $scheme = parse_url($proxyUri, PHP_URL_SCHEME);
-        $host = parse_url($proxyUri, PHP_URL_HOST);
-        $prefix = $scheme . '://' . $host;
-
-        return new StorageServiceSettings(
-            Resources::DEV_STORE_NAME,
-            Resources::DEV_STORE_KEY,
-            $prefix . ':10000/devstoreaccount1/',
-            $prefix . ':10001/devstoreaccount1/',
-            $prefix . ':10002/devstoreaccount1/',
-            null,
-        );
-    }
-
-    /**
-     * Gets a StorageServiceSettings object that references the development storage
-     * account.
-     *
-     * @return StorageServiceSettings
-     */
-    public static function developmentStorageAccount(): StorageServiceSettings
-    {
-        if (null === self::$devStoreAccount) {
-            self::$devStoreAccount = self::getDevelopmentStorageAccount(
-                Resources::DEV_STORE_URI,
-            );
-        }
-
-        return self::$devStoreAccount;
-    }
-
-    /**
-     * Gets the default service endpoint using the specified protocol and account
-     * name.
-     *
-     * @param string $scheme      The scheme of the service end point.
-     * @param string $accountName The account name of the service.
-     * @param string $dnsPrefix   The service DNS prefix.
-     * @param string $dnsSuffix   The service DNS suffix.
-     * @param bool   $isSecondary If generating secondary endpoint.
-     *
-     * @return string
-     */
-    private static function getServiceEndpoint(
-        $scheme,
-        $accountName,
-        $dnsPrefix,
-        $dnsSuffix = null,
-        $isSecondary = false,
-    ): string
-    {
-        if ($isSecondary) {
-            $accountName .= Resources::SECONDARY_STRING;
-        }
-
-        if ($dnsSuffix === null) {
-            $dnsSuffix = Resources::DEFAULT_ENDPOINT_SUFFIX;
-        }
-
-        return sprintf(
-            Resources::SERVICE_URI_FORMAT,
-            $scheme,
-            $accountName,
-            $dnsPrefix . $dnsSuffix,
-        );
-    }
-
-    /**
-     * Creates StorageServiceSettings object given endpoints uri.
-     *
-     * @param array  $settings                  The service settings.
-     * @param string $blobEndpointUri           The blob endpoint uri.
-     * @param string $queueEndpointUri          The queue endpoint uri.
-     * @param string $tableEndpointUri          The table endpoint uri.
-     * @param string $fileEndpointUri           The file endpoint uri.
-     * @param string $blobSecondaryEndpointUri  The blob secondary endpoint uri.
-     * @param string $queueSecondaryEndpointUri The queue secondary endpoint uri.
-     * @param string $tableSecondaryEndpointUri The table secondary endpoint uri.
-     * @param string $fileSecondaryEndpointUri  The file secondary endpoint uri.
-     *
-     * @return StorageServiceSettings
-     */
-    private static function createStorageServiceSettings(
-        array $settings,
-        $blobEndpointUri = null,
-        $queueEndpointUri = null,
-        $tableEndpointUri = null,
-        $fileEndpointUri = null,
-        $blobSecondaryEndpointUri = null,
-        $queueSecondaryEndpointUri = null,
-        $tableSecondaryEndpointUri = null,
-        $fileSecondaryEndpointUri = null,
-    ): StorageServiceSettings
-    {
-        $blobEndpointUri = Utilities::tryGetValueInsensitive(
-            Resources::BLOB_ENDPOINT_NAME,
-            $settings,
-            $blobEndpointUri,
-        );
-        $queueEndpointUri = Utilities::tryGetValueInsensitive(
-            Resources::QUEUE_ENDPOINT_NAME,
-            $settings,
-            $queueEndpointUri,
-        );
-        $tableEndpointUri = Utilities::tryGetValueInsensitive(
-            Resources::TABLE_ENDPOINT_NAME,
-            $settings,
-            $tableEndpointUri,
-        );
-        $fileEndpointUri = Utilities::tryGetValueInsensitive(
-            Resources::FILE_ENDPOINT_NAME,
-            $settings,
-            $fileEndpointUri,
-        );
-        $accountName = Utilities::tryGetValueInsensitive(
-            Resources::ACCOUNT_NAME_NAME,
-            $settings,
-        );
-        $accountKey = Utilities::tryGetValueInsensitive(
-            Resources::ACCOUNT_KEY_NAME,
-            $settings,
-        );
-        $sasToken = Utilities::tryGetValueInsensitive(
-            Resources::SAS_TOKEN_NAME,
-            $settings,
-        );
-
-        return new StorageServiceSettings(
-            $accountName,
-            $accountKey,
-            $blobEndpointUri,
-            $queueEndpointUri,
-            $tableEndpointUri,
-            $fileEndpointUri,
-            $blobSecondaryEndpointUri,
-            $queueSecondaryEndpointUri,
-            $tableSecondaryEndpointUri,
-            $fileSecondaryEndpointUri,
-            $sasToken,
-        );
-    }
-
-    /**
-     * Creates a StorageServiceSettings object from the given connection string.
-     *
-     * @param string $connectionString The storage settings connection string.
-     *
-     * @return StorageServiceSettings
-     */
-    public static function createFromConnectionString($connectionString): ?StorageServiceSettings
-    {
-        $tokenizedSettings = self::parseAndValidateKeys($connectionString);
-
-        // Devstore case
-        $matchedSpecs = self::matchedSpecification(
-            $tokenizedSettings,
-            self::allRequired(self::$useDevelopmentStorageSetting),
-            self::optional(self::$developmentStorageProxyUriSetting),
-        );
-        if ($matchedSpecs) {
-            $proxyUri = Utilities::tryGetValueInsensitive(
-                Resources::DEVELOPMENT_STORAGE_PROXY_URI_NAME,
-                $tokenizedSettings,
-            );
-
-            return self::getDevelopmentStorageAccount($proxyUri);
-        }
-
-        // Automatic case
-        $matchedSpecs = self::matchedSpecification(
-            $tokenizedSettings,
-            self::allRequired(
-                self::$defaultEndpointsProtocolSetting,
-                self::$accountNameSetting,
-                self::$accountKeySetting,
-            ),
-            self::optional(
-                self::$blobEndpointSetting,
-                self::$queueEndpointSetting,
-                self::$tableEndpointSetting,
-                self::$fileEndpointSetting,
-                self::$endpointSuffixSetting,
-            ),
-        );
-        if ($matchedSpecs) {
-            $scheme = Utilities::tryGetValueInsensitive(
-                Resources::DEFAULT_ENDPOINTS_PROTOCOL_NAME,
-                $tokenizedSettings,
-            );
-            $accountName = Utilities::tryGetValueInsensitive(
-                Resources::ACCOUNT_NAME_NAME,
-                $tokenizedSettings,
-            );
-            $endpointSuffix = Utilities::tryGetValueInsensitive(
-                Resources::ENDPOINT_SUFFIX_NAME,
-                $tokenizedSettings,
-            );
-            return self::createStorageServiceSettings(
-                $tokenizedSettings,
-                self::getServiceEndpoint(
-                    $scheme,
-                    $accountName,
-                    Resources::BLOB_DNS_PREFIX,
-                    $endpointSuffix,
-                ),
-                self::getServiceEndpoint(
-                    $scheme,
-                    $accountName,
-                    Resources::QUEUE_DNS_PREFIX,
-                    $endpointSuffix,
-                ),
-                self::getServiceEndpoint(
-                    $scheme,
-                    $accountName,
-                    Resources::TABLE_DNS_PREFIX,
-                    $endpointSuffix,
-                ),
-                self::getServiceEndpoint(
-                    $scheme,
-                    $accountName,
-                    Resources::FILE_DNS_PREFIX,
-                    $endpointSuffix,
-                ),
-                self::getServiceEndpoint(
-                    $scheme,
-                    $accountName,
-                    Resources::BLOB_DNS_PREFIX,
-                    $endpointSuffix,
-                    true,
-                ),
-                self::getServiceEndpoint(
-                    $scheme,
-                    $accountName,
-                    Resources::QUEUE_DNS_PREFIX,
-                    $endpointSuffix,
-                    true,
-                ),
-                self::getServiceEndpoint(
-                    $scheme,
-                    $accountName,
-                    Resources::TABLE_DNS_PREFIX,
-                    $endpointSuffix,
-                    true,
-                ),
-                self::getServiceEndpoint(
-                    $scheme,
-                    $accountName,
-                    Resources::FILE_DNS_PREFIX,
-                    $endpointSuffix,
-                    true,
-                ),
-            );
-        }
-
-        // Explicit case for AccountName/AccountKey combination
-        $matchedSpecs = self::matchedSpecification(
-            $tokenizedSettings,
-            self::atLeastOne(
-                self::$blobEndpointSetting,
-                self::$queueEndpointSetting,
-                self::$tableEndpointSetting,
-                self::$fileEndpointSetting,
-            ),
-            self::allRequired(
-                self::$accountNameSetting,
-                self::$accountKeySetting,
-            ),
-        );
-        if ($matchedSpecs) {
-            return self::createStorageServiceSettings($tokenizedSettings);
-        }
-
-        // Explicit case for SAS token
-        $matchedSpecs = self::matchedSpecification(
-            $tokenizedSettings,
-            self::atLeastOne(
-                self::$blobEndpointSetting,
-                self::$queueEndpointSetting,
-                self::$tableEndpointSetting,
-                self::$fileEndpointSetting,
-            ),
-            self::allRequired(
-                self::$sasTokenSetting,
-            ),
-        );
-        if ($matchedSpecs) {
-            return self::createStorageServiceSettings($tokenizedSettings);
-        }
-
-        self::noMatch($connectionString);
-        return null;
-    }
-
-    /**
-     * Creates a StorageServiceSettings object from the given connection string.
-     * Note this is only for AAD connection string, it should at least contain
-     * the account name.
-     *
-     * @param string $connectionString The storage settings connection string.
-     *
-     * @return StorageServiceSettings
-     */
-    public static function createFromConnectionStringForTokenCredential($connectionString): StorageServiceSettings
-    {
-        // Explicit case for AAD token, Connection string could only have account
-        // name.
-        $tokenizedSettings = self::parseAndValidateKeys($connectionString);
-
-        $scheme = Utilities::tryGetValueInsensitive(
-            Resources::DEFAULT_ENDPOINTS_PROTOCOL_NAME,
-            $tokenizedSettings,
-        );
-        $accountName = Utilities::tryGetValueInsensitive(
-            Resources::ACCOUNT_NAME_NAME,
-            $tokenizedSettings,
-        );
-        $endpointSuffix = Utilities::tryGetValueInsensitive(
-            Resources::ENDPOINT_SUFFIX_NAME,
-            $tokenizedSettings,
-        );
-        return self::createStorageServiceSettings(
-            $tokenizedSettings,
-            self::getServiceEndpoint(
-                $scheme,
-                $accountName,
-                Resources::BLOB_DNS_PREFIX,
-                $endpointSuffix,
-            ),
-            self::getServiceEndpoint(
-                $scheme,
-                $accountName,
-                Resources::QUEUE_DNS_PREFIX,
-                $endpointSuffix,
-            ),
-            self::getServiceEndpoint(
-                $scheme,
-                $accountName,
-                Resources::TABLE_DNS_PREFIX,
-                $endpointSuffix,
-            ),
-            self::getServiceEndpoint(
-                $scheme,
-                $accountName,
-                Resources::FILE_DNS_PREFIX,
-                $endpointSuffix,
-            ),
-            self::getServiceEndpoint(
-                $scheme,
-                $accountName,
-                Resources::BLOB_DNS_PREFIX,
-                $endpointSuffix,
-                true,
-            ),
-            self::getServiceEndpoint(
-                $scheme,
-                $accountName,
-                Resources::QUEUE_DNS_PREFIX,
-                $endpointSuffix,
-                true,
-            ),
-            self::getServiceEndpoint(
-                $scheme,
-                $accountName,
-                Resources::TABLE_DNS_PREFIX,
-                $endpointSuffix,
-                true,
-            ),
-            self::getServiceEndpoint(
-                $scheme,
-                $accountName,
-                Resources::FILE_DNS_PREFIX,
-                $endpointSuffix,
-                true,
-            ),
-        );
-    }
-
-    /**
-     * Gets storage service name.
-     *
-     * @return string
-     */
-    public function getName(): string
-    {
-        return $this->name;
-    }
-
-    /**
-     * Gets storage service key.
-     *
-     * @return string
-     */
-    public function getKey(): string
-    {
-        return $this->key;
-    }
-
-    /**
-     * Checks if there is a SAS token.
-     *
-     * @return bool
-     */
-    public function hasSasToken(): bool
-    {
-        return !empty($this->sas);
-    }
-
-    /**
-     * Gets storage service SAS token.
-     *
-     * @return string
-     */
-    public function getSasToken(): ?string
-    {
-        return $this->sas;
-    }
-
-    /**
-     * Gets storage service blob endpoint uri.
-     *
-     * @return string
-     */
-    public function getBlobEndpointUri(): string
-    {
-        return $this->blobEndpointUri;
-    }
-
-    /**
-     * Gets storage service queue endpoint uri.
-     *
-     * @return string
-     */
-    public function getQueueEndpointUri(): string
-    {
-        return $this->queueEndpointUri;
-    }
-
-    /**
-     * Gets storage service table endpoint uri.
-     *
-     * @return string
-     */
-    public function getTableEndpointUri(): string
-    {
-        return $this->tableEndpointUri;
-    }
-
-    /**
-     * Gets storage service file endpoint uri.
-     *
-     * @return string
-     */
-    public function getFileEndpointUri(): string
-    {
-        return $this->fileEndpointUri;
-    }
-
-    /**
-     * Gets storage service secondary blob endpoint uri.
-     *
-     * @return string
-     */
-    public function getBlobSecondaryEndpointUri(): ?string
-    {
-        return $this->blobSecondaryEndpointUri;
-    }
-
-    /**
-     * Gets storage service secondary queue endpoint uri.
-     *
-     * @return string
-     */
-    public function getQueueSecondaryEndpointUri(): ?string
-    {
-        return $this->queueSecondaryEndpointUri;
-    }
-
-    /**
-     * Gets storage service secondary table endpoint uri.
-     *
-     * @return string
-     */
-    public function getTableSecondaryEndpointUri(): ?string
-    {
-        return $this->tableSecondaryEndpointUri;
-    }
-
-    /**
-     * Gets storage service secondary file endpoint uri.
-     *
-     * @return string
-     */
-    public function getFileSecondaryEndpointUri(): ?string
-    {
-        return $this->fileSecondaryEndpointUri;
-    }
+	private static $developmentStorageProxyUriSetting;
+
+	private static $defaultEndpointsProtocolSetting;
+
+	private static $accountNameSetting;
+
+	private static $accountKeySetting;
+
+	private static $sasTokenSetting;
+
+	private static $blobEndpointSetting;
+
+	private static $queueEndpointSetting;
+
+	private static $tableEndpointSetting;
+
+	private static $fileEndpointSetting;
+
+	private static $endpointSuffixSetting;
+
+	/**
+	 * If initialized or not
+	 *
+	 * @internal
+	 */
+	protected static bool $isInitialized = false;
+
+	/**
+	 * Valid setting keys
+	 *
+	 * @internal
+	 */
+	protected static array $validSettingKeys = [];
+
+	/**
+	 * Initializes static members of the class.
+	 */
+	#[\Override]
+	protected static function init(): void
+	{
+		self::$useDevelopmentStorageSetting = self::setting(
+			Resources::USE_DEVELOPMENT_STORAGE_NAME,
+			'true',
+		);
+
+		self::$developmentStorageProxyUriSetting = self::settingWithFunc(
+			Resources::DEVELOPMENT_STORAGE_PROXY_URI_NAME,
+			Validate::getIsValidUri(),
+		);
+
+		self::$defaultEndpointsProtocolSetting = self::setting(
+			Resources::DEFAULT_ENDPOINTS_PROTOCOL_NAME,
+			'http',
+			'https',
+		);
+
+		self::$accountNameSetting = self::setting(Resources::ACCOUNT_NAME_NAME);
+
+		self::$accountKeySetting = self::settingWithFunc(
+			Resources::ACCOUNT_KEY_NAME,
+			// base64_decode will return false if the $key is not in base64 format.
+			static function (#[\SensitiveParameter] $key): bool {
+				$decodedKey = base64_decode($key, true);
+				if ($decodedKey !== false && $decodedKey !== '') {
+					return true;
+				}
+
+				throw new \RuntimeException(Resources::INVALID_ACCOUNT_KEY_FORMAT);
+			},
+		);
+
+		self::$sasTokenSetting = self::setting(Resources::SAS_TOKEN_NAME);
+
+		self::$blobEndpointSetting = self::settingWithFunc(
+			Resources::BLOB_ENDPOINT_NAME,
+			Validate::getIsValidUri(),
+		);
+
+		self::$queueEndpointSetting = self::settingWithFunc(
+			Resources::QUEUE_ENDPOINT_NAME,
+			Validate::getIsValidUri(),
+		);
+
+		self::$tableEndpointSetting = self::settingWithFunc(
+			Resources::TABLE_ENDPOINT_NAME,
+			Validate::getIsValidUri(),
+		);
+
+		self::$fileEndpointSetting = self::settingWithFunc(
+			Resources::FILE_ENDPOINT_NAME,
+			Validate::getIsValidUri(),
+		);
+
+		self::$endpointSuffixSetting = self::settingWithFunc(
+			Resources::ENDPOINT_SUFFIX_NAME,
+			Validate::getIsValidHostname(),
+		);
+
+		self::$validSettingKeys[] = Resources::USE_DEVELOPMENT_STORAGE_NAME;
+		self::$validSettingKeys[] = Resources::DEVELOPMENT_STORAGE_PROXY_URI_NAME;
+		self::$validSettingKeys[] = Resources::DEFAULT_ENDPOINTS_PROTOCOL_NAME;
+		self::$validSettingKeys[] = Resources::ACCOUNT_NAME_NAME;
+		self::$validSettingKeys[] = Resources::ACCOUNT_KEY_NAME;
+		self::$validSettingKeys[] = Resources::SAS_TOKEN_NAME;
+		self::$validSettingKeys[] = Resources::BLOB_ENDPOINT_NAME;
+		self::$validSettingKeys[] = Resources::QUEUE_ENDPOINT_NAME;
+		self::$validSettingKeys[] = Resources::TABLE_ENDPOINT_NAME;
+		self::$validSettingKeys[] = Resources::FILE_ENDPOINT_NAME;
+		self::$validSettingKeys[] = Resources::ENDPOINT_SUFFIX_NAME;
+	}
+
+	/**
+	 * Creates new storage service settings instance.
+	 *
+	 * @param string $name                      The storage service name.
+	 * @param string $key                       The storage service key.
+	 * @param string $blobEndpointUri           The storage service blob
+	 *                                          endpoint.
+	 * @param string $queueEndpointUri          The storage service queue
+	 *                                          endpoint.
+	 * @param string $tableEndpointUri          The storage service table
+	 *                                          endpoint.
+	 * @param string $fileEndpointUri           The storage service file
+	 *                                          endpoint.
+	 * @param string $blobSecondaryEndpointUri  The storage service secondary
+	 *                                          blob endpoint.
+	 * @param string $queueSecondaryEndpointUri The storage service secondary
+	 *                                          queue endpoint.
+	 * @param string $tableSecondaryEndpointUri The storage service secondary
+	 *                                          table endpoint.
+	 * @param string $fileSecondaryEndpointUri  The storage service secondary
+	 *                                          file endpoint.
+	 * @param string $sas                       The storage service SAS token.
+	 */
+	public function __construct(
+		private $name,
+		private $key,
+		private $blobEndpointUri,
+		private $queueEndpointUri,
+		private $tableEndpointUri,
+		private $fileEndpointUri,
+		private $blobSecondaryEndpointUri = null,
+		private $queueSecondaryEndpointUri = null,
+		private $tableSecondaryEndpointUri = null,
+		private $fileSecondaryEndpointUri = null,
+		private $sas = null,
+	) {}
+
+	/**
+	 * Returns a StorageServiceSettings with development storage credentials using
+	 * the specified proxy Uri.
+	 *
+	 * @param string $proxyUri The proxy endpoint to use.
+	 *
+	 * @return StorageServiceSettings
+	 */
+	private static function getDevelopmentStorageAccount($proxyUri): StorageServiceSettings
+	{
+		if (null === $proxyUri) {
+			return self::developmentStorageAccount();
+		}
+
+		$scheme = parse_url($proxyUri, PHP_URL_SCHEME);
+		$host = parse_url($proxyUri, PHP_URL_HOST);
+		$prefix = $scheme . '://' . $host;
+
+		return new StorageServiceSettings(
+			Resources::DEV_STORE_NAME,
+			Resources::DEV_STORE_KEY,
+			$prefix . ':10000/devstoreaccount1/',
+			$prefix . ':10001/devstoreaccount1/',
+			$prefix . ':10002/devstoreaccount1/',
+			null,
+		);
+	}
+
+	/**
+	 * Gets a StorageServiceSettings object that references the development storage
+	 * account.
+	 *
+	 * @return StorageServiceSettings
+	 */
+	public static function developmentStorageAccount(): StorageServiceSettings
+	{
+		if (null === self::$devStoreAccount) {
+			self::$devStoreAccount = self::getDevelopmentStorageAccount(
+				Resources::DEV_STORE_URI,
+			);
+		}
+
+		return self::$devStoreAccount;
+	}
+
+	/**
+	 * Gets the default service endpoint using the specified protocol and account
+	 * name.
+	 *
+	 * @param string $scheme      The scheme of the service end point.
+	 * @param string $accountName The account name of the service.
+	 * @param string $dnsPrefix   The service DNS prefix.
+	 * @param string $dnsSuffix   The service DNS suffix.
+	 * @param bool   $isSecondary If generating secondary endpoint.
+	 *
+	 * @return string
+	 */
+	private static function getServiceEndpoint(
+		$scheme,
+		$accountName,
+		$dnsPrefix,
+		$dnsSuffix = null,
+		$isSecondary = false,
+	): string {
+		if ($isSecondary) {
+			$accountName .= Resources::SECONDARY_STRING;
+		}
+
+		if ($dnsSuffix === null) {
+			$dnsSuffix = Resources::DEFAULT_ENDPOINT_SUFFIX;
+		}
+
+		return sprintf(
+			Resources::SERVICE_URI_FORMAT,
+			$scheme,
+			$accountName,
+			$dnsPrefix . $dnsSuffix,
+		);
+	}
+
+	/**
+	 * Creates StorageServiceSettings object given endpoints uri.
+	 *
+	 * @param array  $settings                  The service settings.
+	 * @param string $blobEndpointUri           The blob endpoint uri.
+	 * @param string $queueEndpointUri          The queue endpoint uri.
+	 * @param string $tableEndpointUri          The table endpoint uri.
+	 * @param string $fileEndpointUri           The file endpoint uri.
+	 * @param string $blobSecondaryEndpointUri  The blob secondary endpoint uri.
+	 * @param string $queueSecondaryEndpointUri The queue secondary endpoint uri.
+	 * @param string $tableSecondaryEndpointUri The table secondary endpoint uri.
+	 * @param string $fileSecondaryEndpointUri  The file secondary endpoint uri.
+	 *
+	 * @return StorageServiceSettings
+	 */
+	private static function createStorageServiceSettings(
+		array $settings,
+		$blobEndpointUri = null,
+		$queueEndpointUri = null,
+		$tableEndpointUri = null,
+		$fileEndpointUri = null,
+		$blobSecondaryEndpointUri = null,
+		$queueSecondaryEndpointUri = null,
+		$tableSecondaryEndpointUri = null,
+		$fileSecondaryEndpointUri = null,
+	): StorageServiceSettings {
+		$blobEndpointUri = Utilities::tryGetValueInsensitive(
+			Resources::BLOB_ENDPOINT_NAME,
+			$settings,
+			$blobEndpointUri,
+		);
+		$queueEndpointUri = Utilities::tryGetValueInsensitive(
+			Resources::QUEUE_ENDPOINT_NAME,
+			$settings,
+			$queueEndpointUri,
+		);
+		$tableEndpointUri = Utilities::tryGetValueInsensitive(
+			Resources::TABLE_ENDPOINT_NAME,
+			$settings,
+			$tableEndpointUri,
+		);
+		$fileEndpointUri = Utilities::tryGetValueInsensitive(
+			Resources::FILE_ENDPOINT_NAME,
+			$settings,
+			$fileEndpointUri,
+		);
+		$accountName = Utilities::tryGetValueInsensitive(
+			Resources::ACCOUNT_NAME_NAME,
+			$settings,
+		);
+		$accountKey = Utilities::tryGetValueInsensitive(
+			Resources::ACCOUNT_KEY_NAME,
+			$settings,
+		);
+		$sasToken = Utilities::tryGetValueInsensitive(
+			Resources::SAS_TOKEN_NAME,
+			$settings,
+		);
+
+		return new StorageServiceSettings(
+			$accountName,
+			$accountKey,
+			$blobEndpointUri,
+			$queueEndpointUri,
+			$tableEndpointUri,
+			$fileEndpointUri,
+			$blobSecondaryEndpointUri,
+			$queueSecondaryEndpointUri,
+			$tableSecondaryEndpointUri,
+			$fileSecondaryEndpointUri,
+			$sasToken,
+		);
+	}
+
+	/**
+	 * Creates a StorageServiceSettings object from the given connection string.
+	 *
+	 * @param string $connectionString The storage settings connection string.
+	 *
+	 * @return StorageServiceSettings
+	 */
+	public static function createFromConnectionString($connectionString): ?StorageServiceSettings
+	{
+		$tokenizedSettings = self::parseAndValidateKeys($connectionString);
+
+		// Devstore case
+		$matchedSpecs = self::matchedSpecification(
+			$tokenizedSettings,
+			self::allRequired(self::$useDevelopmentStorageSetting),
+			self::optional(self::$developmentStorageProxyUriSetting),
+		);
+		if ($matchedSpecs) {
+			$proxyUri = Utilities::tryGetValueInsensitive(
+				Resources::DEVELOPMENT_STORAGE_PROXY_URI_NAME,
+				$tokenizedSettings,
+			);
+
+			return self::getDevelopmentStorageAccount($proxyUri);
+		}
+
+		// Automatic case
+		$matchedSpecs = self::matchedSpecification(
+			$tokenizedSettings,
+			self::allRequired(
+				self::$defaultEndpointsProtocolSetting,
+				self::$accountNameSetting,
+				self::$accountKeySetting,
+			),
+			self::optional(
+				self::$blobEndpointSetting,
+				self::$queueEndpointSetting,
+				self::$tableEndpointSetting,
+				self::$fileEndpointSetting,
+				self::$endpointSuffixSetting,
+			),
+		);
+		if ($matchedSpecs) {
+			$scheme = Utilities::tryGetValueInsensitive(
+				Resources::DEFAULT_ENDPOINTS_PROTOCOL_NAME,
+				$tokenizedSettings,
+			);
+			$accountName = Utilities::tryGetValueInsensitive(
+				Resources::ACCOUNT_NAME_NAME,
+				$tokenizedSettings,
+			);
+			$endpointSuffix = Utilities::tryGetValueInsensitive(
+				Resources::ENDPOINT_SUFFIX_NAME,
+				$tokenizedSettings,
+			);
+			return self::createStorageServiceSettings(
+				$tokenizedSettings,
+				self::getServiceEndpoint(
+					$scheme,
+					$accountName,
+					Resources::BLOB_DNS_PREFIX,
+					$endpointSuffix,
+				),
+				self::getServiceEndpoint(
+					$scheme,
+					$accountName,
+					Resources::QUEUE_DNS_PREFIX,
+					$endpointSuffix,
+				),
+				self::getServiceEndpoint(
+					$scheme,
+					$accountName,
+					Resources::TABLE_DNS_PREFIX,
+					$endpointSuffix,
+				),
+				self::getServiceEndpoint(
+					$scheme,
+					$accountName,
+					Resources::FILE_DNS_PREFIX,
+					$endpointSuffix,
+				),
+				self::getServiceEndpoint(
+					$scheme,
+					$accountName,
+					Resources::BLOB_DNS_PREFIX,
+					$endpointSuffix,
+					true,
+				),
+				self::getServiceEndpoint(
+					$scheme,
+					$accountName,
+					Resources::QUEUE_DNS_PREFIX,
+					$endpointSuffix,
+					true,
+				),
+				self::getServiceEndpoint(
+					$scheme,
+					$accountName,
+					Resources::TABLE_DNS_PREFIX,
+					$endpointSuffix,
+					true,
+				),
+				self::getServiceEndpoint(
+					$scheme,
+					$accountName,
+					Resources::FILE_DNS_PREFIX,
+					$endpointSuffix,
+					true,
+				),
+			);
+		}
+
+		// Explicit case for AccountName/AccountKey combination
+		$matchedSpecs = self::matchedSpecification(
+			$tokenizedSettings,
+			self::atLeastOne(
+				self::$blobEndpointSetting,
+				self::$queueEndpointSetting,
+				self::$tableEndpointSetting,
+				self::$fileEndpointSetting,
+			),
+			self::allRequired(
+				self::$accountNameSetting,
+				self::$accountKeySetting,
+			),
+		);
+		if ($matchedSpecs) {
+			return self::createStorageServiceSettings($tokenizedSettings);
+		}
+
+		// Explicit case for SAS token
+		$matchedSpecs = self::matchedSpecification(
+			$tokenizedSettings,
+			self::atLeastOne(
+				self::$blobEndpointSetting,
+				self::$queueEndpointSetting,
+				self::$tableEndpointSetting,
+				self::$fileEndpointSetting,
+			),
+			self::allRequired(
+				self::$sasTokenSetting,
+			),
+		);
+		if ($matchedSpecs) {
+			return self::createStorageServiceSettings($tokenizedSettings);
+		}
+
+		self::noMatch();
+	}
+
+	/**
+	 * Creates a StorageServiceSettings object from the given connection string.
+	 * Note this is only for AAD connection string, it should at least contain
+	 * the account name.
+	 *
+	 * @param string $connectionString The storage settings connection string.
+	 *
+	 * @return StorageServiceSettings
+	 */
+	public static function createFromConnectionStringForTokenCredential($connectionString): StorageServiceSettings
+	{
+		// Explicit case for AAD token, Connection string could only have account
+		// name.
+		$tokenizedSettings = self::parseAndValidateKeys($connectionString);
+
+		$scheme = Utilities::tryGetValueInsensitive(
+			Resources::DEFAULT_ENDPOINTS_PROTOCOL_NAME,
+			$tokenizedSettings,
+		);
+		$accountName = Utilities::tryGetValueInsensitive(
+			Resources::ACCOUNT_NAME_NAME,
+			$tokenizedSettings,
+		);
+		$endpointSuffix = Utilities::tryGetValueInsensitive(
+			Resources::ENDPOINT_SUFFIX_NAME,
+			$tokenizedSettings,
+		);
+		return self::createStorageServiceSettings(
+			$tokenizedSettings,
+			self::getServiceEndpoint(
+				$scheme,
+				$accountName,
+				Resources::BLOB_DNS_PREFIX,
+				$endpointSuffix,
+			),
+			self::getServiceEndpoint(
+				$scheme,
+				$accountName,
+				Resources::QUEUE_DNS_PREFIX,
+				$endpointSuffix,
+			),
+			self::getServiceEndpoint(
+				$scheme,
+				$accountName,
+				Resources::TABLE_DNS_PREFIX,
+				$endpointSuffix,
+			),
+			self::getServiceEndpoint(
+				$scheme,
+				$accountName,
+				Resources::FILE_DNS_PREFIX,
+				$endpointSuffix,
+			),
+			self::getServiceEndpoint(
+				$scheme,
+				$accountName,
+				Resources::BLOB_DNS_PREFIX,
+				$endpointSuffix,
+				true,
+			),
+			self::getServiceEndpoint(
+				$scheme,
+				$accountName,
+				Resources::QUEUE_DNS_PREFIX,
+				$endpointSuffix,
+				true,
+			),
+			self::getServiceEndpoint(
+				$scheme,
+				$accountName,
+				Resources::TABLE_DNS_PREFIX,
+				$endpointSuffix,
+				true,
+			),
+			self::getServiceEndpoint(
+				$scheme,
+				$accountName,
+				Resources::FILE_DNS_PREFIX,
+				$endpointSuffix,
+				true,
+			),
+		);
+	}
+
+	/**
+	 * Gets the storage account name, when supplied in the connection settings.
+	 */
+	public function getName(): ?string
+	{
+		return $this->name;
+	}
+
+	/**
+	 * Gets the shared account key, when supplied in the connection settings.
+	 */
+	public function getKey(): ?string
+	{
+		return $this->key;
+	}
+
+	/**
+	 * Checks if there is a SAS token.
+	 *
+	 * @return bool
+	 */
+	public function hasSasToken(): bool
+	{
+		return !empty($this->sas);
+	}
+
+	/**
+	 * Gets storage service SAS token.
+	 *
+	 * @return string
+	 */
+	public function getSasToken(): ?string
+	{
+		return $this->sas;
+	}
+
+	/**
+	 * Gets storage service blob endpoint uri.
+	 *
+	 * @return string|null
+	 */
+	public function getBlobEndpointUri(): ?string
+	{
+		return $this->blobEndpointUri;
+	}
+
+	/**
+	 * Gets storage service queue endpoint uri.
+	 *
+	 * @return string|null
+	 */
+	public function getQueueEndpointUri(): ?string
+	{
+		return $this->queueEndpointUri;
+	}
+
+	/**
+	 * Gets storage service table endpoint uri.
+	 *
+	 * @return string|null
+	 */
+	public function getTableEndpointUri(): ?string
+	{
+		return $this->tableEndpointUri;
+	}
+
+	/**
+	 * Gets storage service file endpoint uri.
+	 *
+	 * @return string|null
+	 */
+	public function getFileEndpointUri(): ?string
+	{
+		return $this->fileEndpointUri;
+	}
+
+	/**
+	 * Gets storage service secondary blob endpoint uri.
+	 *
+	 * @return string
+	 */
+	public function getBlobSecondaryEndpointUri(): ?string
+	{
+		return $this->blobSecondaryEndpointUri;
+	}
+
+	/**
+	 * Gets storage service secondary queue endpoint uri.
+	 *
+	 * @return string
+	 */
+	public function getQueueSecondaryEndpointUri(): ?string
+	{
+		return $this->queueSecondaryEndpointUri;
+	}
+
+	/**
+	 * Gets storage service secondary table endpoint uri.
+	 *
+	 * @return string
+	 */
+	public function getTableSecondaryEndpointUri(): ?string
+	{
+		return $this->tableSecondaryEndpointUri;
+	}
+
+	/**
+	 * Gets storage service secondary file endpoint uri.
+	 *
+	 * @return string
+	 */
+	public function getFileSecondaryEndpointUri(): ?string
+	{
+		return $this->fileSecondaryEndpointUri;
+	}
 }

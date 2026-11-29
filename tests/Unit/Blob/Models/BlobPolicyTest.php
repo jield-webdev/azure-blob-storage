@@ -21,22 +21,24 @@ namespace AzureOSS\Storage\Tests\Unit\Blob\Models;
 
 use AzureOSS\Storage\Blob\Internal\BlobResources;
 use AzureOSS\Storage\Blob\Models\BlobAccessPolicy;
-use AzureOSS\Storage\Tests\Unit\Common\Models\AccessPolicyTest;
+use AzureOSS\Storage\Tests\Framework\AccessPolicyTestCase;
 
 /**
  * Unit tests for class BlobAccessPolicy
  *
  * @see      https://github.com/azure/azure-storage-php
  */
-class BlobPolicyTest extends AccessPolicyTest
+class BlobPolicyTest extends AccessPolicyTestCase
 {
-    protected function createAccessPolicy()
-    {
-        return new BlobAccessPolicy();
-    }
+	#[\Override]
+	protected function createAccessPolicy()
+	{
+		return new BlobAccessPolicy();
+	}
 
-    protected function getResourceType()
-    {
-        return BlobResources::RESOURCE_TYPE_BLOB;
-    }
+	#[\Override]
+	protected function getResourceType()
+	{
+		return BlobResources::RESOURCE_TYPE_BLOB;
+	}
 }

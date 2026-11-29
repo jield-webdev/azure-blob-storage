@@ -28,47 +28,45 @@ use AzureOSS\Storage\Common\Models\RangeDiff;
  */
 class RangeDiffTest extends \PHPUnit\Framework\TestCase
 {
-    public function testConstruct()
-    {
-        // Setup
-        $expectedStart = 0;
-        $expectedEnd = 512;
-        $expectedIsClearedPageRange = false;
+	public function testConstruct()
+	{
+		// Setup
+		$expectedStart = 0;
+		$expectedEnd = 512;
+		$expectedIsClearedPageRange = false;
 
-        // Test
-        $actual = new RangeDiff($expectedStart, $expectedEnd, $expectedIsClearedPageRange);
+		// Test
+		$actual = new RangeDiff($expectedStart, $expectedEnd, $expectedIsClearedPageRange);
 
-        // Assert
-        self::assertEquals($expectedStart, $actual->getStart());
-        self::assertEquals($expectedEnd, $actual->getEnd());
-        self::assertEquals($expectedIsClearedPageRange, $actual->isClearedPageRange());
+		// Assert
+		self::assertEquals($expectedStart, $actual->getStart());
+		self::assertEquals($expectedEnd, $actual->getEnd());
+		self::assertEquals($expectedIsClearedPageRange, $actual->isClearedPageRange());
 
-        return $actual;
-    }
+		return $actual;
+	}
 
-    /**
-     * @depends testConstruct
-     */
-    public function testIsClearedPageRange($obj)
-    {
-        // Setup
-        $excepted = true;
-        $obj->setIsClearedPageRange($excepted);
+	#[\PHPUnit\Framework\Attributes\Depends('testConstruct')]
+	public function testIsClearedPageRange($obj)
+	{
+		// Setup
+		$excepted = true;
+		$obj->setIsClearedPageRange($excepted);
 
-        // Test
-        $actual = $obj->isClearedPageRange();
+		// Test
+		$actual = $obj->isClearedPageRange();
 
-        // Assert
-        self::assertEquals($excepted, $actual);
+		// Assert
+		self::assertEquals($excepted, $actual);
 
-        // Setup
-        $excepted = false;
-        $obj->setIsClearedPageRange($excepted);
+		// Setup
+		$excepted = false;
+		$obj->setIsClearedPageRange($excepted);
 
-        // Test
-        $actual = $obj->isClearedPageRange();
+		// Test
+		$actual = $obj->isClearedPageRange();
 
-        // Assert
-        self::assertEquals($excepted, $actual);
-    }
+		// Assert
+		self::assertEquals($excepted, $actual);
+	}
 }

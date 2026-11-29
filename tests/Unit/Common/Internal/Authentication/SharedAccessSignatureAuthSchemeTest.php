@@ -31,34 +31,45 @@ use GuzzleHttp\Psr7\Uri;
  */
 class SharedAccessSignatureAuthSchemeTest extends \PHPUnit\Framework\TestCase
 {
-    public function testConstruct()
-    {
-        $mock = new SharedAccessSignatureAuthSchemeMock(TestResources::SAS_TOKEN);
-        self::assertEquals(TestResources::SAS_TOKEN, $mock->getSasToken());
+	public function testConstruct()
+	{
+		$mock = new SharedAccessSignatureAuthSchemeMock(TestResources::SAS_TOKEN);
+		self::assertEquals(TestResources::SAS_TOKEN, $mock->getSasToken());
 
-        $mock = new SharedAccessSignatureAuthSchemeMock('?' . TestResources::SAS_TOKEN);
-        self::assertEquals(TestResources::SAS_TOKEN, $mock->getSasToken());
-    }
+		$mock = new SharedAccessSignatureAuthSchemeMock('?' . TestResources::SAS_TOKEN);
+		self::assertEquals(TestResources::SAS_TOKEN, $mock->getSasToken());
+	}
 
-    public function testConstructFromInvalidSASToken()
-    {
-        $this->expectException(\InvalidArgumentException::class);
+	public function testConstructFromInvalidSASToken()
+	{
+		$this->expectException(\InvalidArgumentException::class);
+		$this->expectExceptionMessageMatches('/^The provided shared access signature \(SAS\) is invalid\.$/');
 
-        $mock = new SharedAccessSignatureAuthSchemeMock('?' . TestResources::SAS_TOKEN . '?foo=bar');
-        self::assertEquals(TestResources::SAS_TOKEN, $mock->getSasToken());
-    }
+		new SharedAccessSignatureAuthSchemeMock('?' . TestResources::SAS_TOKEN . '?foo=bar');
+	}
 
-    public function testSignRequest()
-    {
-        // Setup
-        $mock = new SharedAccessSignatureAuthSchemeMock(TestResources::SAS_TOKEN);
-        $uri = new Uri(TestResources::URI2);
-        $request = new Request('Get', $uri, [], null);
-        $expected = new Uri(TestResources::URI2 . '&' . TestResources::SAS_TOKEN);
+	public function testSignRequest()
+	{
+		// Setup
+		$mock = new SharedAccessSignatureAuthSchemeMock(TestResources::SAS_TOKEN);
+		$uri = new Uri(TestResources::URI2);
+		$request = new Request('Get', $uri, [], null);
+		$expected = new Uri(TestResources::URI2 . '&' . TestResources::SAS_TOKEN);
 
-        // Test
-        $actual = $mock->signRequest($request)->getUri();
+		// Test
+		$actual = $mock->signRequest($request)->getUri();
 
-        self::assertEquals($expected, $actual);
-    }
+		self::assertEquals($expected, $actual);
+	}
+
+	public function testSignRequestPreservesPaddingAndReplacesStaleSasFields(): void
+	{
+		$signature = base64_encode('test');
+		$scheme = new SharedAccessSignatureAuthSchemeMock('sig=' . $signature);
+		$request = new Request('GET', 'https://example.blob.core.windows.net/?comp=list&sig=stale');
+
+		$actual = $scheme->signRequest($request)->getUri();
+
+		self::assertSame('comp=list&sig=' . rawurlencode($signature), $actual->getQuery());
+	}
 }

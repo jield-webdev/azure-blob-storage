@@ -30,36 +30,34 @@ use AzureOSS\Storage\Tests\Framework\TestResources;
  */
 class ListBlobBlocksResultTest extends \PHPUnit\Framework\TestCase
 {
-    public function testCreate()
-    {
-        // Setup
-        $sampleHeaders = TestResources::listBlocksMultipleEntriesHeaders();
-        $sampleBody = TestResources::listBlocksMultipleEntriesBody();
-        $expectedDate = Utilities::rfc1123ToDateTime($sampleHeaders['Last-Modified']);
-        $getEntry = self::getMethod('getEntries');
-        $uncommittedBlocks = $getEntry->invokeArgs(null, [$sampleBody, 'UncommittedBlocks']);
-        $committedBlocks = $getEntry->invokeArgs(null, [$sampleBody, 'CommittedBlocks']);
+	public function testCreate()
+	{
+		// Setup
+		$sampleHeaders = TestResources::listBlocksMultipleEntriesHeaders();
+		$sampleBody = TestResources::listBlocksMultipleEntriesBody();
+		$expectedDate = Utilities::rfc1123ToDateTime($sampleHeaders['Last-Modified']);
+		$getEntry = self::getMethod('getEntries');
+		$uncommittedBlocks = $getEntry->invokeArgs(null, [$sampleBody, 'UncommittedBlocks']);
+		$committedBlocks = $getEntry->invokeArgs(null, [$sampleBody, 'CommittedBlocks']);
 
-        // Test
-        $actual = ListBlobBlocksResult::create(
-            $sampleHeaders,
-            $sampleBody,
-        );
+		// Test
+		$actual = ListBlobBlocksResult::create(
+			$sampleHeaders,
+			$sampleBody,
+		);
 
-        // Assert
-        self::assertEquals($expectedDate, $actual->getLastModified());
-        self::assertEquals($sampleHeaders['Etag'], $actual->getETag());
-        self::assertEquals($sampleHeaders['Content-Type'], $actual->getContentType());
-        self::assertEquals($sampleHeaders['x-ms-blob-content-length'], $actual->getContentLength());
-        self::assertEquals($uncommittedBlocks, $actual->getUncommittedBlocks());
-        self::assertEquals($committedBlocks, $actual->getCommittedBlocks());
-    }
+		// Assert
+		self::assertEquals($expectedDate, $actual->getLastModified());
+		self::assertEquals($sampleHeaders['Etag'], $actual->getETag());
+		self::assertEquals($sampleHeaders['Content-Type'], $actual->getContentType());
+		self::assertEquals($sampleHeaders['x-ms-blob-content-length'], $actual->getContentLength());
+		self::assertEquals($uncommittedBlocks, $actual->getUncommittedBlocks());
+		self::assertEquals($committedBlocks, $actual->getCommittedBlocks());
+	}
 
-    protected static function getMethod($name)
-    {
-        $class = new \ReflectionClass(new ListBlobBlocksResult());
-        $method = $class->getMethod($name);
-        $method->setAccessible(true);
-        return $method;
-    }
+	protected static function getMethod($name)
+	{
+		$class = new \ReflectionClass(new ListBlobBlocksResult());
+		return $class->getMethod($name);
+	}
 }

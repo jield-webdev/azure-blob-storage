@@ -28,43 +28,14 @@ use AzureOSS\Storage\Common\Middlewares\MiddlewareStack;
  */
 class MiddlewareStackTest extends \PHPUnit\Framework\TestCase
 {
-    private $count;
+	public function testPushAndApply(): void
+	{
+		$stack = new MiddlewareStack();
+		$stack->push(static fn(callable $next): callable => static fn(string $value): string => $next($value . 'A'));
+		$stack->push(static fn(callable $next): callable => static fn(string $value): string => $next($value . 'B'));
 
-    public function testPushAndApply()
-    {
-        $middlewares = $this->getInterestingMiddlewares(5);
+		$handler = $stack->apply(static fn(string $value): string => $value . 'C');
 
-        $stack = new MiddlewareStack();
-        foreach ($middlewares as $middleware) {
-            $stack->push($middleware);
-        }
-
-        $handler = static function ($number, $callable) {
-            if ($number != 4) {
-                return $callable;
-            }
-            return $number;
-        };
-
-        $this->count = 0;
-
-        $result = $stack->apply($handler);
-
-        self::assertEquals(4, $result);
-        self::assertEquals(5, $this->count);
-    }
-
-    private function getInterestingMiddlewares($count)
-    {
-        $middlewares = [];
-        for ($i = $count; $i > 0; --$i) {
-            $callable = function (callable $handler) use ($i) {
-                ++$this->count;
-                return \call_user_func($handler, $i - 1, $handler);
-            };
-            $middlewares[] = $callable;
-        }
-
-        return $middlewares;
-    }
+		self::assertSame('ABC', $handler(''));
+	}
 }

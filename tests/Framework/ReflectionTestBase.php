@@ -21,27 +21,22 @@ namespace AzureOSS\Storage\Tests\Framework;
 
 class ReflectionTestBase extends \PHPUnit\Framework\TestCase
 {
-    protected static function getMethod($name, $object)
-    {
-        $class = new \ReflectionClass($object);
-        $method = $class->getMethod($name);
-        $method->setAccessible(true);
-        return $method;
-    }
+	protected static function getMethod($name, $object)
+	{
+		$class = new \ReflectionClass($object);
+		return $class->getMethod($name);
+	}
 
-    protected static function setProperty($name, $object, $value)
-    {
-        $reflection = new \ReflectionClass($object);
-        $reflection_property = $reflection->getProperty($name);
-        $reflection_property->setAccessible(true);
-        $reflection_property->setValue($object, $value);
-    }
+	protected static function setProperty($name, $object, $value)
+	{
+		$reflection = new \ReflectionClass($object);
+		$reflection_property = $reflection->getProperty($name);
+		$reflection_property->setValue($object, $value);
+	}
 
-    protected static function getProperty($name, $object)
-    {
-        $reflection = new \ReflectionClass($object);
-        $reflection_property = $reflection->getProperty($name);
-        $reflection_property->setAccessible(true);
-        return $reflection_property;
-    }
+	protected static function getProperty($name, $object)
+	{
+		$reflection = new \ReflectionClass($object);
+		return $reflection->getProperty($name);
+	}
 }

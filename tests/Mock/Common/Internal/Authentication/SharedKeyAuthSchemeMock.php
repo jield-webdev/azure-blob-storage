@@ -28,38 +28,38 @@ use AzureOSS\Storage\Common\Internal\Authentication\SharedKeyAuthScheme;
  */
 class SharedKeyAuthSchemeMock extends SharedKeyAuthScheme
 {
-    public function getAccountName()
-    {
-        return $this->accountName;
-    }
+	public function getAccountName()
+	{
+		return $this->accountName;
+	}
 
-    public function getAccountKey()
-    {
-        return $this->accountKey;
-    }
+	public function getAccountKey()
+	{
+		return $this->accountKey;
+	}
 
-    public function getIncludedHeaders()
-    {
-        return $this->includedHeaders;
-    }
+	public function getIncludedHeaders()
+	{
+		return $this->includedHeaders;
+	}
 
-    public function computeSignatureMock($headers, $url, $queryParams, $httpMethod)
-    {
-        return parent::computeSignature($headers, $url, $queryParams, $httpMethod);
-    }
+	public function computeSignatureMock($headers, $url, $queryParams, $httpMethod)
+	{
+		return parent::computeSignature($headers, $url, $queryParams, $httpMethod);
+	}
 
-    public function computeCanonicalizedHeadersMock($headers)
-    {
-        return parent::computeCanonicalizedHeaders($headers);
-    }
+	public function computeCanonicalizedHeadersMock($headers)
+	{
+		return parent::computeCanonicalizedHeaders($headers);
+	}
 
-    public function computeCanonicalizedResourceMock($url, $queryParams)
-    {
-        return parent::computeCanonicalizedResource($url, $queryParams);
-    }
+	public function computeCanonicalizedResourceMock($url, $queryParams)
+	{
+		return parent::computeCanonicalizedResource($url, $queryParams);
+	}
 
-    public function computeCanonicalizedResourceForTableMock($url, $queryParams)
-    {
-        return parent::computeCanonicalizedResourceForTable($url, $queryParams);
-    }
+	public function computeCanonicalizedResourceForTableMock($url, $queryParams)
+	{
+		return parent::computeCanonicalizedResourceForTable($url, $queryParams);
+	}
 }

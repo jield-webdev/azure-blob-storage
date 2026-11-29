@@ -31,26 +31,26 @@ use GuzzleHttp\Psr7;
  */
 class GetBlobResultTest extends \PHPUnit\Framework\TestCase
 {
-    public function testCreate()
-    {
-        // Setup
-        $sample = TestResources::listBlobsOneEntry();
-        $expected = $sample['Blobs']['Blob']['Properties'];
-        $expectedProperties = BlobProperties::createFromHttpHeaders($expected);
-        $expectedMetadata = $sample['Blobs']['Blob']['Metadata'];
-        $expectedBody = 'test data';
+	public function testCreate()
+	{
+		// Setup
+		$sample = TestResources::listBlobsOneEntry();
+		$expected = $sample['Blobs']['Blob']['Properties'];
+		$expectedProperties = BlobProperties::createFromHttpHeaders($expected);
+		$expectedMetadata = $sample['Blobs']['Blob']['Metadata'];
+		$expectedBody = 'test data';
 
-        // Test
-        $actual = GetBlobResult::create(
-            $expected,
-            Psr7\Utils::streamFor($expectedBody),
-            $expectedMetadata,
-        );
+		// Test
+		$actual = GetBlobResult::create(
+			$expected,
+			Psr7\Utils::streamFor($expectedBody),
+			$expectedMetadata,
+		);
 
-        // Assert
-        self::assertEquals($expectedProperties, $actual->getProperties());
-        self::assertEquals($expectedMetadata, $actual->getMetadata());
-        $actualContent = stream_get_contents($actual->getContentStream());
-        self::assertEquals($expectedBody, $actualContent);
-    }
+		// Assert
+		self::assertEquals($expectedProperties, $actual->getProperties());
+		self::assertEquals($expectedMetadata, $actual->getMetadata());
+		$actualContent = stream_get_contents($actual->getContentStream());
+		self::assertEquals($expectedBody, $actualContent);
+	}
 }

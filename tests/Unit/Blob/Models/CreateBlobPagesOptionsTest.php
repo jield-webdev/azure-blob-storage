@@ -29,58 +29,58 @@ use AzureOSS\Storage\Blob\Models\CreateBlobPagesOptions;
  */
 class CreateBlobPagesOptionsTest extends \PHPUnit\Framework\TestCase
 {
-    public function testGetAccessConditions()
-    {
-        // Setup
-        $expected = AccessCondition::none();
-        $options = new CreateBlobPagesOptions();
-        $options->setAccessConditions($expected);
+	public function testGetAccessConditions()
+	{
+		// Setup
+		$expected = AccessCondition::none();
+		$options = new CreateBlobPagesOptions();
+		$options->setAccessConditions($expected);
 
-        // Test
-        $actual = $options->getAccessConditions();
+		// Test
+		$actual = $options->getAccessConditions();
 
-        // Assert
-        self::assertEquals($expected, $actual[0]);
-    }
+		// Assert
+		self::assertEquals($expected, $actual[0]);
+	}
 
-    public function testSetAccessConditions()
-    {
-        // Setup
-        $expected = AccessCondition::none();
-        $options = new CreateBlobPagesOptions();
+	public function testSetAccessConditions()
+	{
+		// Setup
+		$expected = AccessCondition::none();
+		$options = new CreateBlobPagesOptions();
 
-        // Test
-        $options->setAccessConditions($expected);
+		// Test
+		$options->setAccessConditions($expected);
 
-        // Assert
-        self::assertEquals($expected, $options->getAccessConditions()[0]);
-    }
+		// Assert
+		self::assertEquals($expected, $options->getAccessConditions()[0]);
+	}
 
-    public function testSetContentMD5()
-    {
-        // Setup
-        $expected = '0x8CAFB82EFF70C46';
-        $options = new CreateBlobPagesOptions();
-        $options->setContentMD5($expected);
+	public function testSetContentMD5()
+	{
+		// Setup
+		$expected = '0x8CAFB82EFF70C46';
+		$options = new CreateBlobPagesOptions();
+		$options->setContentMD5($expected);
 
-        // Test
-        $options->setContentMD5($expected);
+		// Test
+		$options->setContentMD5($expected);
 
-        // Assert
-        self::assertEquals($expected, $options->getContentMD5());
-    }
+		// Assert
+		self::assertEquals($expected, $options->getContentMD5());
+	}
 
-    public function testSetLeaseId()
-    {
-        // Setup
-        $expected = '0x8CAFB82EFF70C46';
-        $options = new CreateBlobPagesOptions();
-        $options->setLeaseId($expected);
+	public function testSetLeaseId()
+	{
+		// Setup
+		$expected = '0x8CAFB82EFF70C46';
+		$options = new CreateBlobPagesOptions();
+		$options->setLeaseId($expected);
 
-        // Test
-        $options->setLeaseId($expected);
+		// Test
+		$options->setLeaseId($expected);
 
-        // Assert
-        self::assertEquals($expected, $options->getLeaseId());
-    }
+		// Assert
+		self::assertEquals($expected, $options->getLeaseId());
+	}
 }

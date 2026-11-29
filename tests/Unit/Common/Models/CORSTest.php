@@ -29,37 +29,37 @@ use AzureOSS\Storage\Tests\Framework\TestResources;
  */
 class CORSTest extends \PHPUnit\Framework\TestCase
 {
-    public function testCreateAndToArray()
-    {
-        $parsedResponse = TestResources::getCORSSingle();
+	public function testCreateAndToArray()
+	{
+		$parsedResponse = TestResources::getCORSSingle();
 
-        $cors = CORS::create($parsedResponse);
+		$cors = CORS::create($parsedResponse);
 
-        self::assertEquals($parsedResponse, $cors->toArray());
-    }
+		self::assertEquals($parsedResponse, $cors->toArray());
+	}
 
-    public function testCreateNegative()
-    {
-        $this->expectException(\UnexpectedValueException::class);
-        $this->expectExceptionMessage('does not exist in the given array');
+	public function testCreateNegative()
+	{
+		$this->expectException(\UnexpectedValueException::class);
+		$this->expectExceptionMessage('does not exist in the given array');
 
-        $parsedResponse = [];
+		$parsedResponse = [];
 
-        $cors = CORS::create($parsedResponse);
-    }
+		$cors = CORS::create($parsedResponse);
+	}
 
-    public function testToArray()
-    {
-        $parsedResponse = TestResources::getCORSSingle();
+	public function testToArray()
+	{
+		$parsedResponse = TestResources::getCORSSingle();
 
-        $cors = new CORS(
-            ['http://www.microsoft.com', 'http://www.bing.com'],
-            ['GET', 'PUT'],
-            ['x-ms-meta-customheader0', 'x-ms-meta-target0*'],
-            ['x-ms-meta-customheader0', 'x-ms-meta-data0*'],
-            500,
-        );
+		$cors = new CORS(
+			['http://www.microsoft.com', 'http://www.bing.com'],
+			['GET', 'PUT'],
+			['x-ms-meta-customheader0', 'x-ms-meta-target0*'],
+			['x-ms-meta-customheader0', 'x-ms-meta-data0*'],
+			500,
+		);
 
-        self::assertEquals($parsedResponse, $cors->toArray());
-    }
+		self::assertEquals($parsedResponse, $cors->toArray());
+	}
 }

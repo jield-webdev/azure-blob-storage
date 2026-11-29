@@ -28,43 +28,47 @@ use AzureOSS\Storage\Common\Internal\ConnectionStringSource;
  */
 class ConnectionStringSourceTest extends \PHPUnit\Framework\TestCase
 {
-    protected function setUp(): void
-    {
-        $property = new \ReflectionProperty('AzureOSS\Storage\Common\Internal\ConnectionStringSource', '_isInitialized');
-        $property->setAccessible(true);
-        $property->setValue(null);
-    }
+	#[\Override]
+	protected function setUp(): void
+	{
+		$property = new \ReflectionProperty(
+			'AzureOSS\Storage\Common\Internal\ConnectionStringSource',
+			'_isInitialized',
+		);
 
-    public function testEnvironmentSource()
-    {
-        // Setup
-        $key = 'key';
-        $value = 'value';
-        putenv("$key=$value");
+		$property->setValue(null, false);
+	}
 
-        // Test
-        $actual = ConnectionStringSource::environmentSource($key);
+	public function testEnvironmentSource()
+	{
+		// Setup
+		$key = 'key';
+		$value = 'value';
+		putenv("{$key}={$value}");
 
-        // Assert
-        self::assertEquals($value, $actual);
+		// Test
+		$actual = ConnectionStringSource::environmentSource($key);
 
-        // Clean
-        putenv($key);
-    }
+		// Assert
+		self::assertEquals($value, $actual);
 
-    public function testGetDefaultSources()
-    {
-        // Setup
-        $expectedKeys = [ConnectionStringSource::ENVIRONMENT_SOURCE];
+		// Clean
+		putenv($key);
+	}
 
-        // Test
-        $actual = ConnectionStringSource::getDefaultSources();
+	public function testGetDefaultSources()
+	{
+		// Setup
+		$expectedKeys = [ConnectionStringSource::ENVIRONMENT_SOURCE];
 
-        // Assert
-        $keys = array_keys($actual);
-        self::assertEquals(count($expectedKeys), count($keys));
-        for ($index = 0; $index < count($expectedKeys); ++$index) {
-            self::assertEquals($expectedKeys[$index], $keys[$index]);
-        }
-    }
+		// Test
+		$actual = ConnectionStringSource::getDefaultSources();
+
+		// Assert
+		$keys = array_keys($actual);
+		self::assertEquals(count($expectedKeys), count($keys));
+		for ($index = 0; $index < count($expectedKeys); ++$index) {
+			self::assertEquals($expectedKeys[$index], $keys[$index]);
+		}
+	}
 }

@@ -30,28 +30,28 @@ use AzureOSS\Storage\Tests\Framework\TestResources;
  */
 class GetBlobMetadataResultTest extends \PHPUnit\Framework\TestCase
 {
-    public function testCreate()
-    {
-        // Setup
-        $sample = TestResources::listBlobsOneEntry();
-        $expectedProperties = $sample['Blobs']['Blob']['Properties'];
-        $expectedDate = Utilities::rfc1123ToDateTime($expectedProperties['Last-Modified']);
-        $expectedProperties['x-ms-meta-test0'] = 'test0';
-        $expectedProperties['x-ms-meta-test1'] = 'test1';
-        $expectedProperties['x-ms-meta-test2'] = 'test2';
-        $expectedProperties['x-ms-meta-test3'] = 'test3';
+	public function testCreate()
+	{
+		// Setup
+		$sample = TestResources::listBlobsOneEntry();
+		$expectedProperties = $sample['Blobs']['Blob']['Properties'];
+		$expectedDate = Utilities::rfc1123ToDateTime($expectedProperties['Last-Modified']);
+		$expectedProperties['x-ms-meta-test0'] = 'test0';
+		$expectedProperties['x-ms-meta-test1'] = 'test1';
+		$expectedProperties['x-ms-meta-test2'] = 'test2';
+		$expectedProperties['x-ms-meta-test3'] = 'test3';
 
-        // Test
-        $actual = GetBlobMetadataResult::create($expectedProperties);
+		// Test
+		$actual = GetBlobMetadataResult::create($expectedProperties);
 
-        // Assert
-        self::assertEquals($expectedDate, $actual->getLastModified());
-        self::assertEquals($expectedProperties['Etag'], $actual->getETag());
+		// Assert
+		self::assertEquals($expectedDate, $actual->getLastModified());
+		self::assertEquals($expectedProperties['Etag'], $actual->getETag());
 
-        $metadata = $actual->getMetadata();
-        self::assertEquals('test0', $metadata['test0']);
-        self::assertEquals('test1', $metadata['test1']);
-        self::assertEquals('test2', $metadata['test2']);
-        self::assertEquals('test3', $metadata['test3']);
-    }
+		$metadata = $actual->getMetadata();
+		self::assertEquals('test0', $metadata['test0']);
+		self::assertEquals('test1', $metadata['test1']);
+		self::assertEquals('test2', $metadata['test2']);
+		self::assertEquals('test3', $metadata['test3']);
+	}
 }

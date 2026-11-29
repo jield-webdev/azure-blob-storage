@@ -7,155 +7,156 @@ use AzureOSS\Storage\Common\Internal\ConnectionStringSource;
 
 class CloudConfigurationManagerTest extends \PHPUnit\Framework\TestCase
 {
-    private $_key = 'my_connection_string';
-    private $_value = 'connection string value';
+	private $_key = 'my_connection_string';
+	private $_value = 'connection string value';
 
-    protected function setUp(): void
-    {
-        $isInitialized = new \ReflectionProperty('AzureOSS\Storage\Common\CloudConfigurationManager', '_isInitialized');
-        $isInitialized->setAccessible(true);
-        $isInitialized->setValue(false);
+	#[\Override]
+	protected function setUp(): void
+	{
+		$isInitialized = new \ReflectionProperty('AzureOSS\Storage\Common\CloudConfigurationManager', '_isInitialized');
 
-        $sources = new \ReflectionProperty('AzureOSS\Storage\Common\CloudConfigurationManager', '_sources');
-        $sources->setAccessible(true);
-        $sources->setValue([]);
-    }
+		$isInitialized->setValue(null, false);
 
-    public function testGetConnectionStringFromEnvironmentVariable()
-    {
-        // Setup
-        putenv("$this->_key=$this->_value");
+		$sources = new \ReflectionProperty('AzureOSS\Storage\Common\CloudConfigurationManager', '_sources');
 
-        // Test
-        $actual = CloudConfigurationManager::getConnectionString($this->_key);
+		$sources->setValue(null, []);
+	}
 
-        // Assert
-        self::assertEquals($this->_value, $actual);
+	public function testGetConnectionStringFromEnvironmentVariable()
+	{
+		// Setup
+		putenv("{$this->_key}={$this->_value}");
 
-        // Clean
-        putenv($this->_key);
-    }
+		// Test
+		$actual = CloudConfigurationManager::getConnectionString($this->_key);
 
-    public function testGetConnectionStringDoesNotExist()
-    {
-        // Test
-        $actual = CloudConfigurationManager::getConnectionString('does not exist');
+		// Assert
+		self::assertEquals($this->_value, $actual);
 
-        // Assert
-        self::assertEmpty($actual);
-    }
+		// Clean
+		putenv($this->_key);
+	}
 
-    public function testRegisterSource()
-    {
-        // Setup
-        $expectedKey = $this->_key;
-        $expectedValue = $this->_value . 'extravalue';
+	public function testGetConnectionStringDoesNotExist()
+	{
+		// Test
+		$actual = CloudConfigurationManager::getConnectionString('does not exist');
 
-        // Test
-        CloudConfigurationManager::registerSource(
-            'my_source',
-            static function ($key) use ($expectedKey, $expectedValue) {
-                if ($key == $expectedKey) {
-                    return $expectedValue;
-                }
-            },
-        );
+		// Assert
+		self::assertEmpty($actual);
+	}
 
-        // Assert
-        $actual = CloudConfigurationManager::getConnectionString($expectedKey);
-        self::assertEquals($expectedValue, $actual);
-    }
+	public function testRegisterSource()
+	{
+		// Setup
+		$expectedKey = $this->_key;
+		$expectedValue = $this->_value . 'extravalue';
 
-    public function testRegisterSourceWithPrepend()
-    {
-        // Setup
-        $expectedKey = $this->_key;
-        $expectedValue = $this->_value . 'extravalue2';
-        putenv("$this->_key=wrongvalue");
+		// Test
+		CloudConfigurationManager::registerSource(
+			'my_source',
+			static function ($key) use ($expectedKey, $expectedValue) {
+				if ($key == $expectedKey) {
+					return $expectedValue;
+				}
+			},
+		);
 
-        // Test
-        CloudConfigurationManager::registerSource(
-            'my_source',
-            static function ($key) use ($expectedKey, $expectedValue) {
-                if ($key == $expectedKey) {
-                    return $expectedValue;
-                }
-            },
-            true,
-        );
+		// Assert
+		$actual = CloudConfigurationManager::getConnectionString($expectedKey);
+		self::assertEquals($expectedValue, $actual);
+	}
 
-        // Assert
-        $actual = CloudConfigurationManager::getConnectionString($expectedKey);
-        self::assertEquals($expectedValue, $actual);
+	public function testRegisterSourceWithPrepend()
+	{
+		// Setup
+		$expectedKey = $this->_key;
+		$expectedValue = $this->_value . 'extravalue2';
+		putenv("{$this->_key}=wrongvalue");
 
-        // Clean
-        putenv($this->_key);
-    }
+		// Test
+		CloudConfigurationManager::registerSource(
+			'my_source',
+			static function ($key) use ($expectedKey, $expectedValue) {
+				if ($key == $expectedKey) {
+					return $expectedValue;
+				}
+			},
+			true,
+		);
 
-    public function testUnRegisterSource()
-    {
-        // Setup
-        $expectedKey = $this->_key;
-        $expectedValue = $this->_value . 'extravalue3';
-        $name = 'my_source';
-        CloudConfigurationManager::registerSource(
-            $name,
-            static function ($key) use ($expectedKey, $expectedValue) {
-                if ($key == $expectedKey) {
-                    return $expectedValue;
-                }
-            },
-        );
+		// Assert
+		$actual = CloudConfigurationManager::getConnectionString($expectedKey);
+		self::assertEquals($expectedValue, $actual);
 
-        // Test
-        $callback = CloudConfigurationManager::unregisterSource($name);
+		// Clean
+		putenv($this->_key);
+	}
 
-        // Assert
-        $actual = CloudConfigurationManager::getConnectionString($expectedKey);
-        self::assertEmpty($actual);
-        self::assertNotNull($callback);
-    }
+	public function testUnRegisterSource()
+	{
+		// Setup
+		$expectedKey = $this->_key;
+		$expectedValue = $this->_value . 'extravalue3';
+		$name = 'my_source';
+		CloudConfigurationManager::registerSource(
+			$name,
+			static function ($key) use ($expectedKey, $expectedValue) {
+				if ($key == $expectedKey) {
+					return $expectedValue;
+				}
+			},
+		);
 
-    public function testRegisterSourceWithDefaultSource()
-    {
-        // Setup
-        $expectedKey = $this->_key;
-        $expectedValue = $this->_value . 'extravalue5';
-        CloudConfigurationManager::unregisterSource(ConnectionStringSource::ENVIRONMENT_SOURCE);
-        putenv("$expectedKey=$expectedValue");
+		// Test
+		$callback = CloudConfigurationManager::unregisterSource($name);
 
-        // Test
-        CloudConfigurationManager::registerSource(ConnectionStringSource::ENVIRONMENT_SOURCE);
+		// Assert
+		$actual = CloudConfigurationManager::getConnectionString($expectedKey);
+		self::assertEmpty($actual);
+		self::assertNotNull($callback);
+	}
 
-        // Assert
-        $actual = CloudConfigurationManager::getConnectionString($expectedKey);
-        self::assertEquals($expectedValue, $actual);
+	public function testRegisterSourceWithDefaultSource()
+	{
+		// Setup
+		$expectedKey = $this->_key;
+		$expectedValue = $this->_value . 'extravalue5';
+		CloudConfigurationManager::unregisterSource(ConnectionStringSource::ENVIRONMENT_SOURCE);
+		putenv("{$expectedKey}={$expectedValue}");
 
-        // Clean
-        putenv($expectedKey);
-    }
+		// Test
+		CloudConfigurationManager::registerSource(ConnectionStringSource::ENVIRONMENT_SOURCE);
 
-    public function testUnRegisterSourceWithDefaultSource()
-    {
-        // Setup
-        $expectedKey = $this->_key;
-        $expectedValue = $this->_value . 'extravalue4';
-        $name = 'my_source';
-        CloudConfigurationManager::registerSource(
-            $name,
-            static function ($key) use ($expectedKey, $expectedValue) {
-                if ($key == $expectedKey) {
-                    return $expectedValue;
-                }
-            },
-        );
+		// Assert
+		$actual = CloudConfigurationManager::getConnectionString($expectedKey);
+		self::assertEquals($expectedValue, $actual);
 
-        // Test
-        $callback = CloudConfigurationManager::unregisterSource(ConnectionStringSource::ENVIRONMENT_SOURCE);
+		// Clean
+		putenv($expectedKey);
+	}
 
-        // Assert
-        $actual = CloudConfigurationManager::getConnectionString($expectedKey);
-        self::assertEquals($expectedValue, $actual);
-        self::assertNotNull($callback);
-    }
+	public function testUnRegisterSourceWithDefaultSource()
+	{
+		// Setup
+		$expectedKey = $this->_key;
+		$expectedValue = $this->_value . 'extravalue4';
+		$name = 'my_source';
+		CloudConfigurationManager::registerSource(
+			$name,
+			static function ($key) use ($expectedKey, $expectedValue) {
+				if ($key == $expectedKey) {
+					return $expectedValue;
+				}
+			},
+		);
+
+		// Test
+		$callback = CloudConfigurationManager::unregisterSource(ConnectionStringSource::ENVIRONMENT_SOURCE);
+
+		// Assert
+		$actual = CloudConfigurationManager::getConnectionString($expectedKey);
+		self::assertEquals($expectedValue, $actual);
+		self::assertNotNull($callback);
+	}
 }

@@ -29,75 +29,90 @@ use AzureOSS\Storage\Tests\Framework\TestResources;
  */
 class ListBlobsResultTest extends \PHPUnit\Framework\TestCase
 {
-    public function testCreateWithEmpty()
-    {
-        // Setup
-        $sample = TestResources::listBlobsEmpty();
+	public function testCreateWithEmpty()
+	{
+		// Setup
+		$sample = TestResources::listBlobsEmpty();
 
-        // Test
-        $actual = ListBlobsResult::create($sample);
+		// Test
+		$actual = ListBlobsResult::create($sample);
 
-        // Assert
-        self::assertCount(0, $actual->getBlobs());
-        self::assertCount(0, $actual->getBlobPrefixes());
-        self::assertEquals(0, $actual->getMaxResults());
-    }
+		// Assert
+		self::assertCount(0, $actual->getBlobs());
+		self::assertCount(0, $actual->getBlobPrefixes());
+		self::assertEquals(0, $actual->getMaxResults());
+	}
 
-    public function testCreateWithOneEntry()
-    {
-        // Setup
-        $sample = TestResources::listBlobsOneEntry();
+	public function testCreateWithOneEntry()
+	{
+		// Setup
+		$sample = TestResources::listBlobsOneEntry();
 
-        // Test
-        $actual = ListBlobsResult::create($sample);
+		// Test
+		$actual = ListBlobsResult::create($sample);
 
-        // Assert
-        self::assertCount(1, $actual->getBlobs());
-        self::assertEquals($sample['@attributes']['ContainerName'], $actual->getContainerName());
-        self::assertCount(1, $actual->getBlobPrefixes());
-        self::assertEquals($sample['Marker'], $actual->getMarker());
-        self::assertEquals((int) ($sample['MaxResults']), $actual->getMaxResults());
-        self::assertEquals($sample['NextMarker'], $actual->getNextMarker());
-        self::assertEquals($sample['Delimiter'], $actual->getDelimiter());
-        self::assertEquals($sample['Prefix'], $actual->getPrefix());
-    }
+		// Assert
+		self::assertCount(1, $actual->getBlobs());
+		self::assertEquals($sample['@attributes']['ContainerName'], $actual->getContainerName());
+		self::assertCount(1, $actual->getBlobPrefixes());
+		self::assertEquals($sample['Marker'], $actual->getMarker());
+		self::assertEquals((int) $sample['MaxResults'], $actual->getMaxResults());
+		self::assertEquals($sample['NextMarker'], $actual->getNextMarker());
+		self::assertEquals($sample['Delimiter'], $actual->getDelimiter());
+		self::assertEquals($sample['Prefix'], $actual->getPrefix());
+	}
 
-    public function testCreateWithMultipleEntries()
-    {
-        // Setup
-        $sample = TestResources::listBlobsMultipleEntries();
+	public function testBlobUrlPreservesEndpointPathAndEscapesTheBlobName(): void
+	{
+		$sample = TestResources::listBlobsOneEntry();
+		$sample['@attributes']['ServiceEndpoint'] = 'https://example.com/account';
+		$sample['@attributes']['ContainerName'] = 'container';
+		$sample['Blobs']['Blob']['Name'] = 'directory/file #1';
 
-        // Test
-        $actual = ListBlobsResult::create($sample);
+		$result = ListBlobsResult::create($sample);
 
-        // Assert
-        self::assertCount(2, $actual->getBlobs());
-        self::assertCount(2, $actual->getBlobPrefixes());
-        self::assertEquals($sample['@attributes']['ContainerName'], $actual->getContainerName());
-        self::assertEquals($sample['Marker'], $actual->getMarker());
-        self::assertEquals((int) ($sample['MaxResults']), $actual->getMaxResults());
-        self::assertEquals($sample['NextMarker'], $actual->getNextMarker());
+		self::assertSame(
+			'https://example.com/account/container/directory/file%20%231',
+			$result->getBlobs()[0]->getUrl(),
+		);
+	}
 
-        return $actual;
-    }
+	public function testCreateWithMultipleEntries()
+	{
+		// Setup
+		$sample = TestResources::listBlobsMultipleEntries();
 
-    public function testCreateWithIsSecondary()
-    {
-        // Setup
-        $sample = TestResources::listBlobsOneEntry();
+		// Test
+		$actual = ListBlobsResult::create($sample);
 
-        // Test
-        $actual = ListBlobsResult::create($sample, 'SecondaryOnly');
+		// Assert
+		self::assertCount(2, $actual->getBlobs());
+		self::assertCount(2, $actual->getBlobPrefixes());
+		self::assertEquals($sample['@attributes']['ContainerName'], $actual->getContainerName());
+		self::assertEquals($sample['Marker'], $actual->getMarker());
+		self::assertEquals((int) $sample['MaxResults'], $actual->getMaxResults());
+		self::assertEquals($sample['NextMarker'], $actual->getNextMarker());
 
-        // Assert
-        self::assertCount(1, $actual->getBlobs());
-        self::assertEquals($sample['@attributes']['ContainerName'], $actual->getContainerName());
-        self::assertCount(1, $actual->getBlobPrefixes());
-        self::assertEquals($sample['Marker'], $actual->getMarker());
-        self::assertEquals((int) ($sample['MaxResults']), $actual->getMaxResults());
-        self::assertEquals($sample['NextMarker'], $actual->getNextMarker());
-        self::assertEquals($sample['Delimiter'], $actual->getDelimiter());
-        self::assertEquals($sample['Prefix'], $actual->getPrefix());
-        self::assertEquals('SecondaryOnly', $actual->getLocation());
-    }
+		return $actual;
+	}
+
+	public function testCreateWithIsSecondary()
+	{
+		// Setup
+		$sample = TestResources::listBlobsOneEntry();
+
+		// Test
+		$actual = ListBlobsResult::create($sample, 'SecondaryOnly');
+
+		// Assert
+		self::assertCount(1, $actual->getBlobs());
+		self::assertEquals($sample['@attributes']['ContainerName'], $actual->getContainerName());
+		self::assertCount(1, $actual->getBlobPrefixes());
+		self::assertEquals($sample['Marker'], $actual->getMarker());
+		self::assertEquals((int) $sample['MaxResults'], $actual->getMaxResults());
+		self::assertEquals($sample['NextMarker'], $actual->getNextMarker());
+		self::assertEquals($sample['Delimiter'], $actual->getDelimiter());
+		self::assertEquals($sample['Prefix'], $actual->getPrefix());
+		self::assertEquals('SecondaryOnly', $actual->getLocation());
+	}
 }

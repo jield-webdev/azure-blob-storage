@@ -31,117 +31,117 @@ use AzureOSS\Storage\Tests\Framework\TestResources;
  */
 class ContainerTest extends \PHPUnit\Framework\TestCase
 {
-    public function testSetName()
-    {
-        // Setup
-        $container = new Container();
-        $expected = TestResources::QUEUE1_NAME;
+	public function testSetName()
+	{
+		// Setup
+		$container = new Container();
+		$expected = TestResources::QUEUE1_NAME;
 
-        // Test
-        $container->setName($expected);
+		// Test
+		$container->setName($expected);
 
-        // Assert
-        self::assertEquals($expected, $container->getName());
-    }
+		// Assert
+		self::assertEquals($expected, $container->getName());
+	}
 
-    public function testGetName()
-    {
-        // Setup
-        $container = new Container();
-        $expected = TestResources::QUEUE1_NAME;
-        $container->setName($expected);
+	public function testGetName()
+	{
+		// Setup
+		$container = new Container();
+		$expected = TestResources::QUEUE1_NAME;
+		$container->setName($expected);
 
-        // Test
-        $actual = $container->getName();
+		// Test
+		$actual = $container->getName();
 
-        // Assert
-        self::assertEquals($expected, $actual);
-    }
+		// Assert
+		self::assertEquals($expected, $actual);
+	}
 
-    public function testSetUrl()
-    {
-        // Setup
-        $container = new Container();
-        $expected = TestResources::QUEUE1_NAME;
+	public function testSetUrl()
+	{
+		// Setup
+		$container = new Container();
+		$expected = TestResources::QUEUE1_NAME;
 
-        // Test
-        $container->setUrl($expected);
+		// Test
+		$container->setUrl($expected);
 
-        // Assert
-        self::assertEquals($expected, $container->getUrl());
-    }
+		// Assert
+		self::assertEquals($expected, $container->getUrl());
+	}
 
-    public function testGetUrl()
-    {
-        // Setup
-        $container = new Container();
-        $expected = TestResources::QUEUE_URI;
-        $container->setUrl($expected);
+	public function testGetUrl()
+	{
+		// Setup
+		$container = new Container();
+		$expected = TestResources::QUEUE_URI;
+		$container->setUrl($expected);
 
-        // Test
-        $actual = $container->getUrl();
+		// Test
+		$actual = $container->getUrl();
 
-        // Assert
-        self::assertEquals($expected, $actual);
-    }
+		// Assert
+		self::assertEquals($expected, $actual);
+	}
 
-    public function testSetMetadata()
-    {
-        // Setup
-        $container = new Container();
-        $expected = ['key1' => 'value1', 'key2' => 'value2'];
+	public function testSetMetadata()
+	{
+		// Setup
+		$container = new Container();
+		$expected = ['key1' => 'value1', 'key2' => 'value2'];
 
-        // Test
-        $container->setMetadata($expected);
+		// Test
+		$container->setMetadata($expected);
 
-        // Assert
-        self::assertEquals($expected, $container->getMetadata());
-    }
+		// Assert
+		self::assertEquals($expected, $container->getMetadata());
+	}
 
-    public function testGetMetadata()
-    {
-        // Setup
-        $container = new Container();
-        $expected = ['key1' => 'value1', 'key2' => 'value2'];
-        $container->setMetadata($expected);
+	public function testGetMetadata()
+	{
+		// Setup
+		$container = new Container();
+		$expected = ['key1' => 'value1', 'key2' => 'value2'];
+		$container->setMetadata($expected);
 
-        // Test
-        $actual = $container->getMetadata();
+		// Test
+		$actual = $container->getMetadata();
 
-        // Assert
-        self::assertEquals($expected, $actual);
-    }
+		// Assert
+		self::assertEquals($expected, $actual);
+	}
 
-    public function testSetProperties()
-    {
-        // Setup
-        $date = Utilities::rfc1123ToDateTime('Wed, 12 Aug 2009 20:39:39 GMT');
-        $container = new Container();
-        $expected = new ContainerProperties();
-        $expected->setETag('0x8CACB9BD7C1EEEC');
-        $expected->setLastModified($date);
+	public function testSetProperties()
+	{
+		// Setup
+		$date = Utilities::rfc1123ToDateTime('Wed, 12 Aug 2009 20:39:39 GMT');
+		$container = new Container();
+		$expected = new ContainerProperties();
+		$expected->setETag('0x8CACB9BD7C1EEEC');
+		$expected->setLastModified($date);
 
-        // Test
-        $container->setProperties($expected);
+		// Test
+		$container->setProperties($expected);
 
-        // Assert
-        self::assertEquals($expected, $container->getProperties());
-    }
+		// Assert
+		self::assertEquals($expected, $container->getProperties());
+	}
 
-    public function testGetProperties()
-    {
-        // Setup
-        $date = Utilities::rfc1123ToDateTime('Wed, 12 Aug 2009 20:39:39 GMT');
-        $container = new Container();
-        $expected = new ContainerProperties();
-        $expected->setETag('0x8CACB9BD7C1EEEC');
-        $expected->setLastModified($date);
-        $container->setProperties($expected);
+	public function testGetProperties()
+	{
+		// Setup
+		$date = Utilities::rfc1123ToDateTime('Wed, 12 Aug 2009 20:39:39 GMT');
+		$container = new Container();
+		$expected = new ContainerProperties();
+		$expected->setETag('0x8CACB9BD7C1EEEC');
+		$expected->setLastModified($date);
+		$container->setProperties($expected);
 
-        // Test
-        $actual = $container->getProperties();
+		// Test
+		$actual = $container->getProperties();
 
-        // Assert
-        self::assertEquals($expected, $actual);
-    }
+		// Assert
+		self::assertEquals($expected, $actual);
+	}
 }

@@ -29,84 +29,84 @@ use AzureOSS\Storage\Common\Exceptions\InvalidArgumentTypeException;
  */
 class CreateContainerOptionsTest extends \PHPUnit\Framework\TestCase
 {
-    public function testGetPublicAccess()
-    {
-        // Setup
-        $properties = new CreateContainerOptions();
-        $expected = 'blob';
-        $properties->setPublicAccess($expected);
+	public function testGetPublicAccess()
+	{
+		// Setup
+		$properties = new CreateContainerOptions();
+		$expected = 'blob';
+		$properties->setPublicAccess($expected);
 
-        // Test
-        $actual = $properties->getPublicAccess();
+		// Test
+		$actual = $properties->getPublicAccess();
 
-        // Assert
-        self::assertEquals($expected, $actual);
-    }
+		// Assert
+		self::assertEquals($expected, $actual);
+	}
 
-    public function testSetPublicAccess()
-    {
-        // Setup
-        $properties = new CreateContainerOptions();
-        $expected = 'container';
+	public function testSetPublicAccess()
+	{
+		// Setup
+		$properties = new CreateContainerOptions();
+		$expected = 'container';
 
-        // Test
-        $properties->setPublicAccess($expected);
+		// Test
+		$properties->setPublicAccess($expected);
 
-        // Assert
-        $actual = $properties->getPublicAccess();
-        self::assertEquals($expected, $actual);
-    }
+		// Assert
+		$actual = $properties->getPublicAccess();
+		self::assertEquals($expected, $actual);
+	}
 
-    public function testSetPublicAccessInvalidValueFail()
-    {
-        // Setup
-        $properties = new CreateContainerOptions();
-        $expected = new \DateTime();
-        $this->expectException(get_class(new InvalidArgumentTypeException('')));
+	public function testSetPublicAccessInvalidValueFail()
+	{
+		// Setup
+		$properties = new CreateContainerOptions();
+		$expected = new \DateTime();
+		$this->expectException(get_class(new InvalidArgumentTypeException('')));
 
-        // Test
-        $properties->setPublicAccess($expected);
-    }
+		// Test
+		$properties->setPublicAccess($expected);
+	}
 
-    public function testSetMetadata()
-    {
-        // Setup
-        $container = new CreateContainerOptions();
-        $expected = ['key1' => 'value1', 'key2' => 'value2'];
+	public function testSetMetadata()
+	{
+		// Setup
+		$container = new CreateContainerOptions();
+		$expected = ['key1' => 'value1', 'key2' => 'value2'];
 
-        // Test
-        $container->setMetadata($expected);
+		// Test
+		$container->setMetadata($expected);
 
-        // Assert
-        self::assertEquals($expected, $container->getMetadata());
-    }
+		// Assert
+		self::assertEquals($expected, $container->getMetadata());
+	}
 
-    public function testGetMetadata()
-    {
-        // Setup
-        $container = new CreateContainerOptions();
-        $expected = ['key1' => 'value1', 'key2' => 'value2'];
-        $container->setMetadata($expected);
+	public function testGetMetadata()
+	{
+		// Setup
+		$container = new CreateContainerOptions();
+		$expected = ['key1' => 'value1', 'key2' => 'value2'];
+		$container->setMetadata($expected);
 
-        // Test
-        $actual = $container->getMetadata();
+		// Test
+		$actual = $container->getMetadata();
 
-        // Assert
-        self::assertEquals($expected, $actual);
-    }
+		// Assert
+		self::assertEquals($expected, $actual);
+	}
 
-    public function testAddMetadata()
-    {
-        // Setup
-        $container = new CreateContainerOptions();
-        $key = 'key1';
-        $value = 'value1';
-        $expected = [$key => $value];
+	public function testAddMetadata()
+	{
+		// Setup
+		$container = new CreateContainerOptions();
+		$key = 'key1';
+		$value = 'value1';
+		$expected = [$key => $value];
 
-        // Test
-        $container->addMetadata($key, $value);
+		// Test
+		$container->addMetadata($key, $value);
 
-        // Assert
-        self::assertEquals($expected, $container->getMetadata());
-    }
+		// Assert
+		self::assertEquals($expected, $container->getMetadata());
+	}
 }

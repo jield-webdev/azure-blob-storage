@@ -26,20 +26,20 @@ namespace AzureOSS\Storage\Tests\Unit\Common\Internal\Serialization;
  */
 class DummyClass
 {
-    private $_attributes;
+	private $_attributes;
 
-    public function __construct()
-    {
-        $this->_attributes = [];
-    }
+	public function __construct()
+	{
+		$this->_attributes = [];
+	}
 
-    public function addAttribute($attributeKey, $attributeValue)
-    {
-        $this->_attributes[$attributeKey] = $attributeValue;
-    }
+	public function addAttribute($attributeKey, $attributeValue)
+	{
+		$this->_attributes[$attributeKey] = $attributeValue;
+	}
 
-    public function getAttributes()
-    {
-        return $this->_attributes;
-    }
+	public function getAttributes()
+	{
+		return $this->_attributes;
+	}
 }

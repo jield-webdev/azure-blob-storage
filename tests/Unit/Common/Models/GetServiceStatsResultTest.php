@@ -31,17 +31,17 @@ use AzureOSS\Storage\Tests\Framework\TestResources;
  */
 class GetServiceStatsResultTest extends \PHPUnit\Framework\TestCase
 {
-    public function testCreate()
-    {
-        $sample = TestResources::getServiceStatsSample();
-        $geo = $sample[Resources::XTAG_GEO_REPLICATION];
-        $expectedStatus = $geo[Resources::XTAG_STATUS];
-        $expectedSyncTime = Utilities::convertToDateTime($geo[Resources::XTAG_LAST_SYNC_TIME]);
-        // Test
-        $result = GetServiceStatsResult::create($sample);
+	public function testCreate()
+	{
+		$sample = TestResources::getServiceStatsSample();
+		$geo = $sample[Resources::XTAG_GEO_REPLICATION];
+		$expectedStatus = $geo[Resources::XTAG_STATUS];
+		$expectedSyncTime = Utilities::convertToDateTime($geo[Resources::XTAG_LAST_SYNC_TIME]);
+		// Test
+		$result = GetServiceStatsResult::create($sample);
 
-        // Assert
-        self::assertEquals($expectedSyncTime, $result->getLastSyncTime());
-        self::assertEquals($expectedStatus, $result->getStatus());
-    }
+		// Assert
+		self::assertEquals($expectedSyncTime, $result->getLastSyncTime());
+		self::assertEquals($expectedStatus, $result->getStatus());
+	}
 }

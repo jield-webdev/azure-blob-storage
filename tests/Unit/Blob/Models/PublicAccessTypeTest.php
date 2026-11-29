@@ -29,10 +29,10 @@ use AzureOSS\Storage\Common\Internal\Resources;
  */
 class PublicAccessTypeTest extends \PHPUnit\Framework\TestCase
 {
-    public function testPublicAccessType()
-    {
-        self::assertEquals(PublicAccessType::BLOBS_ONLY, 'blob');
-        self::assertEquals(PublicAccessType::CONTAINER_AND_BLOBS, 'container');
-        self::assertEquals(PublicAccessType::NONE, Resources::EMPTY_STRING);
-    }
+	public function testPublicAccessType()
+	{
+		self::assertEquals(PublicAccessType::BLOBS_ONLY, 'blob');
+		self::assertEquals(PublicAccessType::CONTAINER_AND_BLOBS, 'container');
+		self::assertEquals(PublicAccessType::NONE, Resources::EMPTY_STRING);
+	}
 }

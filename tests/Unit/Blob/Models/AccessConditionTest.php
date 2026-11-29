@@ -29,105 +29,105 @@ use AzureOSS\Storage\Common\Internal\Resources;
  */
 class AccessConditionTest extends \PHPUnit\Framework\TestCase
 {
-    public function testConstruct()
-    {
-        // Setup
-        $expectedHeaderType = Resources::IF_MATCH;
-        $expectedValue = '0x8CAFB82EFF70C46';
+	public function testConstruct()
+	{
+		// Setup
+		$expectedHeaderType = Resources::IF_MATCH;
+		$expectedValue = '0x8CAFB82EFF70C46';
 
-        // Test
-        $actual = AccessCondition::ifMatch($expectedValue);
+		// Test
+		$actual = AccessCondition::ifMatch($expectedValue);
 
-        // Assert
-        self::assertEquals($expectedHeaderType, $actual->getHeader());
-        self::assertEquals($expectedValue, $actual->getValue());
-    }
+		// Assert
+		self::assertEquals($expectedHeaderType, $actual->getHeader());
+		self::assertEquals($expectedValue, $actual->getValue());
+	}
 
-    public function testNone()
-    {
-        // Setup
-        $expectedHeader = Resources::EMPTY_STRING;
-        $expectedValue = null;
+	public function testNone()
+	{
+		// Setup
+		$expectedHeader = Resources::EMPTY_STRING;
+		$expectedValue = null;
 
-        // Test
-        $actual = AccessCondition::none();
+		// Test
+		$actual = AccessCondition::none();
 
-        // Assert
-        self::assertEquals($expectedHeader, $actual->getHeader());
-        self::assertEquals($expectedValue, $actual->getValue());
-    }
+		// Assert
+		self::assertEquals($expectedHeader, $actual->getHeader());
+		self::assertEquals($expectedValue, $actual->getValue());
+	}
 
-    public function testIfModifiedSince()
-    {
-        // Setup
-        $expectedHeader = Resources::IF_MODIFIED_SINCE;
-        $expectedValue = new \DateTime('Sun, 25 Sep 2011 00:42:49 GMT');
+	public function testIfModifiedSince()
+	{
+		// Setup
+		$expectedHeader = Resources::IF_MODIFIED_SINCE;
+		$expectedValue = new \DateTime('Sun, 25 Sep 2011 00:42:49 GMT');
 
-        // Test
-        $actual = AccessCondition::ifModifiedSince($expectedValue);
+		// Test
+		$actual = AccessCondition::ifModifiedSince($expectedValue);
 
-        // Assert
-        self::assertEquals($expectedHeader, $actual->getHeader());
-        self::assertEquals($expectedValue, $actual->getValue());
-    }
+		// Assert
+		self::assertEquals($expectedHeader, $actual->getHeader());
+		self::assertEquals($expectedValue, $actual->getValue());
+	}
 
-    public function testIfMatch()
-    {
-        // Setup
-        $expectedHeader = Resources::IF_MATCH;
-        $expectedValue = '0x8CAFB82EFF70C46';
+	public function testIfMatch()
+	{
+		// Setup
+		$expectedHeader = Resources::IF_MATCH;
+		$expectedValue = '0x8CAFB82EFF70C46';
 
-        // Test
-        $actual = AccessCondition::ifMatch($expectedValue);
+		// Test
+		$actual = AccessCondition::ifMatch($expectedValue);
 
-        // Assert
-        self::assertEquals($expectedHeader, $actual->getHeader());
-        self::assertEquals($expectedValue, $actual->getValue());
-    }
+		// Assert
+		self::assertEquals($expectedHeader, $actual->getHeader());
+		self::assertEquals($expectedValue, $actual->getValue());
+	}
 
-    public function testIfNoneMatch()
-    {
-        // Setup
-        $expectedHeader = Resources::IF_NONE_MATCH;
-        $expectedValue = '0x8CAFB82EFF70C46';
+	public function testIfNoneMatch()
+	{
+		// Setup
+		$expectedHeader = Resources::IF_NONE_MATCH;
+		$expectedValue = '0x8CAFB82EFF70C46';
 
-        // Test
-        $actual = AccessCondition::ifNoneMatch($expectedValue);
+		// Test
+		$actual = AccessCondition::ifNoneMatch($expectedValue);
 
-        // Assert
-        self::assertEquals($expectedHeader, $actual->getHeader());
-        self::assertEquals($expectedValue, $actual->getValue());
-    }
+		// Assert
+		self::assertEquals($expectedHeader, $actual->getHeader());
+		self::assertEquals($expectedValue, $actual->getValue());
+	}
 
-    public function testIfNotModifiedSince()
-    {
-        // Setup
-        $expectedHeader = Resources::IF_UNMODIFIED_SINCE;
-        $expectedValue = new \DateTime('Sun, 25 Sep 2011 00:42:49 GMT');
+	public function testIfNotModifiedSince()
+	{
+		// Setup
+		$expectedHeader = Resources::IF_UNMODIFIED_SINCE;
+		$expectedValue = new \DateTime('Sun, 25 Sep 2011 00:42:49 GMT');
 
-        // Test
-        $actual = AccessCondition::ifNotModifiedSince($expectedValue);
+		// Test
+		$actual = AccessCondition::ifNotModifiedSince($expectedValue);
 
-        // Assert
-        self::assertEquals($expectedHeader, $actual->getHeader());
-        self::assertEquals($expectedValue, $actual->getValue());
-    }
+		// Assert
+		self::assertEquals($expectedHeader, $actual->getHeader());
+		self::assertEquals($expectedValue, $actual->getValue());
+	}
 
-    public function testIsValidWithValid()
-    {
-        // Test
-        $actual = AccessCondition::isValid(Resources::IF_MATCH);
+	public function testIsValidWithValid()
+	{
+		// Test
+		$actual = AccessCondition::isValid(Resources::IF_MATCH);
 
-        // Assert
-        self::assertTrue($actual);
-    }
+		// Assert
+		self::assertTrue($actual);
+	}
 
-    public function testIsValidWithInvalid()
-    {
-        // Test
-        $actual = AccessCondition::isValid('1234');
+	public function testIsValidWithInvalid()
+	{
+		// Test
+		$actual = AccessCondition::isValid('1234');
 
-        // Assert
-        self::assertFalse($actual);
-    }
+		// Assert
+		self::assertFalse($actual);
+	}
 }

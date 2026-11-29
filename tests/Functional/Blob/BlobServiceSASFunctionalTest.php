@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * LICENSE: The MIT License (the "License")
  * you may not use this file except in compliance with the License.
@@ -12,331 +14,108 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  *
- * PHP version 5
- *
  * @see      https://github.com/azure/azure-storage-php
  */
 
 namespace AzureOSS\Storage\Tests\Functional\Blob;
 
+use AzureOSS\Storage\Blob\BlobRestProxy;
+use AzureOSS\Storage\Blob\BlobSharedAccessSignatureHelper;
 use AzureOSS\Storage\Common\Internal\Resources;
 use AzureOSS\Storage\Tests\Framework\SASFunctionalTestBase;
-use AzureOSS\Storage\Tests\Framework\TestResources;
+use PHPUnit\Framework\Attributes\DataProvider;
 
-/**
- * Tests for service SAS proxy tests.
- *
- * @see      https://github.com/azure/azure-storage-php
- */
-class BlobServiceSASFunctionalTest extends SASFunctionalTestBase
+final class BlobServiceSASFunctionalTest extends SASFunctionalTestBase
 {
-    public function testBlobServiceSAS()
-    {
-        $helper = new BlobSharedAccessSignatureHelperMock(
-            $this->serviceSettings->getName(),
-            $this->serviceSettings->getKey(),
-        );
+	/** @return iterable<string, array{string}> */
+	public static function blobNames(): iterable
+	{
+		yield 'ASCII' => ['blob'];
+		yield 'UTF-8' => ['eñe20!'];
+	}
 
-        //setup the proxies for creating containers
-        $this->setUpWithConnectionString($this->connectionString);
+	#[DataProvider('blobNames')]
+	public function testContainerSasAllowsBlobLifecycle(string $blobPrefix): void
+	{
+		$container = $this->createTestContainer();
+		$proxy = $this->createBlobServiceSasProxy(Resources::RESOURCE_TYPE_CONTAINER, $container, 'racwdl');
 
-        $containerProxies = [];
-        $containers = [];
-        $containers[] = TestResources::getInterestingName('con');
-        $this->safeCreateContainer($containers[0]);
-        $containers[] = TestResources::getInterestingName('con');
-        $this->safeCreateContainer($containers[1]);
+		$appendBlob = $blobPrefix . '-append';
+		$content = random_bytes(1024);
+		$proxy->createAppendBlob($container, $appendBlob);
+		$blobs = $proxy->listBlobs($container)->getBlobs();
+		self::assertCount(1, $blobs);
+		self::assertSame($appendBlob, $blobs[0]->getName());
+		$proxy->appendBlock($container, $appendBlob, $content);
 
-        //Full permission for container0
-        $containerProxies[] = $this->createProxyWithBlobSASfromArray(
-            $helper,
-            TestResources::getInterestingBlobOrFileSASTestCase(
-                'racwdl',
-                Resources::RESOURCE_TYPE_CONTAINER,
-                $containers[0],
-            ),
-        );
-        //Full permission for container1
-        $containerProxies[] = $this->createProxyWithBlobSASfromArray(
-            $helper,
-            TestResources::getInterestingBlobOrFileSASTestCase(
-                'racwdl',
-                Resources::RESOURCE_TYPE_CONTAINER,
-                $containers[1],
-            ),
-        );
+		$blockBlob = $blobPrefix . '-block';
+		$proxy->createBlockBlob($container, $blockBlob, $content);
+		$this->assertBlobContent($proxy, $container, $appendBlob, $content);
+		$this->assertBlobContent($proxy, $container, $blockBlob, $content);
 
-        //Validate the permission for each of the proxy/container pair
-        for ($i = 0; $i < 2; ++$i) {
-            $proxy = $containerProxies[$i];
-            $container = $containers[$i];
-            //c
-            $blob0 = TestResources::getInterestingName('blob');
-            $proxy->createAppendBlob($container, $blob0);
-            //l
-            $result = $proxy->listBlobs($container);
-            self::assertEquals($blob0, $result->getBlobs()[0]->getName());
-            //a
-            $content = \openssl_random_pseudo_bytes(1024);
-            $proxy->appendBlock($container, $blob0, $content);
-            //w
-            $blob1 = TestResources::getInterestingName('blob');
-            $proxy->createBlockBlob($container, $blob1, $content);
-            //r
-            $actualContent = \stream_get_contents(
-                $proxy->getBlob($container, $blob0)->getContentStream(),
-            );
-            self::assertEquals($content, $actualContent);
-            $actualContent = \stream_get_contents(
-                $proxy->getBlob($container, $blob1)->getContentStream(),
-            );
-            self::assertEquals($content, $actualContent);
-            //d
-            $proxy->deleteBlob($container, $blob0);
-            $proxy->deleteBlob($container, $blob1);
-            $result = $proxy->listBlobs($container);
-            self::assertCount(0, $result->getBlobs());
-        }
-        //Validate that a cross access with wrong proxy/container pair
-        //would not be successful
-        for ($i = 0; $i < 2; ++$i) {
-            $proxy = $containerProxies[$i];
-            $container = $containers[1 - $i];
-            $blob0 = TestResources::getInterestingName('blob');
-            //c
-            $this->validateServiceExceptionErrorMessage(
-                'Server failed to authenticate the request.',
-                static function () use ($proxy, $container, $blob0) {
-                    $proxy->createAppendBlob($container, $blob0);
-                },
-            );
-            //l
-            $this->validateServiceExceptionErrorMessage(
-                'Server failed to authenticate the request.',
-                static function () use ($proxy, $container) {
-                    $proxy->listBlobs($container);
-                },
-            );
-            //w
-            $this->validateServiceExceptionErrorMessage(
-                'Server failed to authenticate the request.',
-                static function () use ($proxy, $container) {
-                    $proxy->createBlockBlob($container, 'myblob', 'testcontent');
-                },
-            );
-        }
+		$proxy->deleteBlob($container, $appendBlob);
+		$proxy->deleteBlob($container, $blockBlob);
+		self::assertSame([], $proxy->listBlobs($container)->getBlobs());
+	}
 
-        //No list permission
-        $containerProxy = $this->createProxyWithBlobSASfromArray(
-            $helper,
-            TestResources::getInterestingBlobOrFileSASTestCase(
-                'racwd',
-                Resources::RESOURCE_TYPE_CONTAINER,
-                $containers[0],
-            ),
-        );
-        $container = $containers[0];
-        //l
-        $this->validateServiceExceptionErrorMessage(
-            'Server failed to authenticate the request.',
-            static function () use ($proxy, $container) {
-                $proxy->listBlobs($container);
-            },
-        );
-        //can c and d
-        $blob0 = TestResources::getInterestingName('blob');
-        $containerProxy->createAppendBlob($container, $blob0);
-        $containerProxy->deleteBlob($container, $blob0);
+	public function testContainerSasCannotAccessAnotherContainer(): void
+	{
+		$signedContainer = $this->createTestContainer();
+		$otherContainer = $this->createTestContainer();
+		$proxy = $this->createBlobServiceSasProxy(Resources::RESOURCE_TYPE_CONTAINER, $signedContainer, 'racwdl');
 
-        //blob permission
-        $blob = TestResources::getInterestingName('blob');
-        $blobProxy = $this->createProxyWithBlobSASfromArray(
-            $helper,
-            TestResources::getInterestingBlobOrFileSASTestCase(
-                'racwd',
-                Resources::RESOURCE_TYPE_BLOB,
-                $container . '/' . $blob,
-            ),
-        );
-        //l cannot be performed
-        $this->validateServiceExceptionErrorMessage(
-            'The specified signed resource is not allowed for the this resource level',
-            static function () use ($blobProxy, $container) {
-                $blobProxy->listBlobs($container);
-            },
-        );
-        $content = \openssl_random_pseudo_bytes(20);
-        //rcwd can be performed.
-        $blobProxy->createBlockBlob($container, $blob, $content);
-        $actual = stream_get_contents($blobProxy->getBlob($container, $blob)->getContentStream());
-        self::assertEquals($content, $actual);
-        $blobProxy->deleteBlob($container, $blob);
-    }
+		$this->assertSasForbidden(
+			static fn() => $proxy->createAppendBlob($otherContainer, 'blob'),
+			'AuthenticationFailed',
+			'AuthorizationFailure',
+		);
+		$this->assertSasForbidden(
+			static fn() => $proxy->listBlobs($otherContainer),
+			'AuthenticationFailed',
+			'AuthorizationFailure',
+		);
+	}
 
-    public function testBlobServiceSASNonUTF8Char()
-    {
-        $helper = new BlobSharedAccessSignatureHelperMock(
-            $this->serviceSettings->getName(),
-            $this->serviceSettings->getKey(),
-        );
+	public function testContainerSasWithoutListPermissionRejectsListing(): void
+	{
+		$container = $this->createTestContainer();
+		$proxy = $this->createBlobServiceSasProxy(Resources::RESOURCE_TYPE_CONTAINER, $container, 'cd');
 
-        //setup the proxies for creating containers
-        $this->setUpWithConnectionString($this->connectionString);
+		$proxy->createAppendBlob($container, 'blob');
+		$this->assertSasForbidden(
+			static fn() => $proxy->listBlobs($container),
+			'AuthorizationPermissionMismatch',
+		);
+		$proxy->deleteBlob($container, 'blob');
+	}
 
-        $containerProxies = [];
-        $containers = [];
-        $containers[] = TestResources::getInterestingName('con');
-        $this->safeCreateContainer($containers[0]);
-        $containers[] = TestResources::getInterestingName('con');
-        $this->safeCreateContainer($containers[1]);
+	public function testBlobSasCannotListItsContainer(): void
+	{
+		$container = $this->createTestContainer();
+		$blob = 'eñe20!';
+		$proxy = $this->createBlobServiceSasProxy(Resources::RESOURCE_TYPE_BLOB, $container . '/' . $blob, 'racwd');
 
-        //Full permission for container0
-        $containerProxies[] = $this->createProxyWithBlobSASfromArray(
-            $helper,
-            TestResources::getInterestingBlobOrFileSASTestCase(
-                'racwdl',
-                Resources::RESOURCE_TYPE_CONTAINER,
-                $containers[0],
-            ),
-        );
-        //Full permission for container1
-        $containerProxies[] = $this->createProxyWithBlobSASfromArray(
-            $helper,
-            TestResources::getInterestingBlobOrFileSASTestCase(
-                'racwdl',
-                Resources::RESOURCE_TYPE_CONTAINER,
-                $containers[1],
-            ),
-        );
+		$content = random_bytes(20);
+		$proxy->createBlockBlob($container, $blob, $content);
+		$this->assertBlobContent($proxy, $container, $blob, $content);
+		$this->assertSasForbidden(
+			static fn() => $proxy->listBlobs($container),
+			'AuthorizationResourceTypeMismatch',
+			'AuthenticationFailed',
+			'AuthorizationFailure',
+		);
+		$proxy->deleteBlob($container, $blob);
+	}
 
-        //Validate the permission for each of the proxy/container pair
-        for ($i = 0; $i < 2; ++$i) {
-            $proxy = $containerProxies[$i];
-            $container = $containers[$i];
-            //c
-            $blobPrefix = 'eñe20!';
-            $blob0 = TestResources::getInterestingName($blobPrefix);
-            $proxy->createAppendBlob($container, $blob0);
-            //l
-            $result = $proxy->listBlobs($container);
-            self::assertEquals($blob0, $result->getBlobs()[0]->getName());
-            //a
-            $content = \openssl_random_pseudo_bytes(1024);
-            $proxy->appendBlock($container, $blob0, $content);
-            //w
-            $blob1 = TestResources::getInterestingName($blobPrefix);
-            $proxy->createBlockBlob($container, $blob1, $content);
-            //r
-            $actualContent = \stream_get_contents(
-                $proxy->getBlob($container, $blob0)->getContentStream(),
-            );
-            self::assertEquals($content, $actualContent);
-            $actualContent = \stream_get_contents(
-                $proxy->getBlob($container, $blob1)->getContentStream(),
-            );
-            self::assertEquals($content, $actualContent);
-            //d
-            $proxy->deleteBlob($container, $blob0);
-            $proxy->deleteBlob($container, $blob1);
-            $result = $proxy->listBlobs($container);
-            self::assertCount(0, $result->getBlobs());
-        }
-        //Validate that a cross access with wrong proxy/container pair
-        //would not be successful
-        for ($i = 0; $i < 2; ++$i) {
-            $proxy = $containerProxies[$i];
-            $container = $containers[1 - $i];
-            $blob0 = TestResources::getInterestingName($blobPrefix);
-            //c
-            $this->validateServiceExceptionErrorMessage(
-                'Server failed to authenticate the request.',
-                static function () use ($proxy, $container, $blob0) {
-                    $proxy->createAppendBlob($container, $blob0);
-                },
-            );
-            //l
-            $this->validateServiceExceptionErrorMessage(
-                'Server failed to authenticate the request.',
-                static function () use ($proxy, $container) {
-                    $proxy->listBlobs($container);
-                },
-            );
-            //w
-            $this->validateServiceExceptionErrorMessage(
-                'Server failed to authenticate the request.',
-                static function () use ($proxy, $container) {
-                    $proxy->createBlockBlob($container, 'myblob', 'testcontent');
-                },
-            );
-        }
+	private function createBlobServiceSasProxy(string $resource, string $name, string $permissions): BlobRestProxy
+	{
+		$helper = new BlobSharedAccessSignatureHelper($this->accountName, $this->accountKey);
 
-        //No list permission
-        $containerProxy = $this->createProxyWithBlobSASfromArray(
-            $helper,
-            TestResources::getInterestingBlobOrFileSASTestCase(
-                'racwd',
-                Resources::RESOURCE_TYPE_CONTAINER,
-                $containers[0],
-            ),
-        );
-        $container = $containers[0];
-        //l
-        $this->validateServiceExceptionErrorMessage(
-            'Server failed to authenticate the request.',
-            static function () use ($proxy, $container) {
-                $proxy->listBlobs($container);
-            },
-        );
-        //can c and d
-        $blob0 = TestResources::getInterestingName($blobPrefix);
-        $containerProxy->createAppendBlob($container, $blob0);
-        $containerProxy->deleteBlob($container, $blob0);
-
-        //blob permission
-        $blob = TestResources::getInterestingName($blobPrefix);
-        $blobProxy = $this->createProxyWithBlobSASfromArray(
-            $helper,
-            TestResources::getInterestingBlobOrFileSASTestCase(
-                'racwd',
-                Resources::RESOURCE_TYPE_BLOB,
-                $container . '/' . $blob,
-            ),
-        );
-        //l cannot be performed
-        $this->validateServiceExceptionErrorMessage(
-            'The specified signed resource is not allowed for the this resource level',
-            static function () use ($blobProxy, $container) {
-                $blobProxy->listBlobs($container);
-            },
-        );
-        $content = \openssl_random_pseudo_bytes(20);
-        //rcwd can be performed.
-        $blobProxy->createBlockBlob($container, $blob, $content);
-        $actual = stream_get_contents($blobProxy->getBlob($container, $blob)->getContentStream());
-        self::assertEquals($content, $actual);
-        $blobProxy->deleteBlob($container, $blob);
-    }
-
-    private function createProxyWithBlobSASfromArray($helper, $testCase)
-    {
-        $sas = $helper->generateBlobServiceSharedAccessSignatureToken(
-            $testCase['signedResource'],
-            $testCase['resourceName'],
-            $testCase['signedPermissions'],
-            $testCase['signedExpiry'],
-            $testCase['signedStart'],
-            $testCase['signedIP'],
-            $testCase['signedProtocol'],
-            $testCase['signedIdentifier'],
-            $testCase['cacheControl'],
-            $testCase['contentDisposition'],
-            $testCase['contentEncoding'],
-            $testCase['contentLanguage'],
-            $testCase['contentType'],
-        );
-
-        $accountName = $helper->getAccountName();
-
-        return $this->createProxyWithSAS($sas, $accountName, $testCase['signedResource']);
-    }
+		return $this->createProxyWithSAS($helper->generateBlobServiceSharedAccessSignatureToken(
+			$resource,
+			$name,
+			$permissions,
+			$this->sasExpiry(),
+		));
+	}
 }

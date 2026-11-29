@@ -9,85 +9,89 @@ use Psr\Http\Message\RequestInterface;
 
 class CommonRequestMiddleware extends MiddlewareBase
 {
+	private string $userAgent;
 
+	/**
+	 * Creates CommonRequestMiddleware with the passed scheme and headers to
+	 * be added.
+	 *
+	 * @param IAuthScheme|null $authenticationScheme The authentication scheme.
+	 * @param string $msVersion Azure Storage Service API version,
+	 *                                          like '2016-05-31'.
+	 * @param string $serviceSDKVersion Like '1.0.1' or '1.2.0'.
+	 * @param array<string, string|list<string>> $headers The headers to be added.
+	 */
+	public function __construct(
+		private readonly ?IAuthScheme $authenticationScheme,
+		private readonly string $msVersion,
+		string $serviceSDKVersion,
+		private readonly array $headers = [],
+	) {
+		$this->userAgent = $this->getUserAgent($serviceSDKVersion);
+	}
 
+	/**
+	 * Add the provided headers, the date, then sign the request using the
+	 * authentication scheme, and return it.
+	 *
+	 * @param RequestInterface $request un-signed request.
+	 *
+	 * @return RequestInterface
+	 */
+	#[\Override]
+	protected function onRequest(RequestInterface $request): RequestInterface
+	{
+		$result = $request;
 
-    private string $userAgent;
+		//Adding headers.
+		foreach ($this->headers as $key => $value) {
+			if ($result->hasHeader($key)) {
+				continue;
+			}
 
-    /**
-     * Creates CommonRequestMiddleware with the passed scheme and headers to
-     * be added.
-     *
-     * @param IAuthScheme|null $authenticationScheme The authentication scheme.
-     * @param string $msVersion Azure Storage Service API version,
-     *                                          like '2016-05-31'.
-     * @param string $serviceSDKVersion Like '1.0.1' or '1.2.0'.
-     * @param array $headers The headers to be added.
-     */
-    public function __construct(
-        private readonly ?IAuthScheme $authenticationScheme,
-        private $msVersion,
-        $serviceSDKVersion,
-        private readonly array $headers = [],
-    ) {
-        $this->userAgent            = $this->getUserAgent($serviceSDKVersion);
-    }
+			$result = $result->withHeader($key, $value);
+		}
 
-    /**
-     * Add the provided headers, the date, then sign the request using the
-     * authentication scheme, and return it.
-     *
-     * @param RequestInterface $request un-signed request.
-     *
-     * @return RequestInterface
-     */
-    #[\Override]
-    protected function onRequest(RequestInterface $request): RequestInterface
-    {
-        $result = $request;
+		//rewriting version and user-agent.
+		$result = $result->withHeader(
+			Resources::X_MS_VERSION,
+			$this->msVersion,
+		);
+		$result = $result->withHeader(
+			Resources::USER_AGENT,
+			$this->userAgent,
+		);
 
-        //Adding headers.
-        foreach ($this->headers as $key => $value) {
-            $headers = $result->getHeaders();
-            if (!array_key_exists($key, $headers)) {
-                $result = $result->withHeader($key, $value);
-            }
-        }
+		//Adding date.
+		$date = gmdate(Resources::AZURE_DATE_FORMAT, time());
+		$result = $result->withHeader(Resources::DATE, $date);
 
-        //rewriting version and user-agent.
-        $result = $result->withHeader(
-            Resources::X_MS_VERSION,
-            $this->msVersion,
-        );
-        $result = $result->withHeader(
-            Resources::USER_AGENT,
-            $this->userAgent,
-        );
+		//Adding client request-ID if not specified by the user.
+		if (!$result->hasHeader(Resources::X_MS_CLIENT_REQUEST_ID)) {
+			$result = $result->withHeader(Resources::X_MS_CLIENT_REQUEST_ID, \uniqid());
+		}
 
-        //Adding date.
-        $date   = gmdate(Resources::AZURE_DATE_FORMAT, time());
-        $result = $result->withHeader(Resources::DATE, $date);
+		//Sign the request if authentication scheme is not null.
+		return $this->authenticationScheme === null
+			? $result
+			: $this->authenticationScheme->signRequest($result);
+	}
 
-        //Adding client request-ID if not specified by the user.
-        if (!$result->hasHeader(Resources::X_MS_CLIENT_REQUEST_ID)) {
-            $result = $result->withHeader(Resources::X_MS_CLIENT_REQUEST_ID, \uniqid());
-        }
-
-        //Sign the request if authentication scheme is not null.
-        return $this->authenticationScheme == null ?
-            $request : $this->authenticationScheme->signRequest($result);
-    }
-
-    /**
-     * Gets the user agent string used in request header.
-     *
-     * @return string
-     */
-    private function getUserAgent($serviceSDKVersion): string
-    {
-        // e.g. User-Agent: Azure-Storage/1.0.1-1.1.1 (PHP 5.5.32)/WINNT
-        return 'Azure-Storage/' . $serviceSDKVersion . '-' .
-            Resources::COMMON_SDK_VERSION .
-            ' (PHP ' . PHP_VERSION . ')' . '/' . php_uname('s');
-    }
+	/**
+	 * Gets the user agent string used in request header.
+	 *
+	 * @return string
+	 */
+	private function getUserAgent(string $serviceSDKVersion): string
+	{
+		// e.g. User-Agent: Azure-Storage/1.0.1-1.1.1 (PHP 5.5.32)/WINNT
+		return 'Azure-Storage/'
+		. $serviceSDKVersion
+		. '-'
+		. Resources::COMMON_SDK_VERSION
+		. ' (PHP '
+		. PHP_VERSION
+		. ')/'
+		. php_uname('s');
+	}
 }

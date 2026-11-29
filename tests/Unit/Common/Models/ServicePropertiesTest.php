@@ -34,118 +34,118 @@ use AzureOSS\Storage\Tests\Framework\TestResources;
  */
 class ServicePropertiesTest extends \PHPUnit\Framework\TestCase
 {
-    public function testCreate()
-    {
-        // Setup
-        $sample = TestResources::getServicePropertiesSample();
-        $logging = Logging::create($sample['Logging']);
-        $metrics = Metrics::create($sample['HourMetrics']);
+	public function testCreate()
+	{
+		// Setup
+		$sample = TestResources::getServicePropertiesSample();
+		$logging = Logging::create($sample['Logging']);
+		$metrics = Metrics::create($sample['HourMetrics']);
 
-        // Test
-        $result = ServiceProperties::create($sample);
+		// Test
+		$result = ServiceProperties::create($sample);
 
-        // Assert
-        self::assertEquals($logging, $result->getLogging());
-        self::assertEquals($metrics, $result->getHourMetrics());
-    }
+		// Assert
+		self::assertEquals($logging, $result->getLogging());
+		self::assertEquals($metrics, $result->getHourMetrics());
+	}
 
-    public function testSetLogging()
-    {
-        // Setup
-        $sample = TestResources::getServicePropertiesSample();
-        $logging = Logging::create($sample['Logging']);
-        $result = new ServiceProperties();
+	public function testSetLogging()
+	{
+		// Setup
+		$sample = TestResources::getServicePropertiesSample();
+		$logging = Logging::create($sample['Logging']);
+		$result = new ServiceProperties();
 
-        // Test
-        $result->setLogging($logging);
+		// Test
+		$result->setLogging($logging);
 
-        // Assert
-        self::assertEquals($logging, $result->getLogging());
-    }
+		// Assert
+		self::assertEquals($logging, $result->getLogging());
+	}
 
-    public function testGetLogging()
-    {
-        // Setup
-        $sample = TestResources::getServicePropertiesSample();
-        $logging = Logging::create($sample['Logging']);
-        $result = new ServiceProperties();
-        $result->setLogging($logging);
+	public function testGetLogging()
+	{
+		// Setup
+		$sample = TestResources::getServicePropertiesSample();
+		$logging = Logging::create($sample['Logging']);
+		$result = new ServiceProperties();
+		$result->setLogging($logging);
 
-        // Test
-        $actual = $result->getLogging($logging);
+		// Test
+		$actual = $result->getLogging($logging);
 
-        // Assert
-        self::assertEquals($logging, $actual);
-    }
+		// Assert
+		self::assertEquals($logging, $actual);
+	}
 
-    public function testSetHourMetrics()
-    {
-        // Setup
-        $sample = TestResources::getServicePropertiesSample();
-        $metrics = Metrics::create($sample['HourMetrics']);
-        $result = new ServiceProperties();
+	public function testSetHourMetrics()
+	{
+		// Setup
+		$sample = TestResources::getServicePropertiesSample();
+		$metrics = Metrics::create($sample['HourMetrics']);
+		$result = new ServiceProperties();
 
-        // Test
-        $result->setHourMetrics($metrics);
+		// Test
+		$result->setHourMetrics($metrics);
 
-        // Assert
-        self::assertEquals($metrics, $result->getHourMetrics());
-    }
+		// Assert
+		self::assertEquals($metrics, $result->getHourMetrics());
+	}
 
-    public function testGetHourMetrics()
-    {
-        // Setup
-        $sample = TestResources::getServicePropertiesSample();
-        $metrics = Metrics::create($sample['HourMetrics']);
-        $result = new ServiceProperties();
-        $result->setHourMetrics($metrics);
+	public function testGetHourMetrics()
+	{
+		// Setup
+		$sample = TestResources::getServicePropertiesSample();
+		$metrics = Metrics::create($sample['HourMetrics']);
+		$result = new ServiceProperties();
+		$result->setHourMetrics($metrics);
 
-        // Test
-        $actual = $result->getHourMetrics($metrics);
+		// Test
+		$actual = $result->getHourMetrics($metrics);
 
-        // Assert
-        self::assertEquals($metrics, $actual);
-    }
+		// Assert
+		self::assertEquals($metrics, $actual);
+	}
 
-    public function testToArray()
-    {
-        // Setup
-        $properties = ServiceProperties::create(TestResources::getServicePropertiesSample());
-        $corsesArray = [];
-        if (count($properties->getCorses()) == 1) {
-            $corsesArray = ['CorsRule' => $properties->getCorses()[0]->toArray()];
-        } else {
-            foreach ($properties->getCorses() as $cors) {
-                $corsesArray[] = ['CorsRule' => $cors->toArray()];
-            }
-        }
+	public function testToArray()
+	{
+		// Setup
+		$properties = ServiceProperties::create(TestResources::getServicePropertiesSample());
+		$corsesArray = [];
+		if (count($properties->getCorses()) == 1) {
+			$corsesArray = ['CorsRule' => $properties->getCorses()[0]->toArray()];
+		} else {
+			foreach ($properties->getCorses() as $cors) {
+				$corsesArray[] = ['CorsRule' => $cors->toArray()];
+			}
+		}
 
-        $expected = [
-            'Logging' => $properties->getLogging()->toArray(),
-            'HourMetrics' => $properties->getHourMetrics()->toArray(),
-            'MinuteMetrics' => $properties->getMinuteMetrics()->toArray(),
-            'Cors' => !empty($corsesArray) ? $corsesArray : null,
-        ];
+		$expected = [
+			'Logging' => $properties->getLogging()->toArray(),
+			'HourMetrics' => $properties->getHourMetrics()->toArray(),
+			'MinuteMetrics' => $properties->getMinuteMetrics()->toArray(),
+			'Cors' => !empty($corsesArray) ? $corsesArray : null,
+		];
 
-        // Test
-        $actual = $properties->toArray();
+		// Test
+		$actual = $properties->toArray();
 
-        // Assert
-        self::assertEquals($expected, $actual);
-    }
+		// Assert
+		self::assertEquals($expected, $actual);
+	}
 
-    public function testToXml()
-    {
-        // Setup
-        $properties = ServiceProperties::create(TestResources::getServicePropertiesSample());
-        $xmlSerializer = new XmlSerializer();
+	public function testToXml()
+	{
+		// Setup
+		$properties = ServiceProperties::create(TestResources::getServicePropertiesSample());
+		$xmlSerializer = new XmlSerializer();
 
-        // Test
-        $actual = $properties->toXml($xmlSerializer);
+		// Test
+		$actual = $properties->toXml($xmlSerializer);
 
-        // Assert
-        $actualParsed = Utilities::unserialize($actual);
-        $actualProperties = GetServicePropertiesResult::create($actualParsed);
-        self::assertEquals($actualProperties->getValue(), $properties);
-    }
+		// Assert
+		$actualParsed = Utilities::unserialize($actual);
+		$actualProperties = GetServicePropertiesResult::create($actualParsed);
+		self::assertEquals($actualProperties->getValue(), $properties);
+	}
 }

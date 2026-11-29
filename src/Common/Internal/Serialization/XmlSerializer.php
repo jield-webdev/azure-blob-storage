@@ -8,200 +8,196 @@ use AzureOSS\Storage\Common\Internal\Validate;
 
 class XmlSerializer implements ISerializer
 {
-    public const string STANDALONE = 'standalone';
+	public const string STANDALONE = 'standalone';
 
-    public const string ROOT_NAME = 'rootName';
+	public const string ROOT_NAME = 'rootName';
 
-    public const string DEFAULT_TAG = 'defaultTag';
+	public const string DEFAULT_TAG = 'defaultTag';
 
-    /**
-     * Converts a SimpleXML object to an Array recursively
-     * ensuring all sub-elements are arrays as well.
-     *
-     * @param string $sxml The SimpleXML object.
-     * @param array|null $arr  The array into which to store results.
-     *
-     * @return array
-     */
-    private function sxml2arr($sxml, ?array $arr = null): array
-    {
-        if ($arr === null) {
-            $arr = [];
-        }
-        foreach ((array) $sxml as $key => $value) {
-            $arr[$key] = is_object($value) || is_array($value) ? $this->sxml2arr($value) : $value;
-        }
+	/**
+	 * Converts a SimpleXML object to an Array recursively
+	 * ensuring all sub-elements are arrays as well.
+	 *
+	 * @param \SimpleXMLElement|array $sxml The value to convert.
+	 * @param array|null $arr  The array into which to store results.
+	 *
+	 * @return array
+	 */
+	private function sxml2arr($sxml, ?array $arr = null): array
+	{
+		if ($arr === null) {
+			$arr = [];
+		}
+		foreach ((array) $sxml as $key => $value) {
+			$arr[$key] = is_object($value) || is_array($value) ? $this->sxml2arr($value) : $value;
+		}
 
-        return $arr;
-    }
+		return $arr;
+	}
 
-    /**
-     * Takes an array and produces XML based on it.
-     *
-     * @param \XMLWriter $xmlw XMLWriter object that was previously instanted
-     *                              and is used for creating the XML.
-     * @param array $data Array to be converted to XML.
-     * @param null $defaultTag Default XML tag to be used if none specified.
-     */
-    private function arr2xml(\XMLWriter $xmlw, array $data, $defaultTag = null): void
-    {
-        foreach ($data as $key => $value) {
-            if ($key === Resources::XTAG_ATTRIBUTES) {
-                foreach ($value as $attributeName => $attributeValue) {
-                    $xmlw->writeAttribute($attributeName, $attributeValue);
-                }
-            } elseif (is_array($value)) {
-                if (!is_int($key)) {
-                    if ($key !== Resources::EMPTY_STRING) {
-                        $xmlw->startElement($key);
-                    } else {
-                        $xmlw->startElement($defaultTag);
-                    }
-                }
+	/**
+	 * Takes an array and produces XML based on it.
+	 *
+	 * @param \XMLWriter $xmlw XMLWriter object that was previously instanted
+	 *                              and is used for creating the XML.
+	 * @param array $data Array to be converted to XML.
+	 * @param null $defaultTag Default XML tag to be used if none specified.
+	 */
+	private function arr2xml(\XMLWriter $xmlw, array $data, $defaultTag = null): void
+	{
+		foreach ($data as $key => $value) {
+			if ($key === Resources::XTAG_ATTRIBUTES) {
+				foreach ($value as $attributeName => $attributeValue) {
+					$xmlw->writeAttribute($attributeName, $attributeValue);
+				}
+				continue;
+			}
+			if (!is_array($value)) {
+				$xmlw->writeElement($key, $value);
+				continue;
+			}
 
-                $this->arr2xml($xmlw, $value);
+			$hasElement = !is_int($key);
+			if ($hasElement) {
+				$xmlw->startElement($key === Resources::EMPTY_STRING ? $defaultTag : $key);
+			}
 
-                if (!is_int($key)) {
-                    $xmlw->endElement();
-                }
-            } else {
-                $xmlw->writeElement($key, $value);
-            }
-        }
-    }
+			$this->arr2xml($xmlw, $value);
 
-    /**
-     * Gets the attributes of a specified object if get attributes
-     * method is exposed.
-     *
-     * @param object $targetObject The target object.
-     * @param array  $methodArray  The array of method of the target object.
-     */
-    private static function getInstanceAttributes($targetObject, array $methodArray)
-    {
-        foreach ($methodArray as $method) {
-            if ($method->name == 'getAttributes') {
-                return $method->invoke($targetObject);
-            }
-        }
+			if ($hasElement) {
+				$xmlw->endElement();
+			}
+		}
+	}
 
-        return null;
-    }
+	/**
+	 * Gets the attributes of a specified object if get attributes
+	 * method is exposed.
+	 *
+	 * @param object $targetObject The target object.
+	 * @param array  $methodArray  The array of method of the target object.
+	 */
+	private static function getInstanceAttributes($targetObject, array $methodArray)
+	{
+		foreach ($methodArray as $method) {
+			if ($method->name === 'getAttributes') {
+				return $method->invoke($targetObject);
+			}
+		}
 
-    /**
-     * Serialize an object with specified root element name.
-     *
-     * @param object $targetObject The target object.
-     * @param string $rootName     The name of the root element.
-     *
-     * @return string
-     */
-    public static function objectSerialize($targetObject, $rootName): string
-    {
-        Validate::notNull($targetObject, 'targetObject');
-        Validate::canCastAsString($rootName, 'rootName');
-        $xmlWriter = new \XmlWriter();
-        $xmlWriter->openMemory();
-        $xmlWriter->setIndent(true);
+		return null;
+	}
 
-        $reflectionClass = new \ReflectionClass($targetObject);
-        $methodArray = $reflectionClass->getMethods();
-        $attributes = self::getInstanceAttributes(
-            $targetObject,
-            $methodArray,
-        );
+	/**
+	 * Serialize an object with specified root element name.
+	 *
+	 * @param object $targetObject The target object.
+	 * @param string $rootName     The name of the root element.
+	 *
+	 * @return string
+	 */
+	#[\Override]
+	public static function objectSerialize($targetObject, $rootName): string
+	{
+		Validate::notNull($targetObject, 'targetObject');
+		Validate::canCastAsString($rootName, 'rootName');
+		$xmlWriter = new \XmlWriter();
+		$xmlWriter->openMemory();
+		$xmlWriter->setIndent(true);
 
-        $xmlWriter->startElement($rootName);
-        if (null !== $attributes) {
-            foreach (array_keys($attributes) as $attributeKey) {
-                $xmlWriter->writeAttribute(
-                    $attributeKey,
-                    $attributes[$attributeKey],
-                );
-            }
-        }
+		$reflectionClass = new \ReflectionClass($targetObject);
+		$methodArray = $reflectionClass->getMethods();
+		$attributes = self::getInstanceAttributes(
+			$targetObject,
+			$methodArray,
+		);
 
-        foreach ($methodArray as $method) {
-            if ((str_starts_with($method->name, 'get'))
-                && $method->isPublic()
-                && ($method->name != 'getAttributes')
-            ) {
-                $variableName = substr($method->name, 3);
-                $variableValue = $method->invoke($targetObject);
-                if (!empty($variableValue)) {
-                    if (gettype($variableValue) === 'object') {
-                        $xmlWriter->writeRaw(
-                            XmlSerializer::objectSerialize(
-                                $variableValue,
-                                $variableName,
-                            ),
-                        );
-                    } else {
-                        $xmlWriter->writeElement($variableName, $variableValue);
-                    }
-                }
-            }
-        }
+		$xmlWriter->startElement($rootName);
+		if (null !== $attributes) {
+			foreach (array_keys($attributes) as $attributeKey) {
+				$xmlWriter->writeAttribute(
+					$attributeKey,
+					$attributes[$attributeKey],
+				);
+			}
+		}
 
-        $xmlWriter->endElement();
-        return $xmlWriter->outputMemory(true);
-    }
+		foreach ($methodArray as $method) {
+			if (!(str_starts_with($method->name, 'get') && $method->isPublic() && $method->name !== 'getAttributes')) {
+				continue;
+			}
 
-    /**
-     * Serializes given array. The array indices must be string to use them as
-     * as element name.
-     *
-     * @param array $array      The object to serialize represented in array.
-     * @param array|null $properties The used properties in the serialization process.
-     *
-     * @return string
-     */
-    public function serialize(array $array, ?array $properties = null): string
-    {
-        $xmlVersion = '1.0';
-        $xmlEncoding = 'UTF-8';
-        $standalone = Utilities::tryGetValue($properties, self::STANDALONE);
-        $defaultTag = Utilities::tryGetValue($properties, self::DEFAULT_TAG);
-        $rootName = Utilities::tryGetValue($properties, self::ROOT_NAME);
-        $docNamespace = Utilities::tryGetValue(
-            $array,
-            Resources::XTAG_NAMESPACE,
-            null,
-        );
+			$variableName = substr($method->name, 3);
+			$variableValue = $method->invoke($targetObject);
+			if (!$variableValue) {
+				continue;
+			}
+			if (is_object($variableValue)) {
+				$xmlWriter->writeRaw(self::objectSerialize($variableValue, $variableName));
+				continue;
+			}
+			$xmlWriter->writeElement($variableName, $variableValue);
+		}
 
-        $xmlw = new \XmlWriter();
-        $xmlw->openMemory();
-        $xmlw->setIndent(true);
-        $xmlw->startDocument($xmlVersion, $xmlEncoding, $standalone);
+		$xmlWriter->endElement();
+		return $xmlWriter->outputMemory(true);
+	}
 
-        if (null === $docNamespace) {
-            $xmlw->startElement($rootName);
-        } else {
-            foreach ($docNamespace as $uri => $prefix) {
-                $xmlw->startElementNS($prefix, $rootName, $uri);
-                break;
-            }
-        }
+	/**
+	 * Serializes given array. The array indices must be string to use them as
+	 * as element name.
+	 *
+	 * @param array $array      The object to serialize represented in array.
+	 * @param array|null $properties The used properties in the serialization process.
+	 *
+	 * @return string
+	 */
+	#[\Override]
+	public function serialize(array $array, ?array $properties = null): string
+	{
+		$xmlVersion = '1.0';
+		$xmlEncoding = 'UTF-8';
+		$standalone = Utilities::tryGetValue($properties, self::STANDALONE);
+		$defaultTag = Utilities::tryGetValue($properties, self::DEFAULT_TAG);
+		$rootName = Utilities::tryGetValue($properties, self::ROOT_NAME);
+		$docNamespace = Utilities::tryGetValue(
+			$array,
+			Resources::XTAG_NAMESPACE,
+			null,
+		);
 
-        unset($array[Resources::XTAG_NAMESPACE]);
-        self::arr2xml($xmlw, $array, $defaultTag);
+		$xmlw = new \XmlWriter();
+		$xmlw->openMemory();
+		$xmlw->setIndent(true);
+		$xmlw->startDocument($xmlVersion, $xmlEncoding, $standalone);
 
-        $xmlw->endElement();
+		$namespaceUri = array_key_first($docNamespace ?? []);
+		if ($namespaceUri === null) {
+			$xmlw->startElement($rootName);
+		} else {
+			$xmlw->startElementNS($docNamespace[$namespaceUri], $rootName, $namespaceUri);
+		}
 
-        return $xmlw->outputMemory(true);
-    }
+		unset($array[Resources::XTAG_NAMESPACE]);
+		self::arr2xml($xmlw, $array, $defaultTag);
 
-    /**
-     * Unserializes given serialized string.
-     *
-     * @param string $serialized The serialized object in string representation.
-     *
-     * @return array
-     */
-    public function unserialize($serialized): array
-    {
-        $sxml = new \SimpleXMLElement($serialized);
+		$xmlw->endElement();
 
-        return $this->sxml2arr($sxml);
-    }
+		return $xmlw->outputMemory(true);
+	}
+
+	/**
+	 * Unserializes given serialized string.
+	 *
+	 * @param string $serialized The serialized object in string representation.
+	 *
+	 * @return array
+	 */
+	#[\Override]
+	public function unserialize($serialized): array
+	{
+		$sxml = new \SimpleXMLElement($serialized);
+
+		return $this->sxml2arr($sxml);
+	}
 }

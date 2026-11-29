@@ -1,9 +1,15 @@
 services:
   php:
-    image: php:8.5-cli
+    build:
+      dockerfile_inline: |
+        FROM php:8.6-cli
+        RUN apt-get update \
+            && apt-get install -y --no-install-recommends git libonig-dev libxslt1-dev unzip \
+            && docker-php-ext-install bcmath mbstring xsl \
+            && rm -rf /var/lib/apt/lists/*
+        COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
     working_dir: /app
     volumes:
       - .:/app
     environment:
       COMPOSER_ALLOW_SUPERUSER: "1"
-    tty: true

@@ -17,7 +17,7 @@
  * @see      https://github.com/azure/azure-storage-php
  */
 
-namespace AzureOSS\Storage\Tests\Unit\Common\Models;
+namespace AzureOSS\Storage\Tests\Unit\Blob\Models;
 
 use AzureOSS\Storage\Blob\Models\BlobAccessPolicy;
 use AzureOSS\Storage\Common\Models\SignedIdentifier;
@@ -29,82 +29,80 @@ use AzureOSS\Storage\Common\Models\SignedIdentifier;
  */
 class SignedIdentifierTest extends \PHPUnit\Framework\TestCase
 {
-    public function testGetId()
-    {
-        // Setup
-        $signedIdentifier = new SignedIdentifier();
-        $expected = 'MTIzNDU2Nzg5MDEyMzQ1Njc4OTAxMjM0NTY3ODkwMTI=';
-        $signedIdentifier->setId($expected);
+	public function testGetId()
+	{
+		// Setup
+		$signedIdentifier = new SignedIdentifier();
+		$expected = 'MTIzNDU2Nzg5MDEyMzQ1Njc4OTAxMjM0NTY3ODkwMTI=';
+		$signedIdentifier->setId($expected);
 
-        // Test
-        $actual = $signedIdentifier->getId();
+		// Test
+		$actual = $signedIdentifier->getId();
 
-        // Assert
-        self::assertEquals($expected, $actual);
-    }
+		// Assert
+		self::assertEquals($expected, $actual);
+	}
 
-    public function testSetId()
-    {
-        // Setup
-        $signedIdentifier = new SignedIdentifier();
-        $expected = 'MTIzNDU2Nzg5MDEyMzQ1Njc4OTAxMjM0NTY3ODkwMTI=';
+	public function testSetId()
+	{
+		// Setup
+		$signedIdentifier = new SignedIdentifier();
+		$expected = 'MTIzNDU2Nzg5MDEyMzQ1Njc4OTAxMjM0NTY3ODkwMTI=';
 
-        // Test
-        $signedIdentifier->setId($expected);
+		// Test
+		$signedIdentifier->setId($expected);
 
-        // Assert
-        self::assertEquals($expected, $signedIdentifier->getId());
-    }
+		// Assert
+		self::assertEquals($expected, $signedIdentifier->getId());
+	}
 
-    public function testGetAccessPolicy()
-    {
-        // Setup
-        $signedIdentifier = new SignedIdentifier();
-        $expected = new BlobAccessPolicy();
-        $expected->setExpiry(new \DateTime('2009-09-29T08:49:37'));
-        $expected->setPermission('rwd');
-        $expected->setStart(new \DateTime('2009-09-28T08:49:37'));
-        $signedIdentifier->setAccessPolicy($expected);
+	public function testGetAccessPolicy()
+	{
+		// Setup
+		$signedIdentifier = new SignedIdentifier();
+		$expected = new BlobAccessPolicy();
+		$expected->setExpiry(new \DateTime('2009-09-29T08:49:37'));
+		$expected->setPermission('rwd');
+		$expected->setStart(new \DateTime('2009-09-28T08:49:37'));
+		$signedIdentifier->setAccessPolicy($expected);
 
-        // Test
-        $actual = $signedIdentifier->getAccessPolicy();
+		// Test
+		$actual = $signedIdentifier->getAccessPolicy();
 
-        // Assert
-        self::assertEquals($expected, $actual);
-    }
+		// Assert
+		self::assertEquals($expected, $actual);
+	}
 
-    public function testSetAccessPolicy()
-    {
-        // Setup
-        $signedIdentifier = new SignedIdentifier();
-        $expected = new BlobAccessPolicy();
-        $expected->setExpiry(new \DateTime('2009-09-29T08:49:37'));
-        $expected->setPermission('rwd');
-        $expected->setStart(new \DateTime('2009-09-28T08:49:37'));
+	public function testSetAccessPolicy()
+	{
+		// Setup
+		$signedIdentifier = new SignedIdentifier();
+		$expected = new BlobAccessPolicy();
+		$expected->setExpiry(new \DateTime('2009-09-29T08:49:37'));
+		$expected->setPermission('rwd');
+		$expected->setStart(new \DateTime('2009-09-28T08:49:37'));
 
-        // Test
-        $signedIdentifier->setAccessPolicy($expected);
+		// Test
+		$signedIdentifier->setAccessPolicy($expected);
 
-        // Assert
-        self::assertEquals($expected, $signedIdentifier->getAccessPolicy());
+		// Assert
+		self::assertEquals($expected, $signedIdentifier->getAccessPolicy());
 
-        return $signedIdentifier;
-    }
+		return $signedIdentifier;
+	}
 
-    /**
-     * @depends testSetAccessPolicy
-     */
-    public function testToXml($signedIdentifier)
-    {
-        // Setup
-        $id = 'MTIzNDU2Nzg5MDEyMzQ1Njc4OTAxMjM0NTY3ODkwMTI=';
-        $signedIdentifier->setId($id);
+	#[\PHPUnit\Framework\Attributes\Depends('testSetAccessPolicy')]
+	public function testToXml($signedIdentifier)
+	{
+		// Setup
+		$id = 'MTIzNDU2Nzg5MDEyMzQ1Njc4OTAxMjM0NTY3ODkwMTI=';
+		$signedIdentifier->setId($id);
 
-        // Test
-        $array = $signedIdentifier->toArray();
+		// Test
+		$array = $signedIdentifier->toArray();
 
-        // Assert
-        self::assertEquals($id, $array['SignedIdentifier']['Id']);
-        self::assertArrayHasKey('AccessPolicy', $array['SignedIdentifier']);
-    }
+		// Assert
+		self::assertEquals($id, $array['SignedIdentifier']['Id']);
+		self::assertArrayHasKey('AccessPolicy', $array['SignedIdentifier']);
+	}
 }

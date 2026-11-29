@@ -28,59 +28,59 @@ use AzureOSS\Storage\Blob\Models\ContainerProperties;
  */
 class ContainerPropertiesTest extends \PHPUnit\Framework\TestCase
 {
-    public function testGetETag()
-    {
-        // Setup
-        $properties = new ContainerProperties();
-        $expected = '0x8CACB9BD7C6B1B2';
-        $properties->setETag($expected);
+	public function testGetETag()
+	{
+		// Setup
+		$properties = new ContainerProperties();
+		$expected = '0x8CACB9BD7C6B1B2';
+		$properties->setETag($expected);
 
-        // Test
-        $actual = $properties->getETag();
+		// Test
+		$actual = $properties->getETag();
 
-        // Assert
-        self::assertEquals($expected, $actual);
-    }
+		// Assert
+		self::assertEquals($expected, $actual);
+	}
 
-    public function testSetETag()
-    {
-        // Setup
-        $properties = new ContainerProperties();
-        $expected = '0x8CACB9BD7C6B1B2';
+	public function testSetETag()
+	{
+		// Setup
+		$properties = new ContainerProperties();
+		$expected = '0x8CACB9BD7C6B1B2';
 
-        // Test
-        $properties->setETag($expected);
+		// Test
+		$properties->setETag($expected);
 
-        // Assert
-        $actual = $properties->getETag();
-        self::assertEquals($expected, $actual);
-    }
+		// Assert
+		$actual = $properties->getETag();
+		self::assertEquals($expected, $actual);
+	}
 
-    public function testGetLastModified()
-    {
-        // Setup
-        $properties = new ContainerProperties();
-        $expected = new \DateTime('Fri, 09 Oct 2009 21:04:30 GMT');
-        $properties->setLastModified($expected);
+	public function testGetLastModified()
+	{
+		// Setup
+		$properties = new ContainerProperties();
+		$expected = new \DateTime('Fri, 09 Oct 2009 21:04:30 GMT');
+		$properties->setLastModified($expected);
 
-        // Test
-        $actual = $properties->getLastModified();
+		// Test
+		$actual = $properties->getLastModified();
 
-        // Assert
-        self::assertEquals($expected, $actual);
-    }
+		// Assert
+		self::assertEquals($expected, $actual);
+	}
 
-    public function testSetLastModified()
-    {
-        // Setup
-        $properties = new ContainerProperties();
-        $expected = new \DateTime('Fri, 09 Oct 2009 21:04:30 GMT');
+	public function testSetLastModified()
+	{
+		// Setup
+		$properties = new ContainerProperties();
+		$expected = new \DateTime('Fri, 09 Oct 2009 21:04:30 GMT');
 
-        // Test
-        $properties->setLastModified($expected);
+		// Test
+		$properties->setLastModified($expected);
 
-        // Assert
-        $actual = $properties->getLastModified();
-        self::assertEquals($expected, $actual);
-    }
+		// Assert
+		$actual = $properties->getLastModified();
+		self::assertEquals($expected, $actual);
+	}
 }

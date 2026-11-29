@@ -19,94 +19,28 @@
 
 namespace AzureOSS\Storage\Tests\Functional\Blob;
 
+use AzureOSS\Storage\Blob\Models\CreateContainerOptions;
 use AzureOSS\Storage\Common\Exceptions\ServiceException;
-use AzureOSS\Storage\Common\Internal\StorageServiceSettings;
 
-class FunctionalTestBase extends IntegrationTestBase
+abstract class FunctionalTestBase extends IntegrationTestBase
 {
-    private static $isOneTimeSetup = false;
+	#[\Override]
+	public function setUp(): void
+	{
+		parent::setUp();
+		BlobServiceFunctionalTestData::setupData($this->restProxy->getAccountName());
 
-    public function setUp(): void
-    {
-        parent::setUp();
-        $settings = StorageServiceSettings::createFromConnectionString($this->connectionString);
-        $accountName = $settings->getBlobEndpointUri();
-        $firstSlash = strpos($accountName, '/');
-        $accountName = substr($accountName, $firstSlash + 2);
-        $firstDot = strpos($accountName, '.');
-        $accountName = substr($accountName, 0, $firstDot);
+		foreach (BlobServiceFunctionalTestData::$testContainerNames as $name) {
+			$this->createContainer($name, new CreateContainerOptions());
+		}
 
-        BlobServiceFunctionalTestData::setupData($accountName);
-
-        $hasRoot = false;
-        foreach ($this->restProxy->listContainers()->getContainers() as $container) {
-            if ($container->getName() == '$root') {
-                $hasRoot = true;
-                $this->safeDeleteContainerContents('$root');
-            } else {
-                $this->safeDeleteContainer($container->getName());
-            }
-        }
-
-        foreach (BlobServiceFunctionalTestData::$testContainerNames as $name) {
-            $this->safeCreateContainer($name);
-        }
-
-        if (!$hasRoot) {
-            $this->safeCreateContainer('$root');
-        }
-
-        if (!self::$isOneTimeSetup) {
-            self::$isOneTimeSetup = true;
-        }
-    }
-
-    public function tearDown(): void
-    {
-        foreach (BlobServiceFunctionalTestData::$testContainerNames as $name) {
-            $this->safeDeleteContainer($name);
-        }
-        parent::tearDown();
-    }
-
-    public static function tearDownAfterClass(): void
-    {
-        if (self::$isOneTimeSetup) {
-            $tmp = new FunctionalTestBase();
-            $tmp->setUp();
-            $tmp->safeDeleteContainer('$root');
-            self::$isOneTimeSetup = false;
-        }
-        parent::tearDownAfterClass();
-    }
-
-    private function safeDeleteContainerContents($name)
-    {
-        $blobListResult = $this->restProxy->listBlobs($name);
-        foreach ($blobListResult->getBlobs() as $blob) {
-            try {
-                $this->restProxy->deleteBlob($name, $blob->getName());
-            } catch (ServiceException $e) {
-                error_log($e->getMessage());
-            }
-        }
-    }
-
-    private function safeDeleteContainer($name)
-    {
-        try {
-            $this->restProxy->deleteContainer($name);
-        } catch (ServiceException $e) {
-            error_log($e->getMessage());
-        }
-    }
-
-    private function safeCreateContainer($name)
-    {
-        try {
-            $this->restProxy->createContainer($name);
-        } catch (ServiceException $e) {
-            error_log($e->getMessage());
-        }
-    }
+		try {
+			$this->restProxy->getContainerProperties('$root');
+		} catch (ServiceException $e) {
+			if ($e->getCode() !== 404) {
+				throw $e;
+			}
+			$this->createContainer('$root', new CreateContainerOptions());
+		}
+	}
 }

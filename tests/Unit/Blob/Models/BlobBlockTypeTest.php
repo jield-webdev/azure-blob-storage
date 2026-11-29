@@ -28,10 +28,10 @@ use AzureOSS\Storage\Blob\Models\BlobBlockType;
  */
 class BlobBlockTypeTest extends \PHPUnit\Framework\TestCase
 {
-    public function testBlobBlockType()
-    {
-        self::assertEquals(BlobBlockType::COMMITTED_TYPE, 'Committed');
-        self::assertEquals(BlobBlockType::UNCOMMITTED_TYPE, 'Uncommitted');
-        self::assertEquals(BlobBlockType::LATEST_TYPE, 'Latest');
-    }
+	public function testBlobBlockType()
+	{
+		self::assertEquals(BlobBlockType::COMMITTED_TYPE, 'Committed');
+		self::assertEquals(BlobBlockType::UNCOMMITTED_TYPE, 'Uncommitted');
+		self::assertEquals(BlobBlockType::LATEST_TYPE, 'Latest');
+	}
 }

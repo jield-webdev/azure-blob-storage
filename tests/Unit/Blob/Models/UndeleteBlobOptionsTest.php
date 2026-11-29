@@ -29,44 +29,44 @@ use AzureOSS\Storage\Blob\Models\UndeleteBlobOptions;
  */
 class UndeleteBlobOptionsTest extends \PHPUnit\Framework\TestCase
 {
-    public function testSetLeaseId()
-    {
-        // Setup
-        $expected = '0x8CAFB82EFF70C46';
-        $options = new UndeleteBlobOptions();
-        $options->setLeaseId($expected);
+	public function testSetLeaseId()
+	{
+		// Setup
+		$expected = '0x8CAFB82EFF70C46';
+		$options = new UndeleteBlobOptions();
+		$options->setLeaseId($expected);
 
-        // Test
-        $options->setLeaseId($expected);
+		// Test
+		$options->setLeaseId($expected);
 
-        // Assert
-        self::assertEquals($expected, $options->getLeaseId());
-    }
+		// Assert
+		self::assertEquals($expected, $options->getLeaseId());
+	}
 
-    public function testGetAccessConditions()
-    {
-        // Setup
-        $expected = AccessCondition::none();
-        $result = new UndeleteBlobOptions();
-        $result->setAccessConditions($expected);
+	public function testGetAccessConditions()
+	{
+		// Setup
+		$expected = AccessCondition::none();
+		$result = new UndeleteBlobOptions();
+		$result->setAccessConditions($expected);
 
-        // Test
-        $actual = $result->getAccessConditions();
+		// Test
+		$actual = $result->getAccessConditions();
 
-        // Assert
-        self::assertEquals($expected, $actual[0]);
-    }
+		// Assert
+		self::assertEquals($expected, $actual[0]);
+	}
 
-    public function testSetAccessConditions()
-    {
-        // Setup
-        $expected = AccessCondition::none();
-        $result = new UndeleteBlobOptions();
+	public function testSetAccessConditions()
+	{
+		// Setup
+		$expected = AccessCondition::none();
+		$result = new UndeleteBlobOptions();
 
-        // Test
-        $result->setAccessConditions($expected);
+		// Test
+		$result->setAccessConditions($expected);
 
-        // Assert
-        self::assertEquals($expected, $result->getAccessConditions()[0]);
-    }
+		// Assert
+		self::assertEquals($expected, $result->getAccessConditions()[0]);
+	}
 }

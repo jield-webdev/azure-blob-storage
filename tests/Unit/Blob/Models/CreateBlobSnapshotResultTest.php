@@ -30,20 +30,20 @@ use AzureOSS\Storage\Tests\Framework\TestResources;
  */
 class CreateBlobSnapshotResultTest extends \PHPUnit\Framework\TestCase
 {
-    public function testCreate()
-    {
-        // Setup
-        $sample = TestResources::listBlobsOneEntry();
-        $expected = $sample['Blobs']['Blob']['Properties'];
-        $expected['x-ms-snapshot'] = $sample['Blobs']['Blob']['Snapshot'];
-        $expectedDate = Utilities::rfc1123ToDateTime($expected['Last-Modified']);
+	public function testCreate()
+	{
+		// Setup
+		$sample = TestResources::listBlobsOneEntry();
+		$expected = $sample['Blobs']['Blob']['Properties'];
+		$expected['x-ms-snapshot'] = $sample['Blobs']['Blob']['Snapshot'];
+		$expectedDate = Utilities::rfc1123ToDateTime($expected['Last-Modified']);
 
-        // Test
-        $actual = CreateBlobSnapshotResult::create($expected);
+		// Test
+		$actual = CreateBlobSnapshotResult::create($expected);
 
-        // Assert
-        self::assertEquals($expectedDate, $actual->getLastModified());
-        self::assertEquals($expected['Etag'], $actual->getETag());
-        self::assertEquals($expected['x-ms-snapshot'], $actual->getSnapshot());
-    }
+		// Assert
+		self::assertEquals($expectedDate, $actual->getLastModified());
+		self::assertEquals($expected['Etag'], $actual->getETag());
+		self::assertEquals($expected['x-ms-snapshot'], $actual->getSnapshot());
+	}
 }

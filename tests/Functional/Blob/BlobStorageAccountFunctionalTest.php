@@ -30,111 +30,109 @@ use AzureOSS\Storage\Tests\Framework\TestResources;
  */
 class BlobStorageAccountFunctionalTest extends \PHPUnit\Framework\TestCase
 {
-    /**
-     * @var BlobRestProxy
-     */
-    private static $blobRestProxy;
-    private static $accountName;
-    private $containerName;
+	/**
+	 * @var BlobRestProxy
+	 */
+	private static $blobRestProxy;
+	private static $accountName;
+	private ?string $containerName = null;
 
-    protected function setUp(): void
-    {
-        parent::setUp();
+	#[\Override]
+	protected function setUp(): void
+	{
+		parent::setUp();
 
-        try {
-            $connectionString = TestResources::getWindowsAzureStorageServicesBlobAccountConnectionString();
-        } catch (\Exception $e) {
-            self::markTestSkipped('Environment string AZURE_STORAGE_CONNECTION_STRING_BLOB_ACCOUNT is not provided.\
-                                    Skip blob account required test cases.');
-        }
+		$connectionString = TestResources::getWindowsAzureStorageServicesBlobAccountConnectionString();
 
-        self::$blobRestProxy = BlobRestProxy::createBlobService($connectionString);
-        self::$accountName = self::$blobRestProxy->getAccountName();
-        $this->containerName = TestResources::getInterestingName('con');
-        self::$blobRestProxy->createContainer($this->containerName);
-    }
+		self::$blobRestProxy = BlobRestProxy::createBlobService($connectionString);
+		self::$accountName = self::$blobRestProxy->getAccountName();
+		$name = TestResources::getInterestingName('con');
+		self::$blobRestProxy->createContainer($name);
+		$this->containerName = $name;
+	}
 
-    protected function tearDown(): void
-    {
-        if (self::$blobRestProxy) {
-            self::$blobRestProxy->deleteContainer($this->containerName);
-        }
-        parent::tearDown();
-    }
+	#[\Override]
+	protected function tearDown(): void
+	{
+		if ($this->containerName !== null) {
+			self::$blobRestProxy->deleteContainer($this->containerName);
+		}
+		parent::tearDown();
+	}
 
-    public function testSetBlobTier()
-    {
-        $blob = TestResources::getInterestingName('b');
-        self::$blobRestProxy->createblockblob($this->containerName, $blob, '');
+	public function testSetBlobTier()
+	{
+		$blob = TestResources::getInterestingName('b');
+		self::$blobRestProxy->createblockblob($this->containerName, $blob, '');
 
-        $properties = self::$blobRestProxy->getBlobProperties($this->containerName, $blob);
-        self::assertNotNull($properties->getProperties()->getAccessTier());
-        self::assertTrue($properties->getProperties()->getAccessTierInferred());
-        self::assertNull($properties->getProperties()->getArchiveStatus());
-        self::assertNull($properties->getProperties()->getAccessTierChangeTime());
+		$properties = self::$blobRestProxy->getBlobProperties($this->containerName, $blob);
+		self::assertNotNull($properties->getProperties()->getAccessTier());
+		self::assertTrue($properties->getProperties()->getAccessTierInferred());
+		self::assertNull($properties->getProperties()->getArchiveStatus());
+		self::assertNull($properties->getProperties()->getAccessTierChangeTime());
 
-        $options = new SetBlobTierOptions();
-        $options->setAccessTier('Cool');
-        self::$blobRestProxy->setBlobTier($this->containerName, $blob, $options);
+		$options = new SetBlobTierOptions();
+		$options->setAccessTier('Cool');
+		self::$blobRestProxy->setBlobTier($this->containerName, $blob, $options);
 
-        $properties = self::$blobRestProxy->getBlobProperties($this->containerName, $blob);
-        self::assertEquals($options->getAccessTier(), $properties->getProperties()->getAccessTier());
-        self::assertNull($properties->getProperties()->getAccessTierInferred());
-        self::assertNull($properties->getProperties()->getArchiveStatus());
-        self::assertNotNull($properties->getProperties()->getAccessTierChangeTime());
+		$properties = self::$blobRestProxy->getBlobProperties($this->containerName, $blob);
+		self::assertEquals($options->getAccessTier(), $properties->getProperties()->getAccessTier());
+		self::assertNull($properties->getProperties()->getAccessTierInferred());
+		self::assertNull($properties->getProperties()->getArchiveStatus());
+		self::assertNotNull($properties->getProperties()->getAccessTierChangeTime());
 
-        $blobs = self::$blobRestProxy->listblobs($this->containerName);
-        self::assertEquals($options->getAccessTier(), $blobs->getBlobs()[0]->getProperties()->getAccessTier());
-        self::assertNull($blobs->getBlobs()[0]->getProperties()->getAccessTierInferred());
-        self::assertNull($blobs->getBlobs()[0]->getProperties()->getArchiveStatus());
-        self::assertNotNull($blobs->getBlobs()[0]->getProperties()->getAccessTierChangeTime());
+		$blobs = self::$blobRestProxy->listblobs($this->containerName);
+		self::assertEquals($options->getAccessTier(), $blobs->getBlobs()[0]->getProperties()->getAccessTier());
+		self::assertNull($blobs->getBlobs()[0]->getProperties()->getAccessTierInferred());
+		self::assertNull($blobs->getBlobs()[0]->getProperties()->getArchiveStatus());
+		self::assertNotNull($blobs->getBlobs()[0]->getProperties()->getAccessTierChangeTime());
 
-        $options = new SetBlobTierOptions();
-        $options->setAccessTier('Hot');
-        self::$blobRestProxy->setBlobTier($this->containerName, $blob, $options);
+		$options = new SetBlobTierOptions();
+		$options->setAccessTier('Hot');
+		self::$blobRestProxy->setBlobTier($this->containerName, $blob, $options);
 
-        $properties = self::$blobRestProxy->getBlobProperties($this->containerName, $blob);
-        self::assertEquals($options->getAccessTier(), $properties->getProperties()->getAccessTier());
-        self::assertNull($properties->getProperties()->getAccessTierInferred());
-        self::assertNull($properties->getProperties()->getArchiveStatus());
-        self::assertNotNull($properties->getProperties()->getAccessTierChangeTime());
+		$properties = self::$blobRestProxy->getBlobProperties($this->containerName, $blob);
+		self::assertEquals($options->getAccessTier(), $properties->getProperties()->getAccessTier());
+		self::assertNull($properties->getProperties()->getAccessTierInferred());
+		self::assertNull($properties->getProperties()->getArchiveStatus());
+		self::assertNotNull($properties->getProperties()->getAccessTierChangeTime());
 
-        $blobs = self::$blobRestProxy->listblobs($this->containerName);
-        self::assertEquals($options->getAccessTier(), $blobs->getBlobs()[0]->getProperties()->getAccessTier());
-        self::assertNull($blobs->getBlobs()[0]->getProperties()->getAccessTierInferred());
-        self::assertNull($blobs->getBlobs()[0]->getProperties()->getArchiveStatus());
-        self::assertNotNull($blobs->getBlobs()[0]->getProperties()->getAccessTierChangeTime());
+		$blobs = self::$blobRestProxy->listblobs($this->containerName);
+		self::assertEquals($options->getAccessTier(), $blobs->getBlobs()[0]->getProperties()->getAccessTier());
+		self::assertNull($blobs->getBlobs()[0]->getProperties()->getAccessTierInferred());
+		self::assertNull($blobs->getBlobs()[0]->getProperties()->getArchiveStatus());
+		self::assertNotNull($blobs->getBlobs()[0]->getProperties()->getAccessTierChangeTime());
 
-        $options = new SetBlobTierOptions();
-        $options->setAccessTier('Archive');
-        self::$blobRestProxy->setBlobTier($this->containerName, $blob, $options);
+		$options = new SetBlobTierOptions();
+		$options->setAccessTier('Archive');
+		self::$blobRestProxy->setBlobTier($this->containerName, $blob, $options);
 
-        $properties = self::$blobRestProxy->getBlobProperties($this->containerName, $blob);
-        self::assertEquals($options->getAccessTier(), $properties->getProperties()->getAccessTier());
-        self::assertNull($properties->getProperties()->getAccessTierInferred());
-        self::assertNull($properties->getProperties()->getArchiveStatus());
-        self::assertNotNull($properties->getProperties()->getAccessTierChangeTime());
+		$properties = self::$blobRestProxy->getBlobProperties($this->containerName, $blob);
+		self::assertEquals($options->getAccessTier(), $properties->getProperties()->getAccessTier());
+		self::assertNull($properties->getProperties()->getAccessTierInferred());
+		self::assertNull($properties->getProperties()->getArchiveStatus());
+		self::assertNotNull($properties->getProperties()->getAccessTierChangeTime());
 
-        $blobs = self::$blobRestProxy->listblobs($this->containerName);
-        self::assertEquals($options->getAccessTier(), $blobs->getBlobs()[0]->getProperties()->getAccessTier());
-        self::assertNull($blobs->getBlobs()[0]->getProperties()->getAccessTierInferred());
-        self::assertNull($blobs->getBlobs()[0]->getProperties()->getArchiveStatus());
-        self::assertNotNull($blobs->getBlobs()[0]->getProperties()->getAccessTierChangeTime());
+		$blobs = self::$blobRestProxy->listblobs($this->containerName);
+		self::assertEquals($options->getAccessTier(), $blobs->getBlobs()[0]->getProperties()->getAccessTier());
+		self::assertNull($blobs->getBlobs()[0]->getProperties()->getAccessTierInferred());
+		self::assertNull($blobs->getBlobs()[0]->getProperties()->getArchiveStatus());
+		self::assertNotNull($blobs->getBlobs()[0]->getProperties()->getAccessTierChangeTime());
 
-        $options = new SetBlobTierOptions();
-        $options->setAccessTier('Hot');
-        self::$blobRestProxy->setBlobTier($this->containerName, $blob, $options);
+		$options = new SetBlobTierOptions();
+		$options->setAccessTier('Hot');
+		self::$blobRestProxy->setBlobTier($this->containerName, $blob, $options);
 
-        $properties = self::$blobRestProxy->getBlobProperties($this->containerName, $blob);
-        self::assertNotEquals($options->getAccessTier(), $properties->getProperties()->getAccessTier());
-        self::assertNull($properties->getProperties()->getAccessTierInferred());
-        self::assertEquals('rehydrate-pending-to-hot', $properties->getProperties()->getArchiveStatus());
-        self::assertNotNull($properties->getProperties()->getAccessTierChangeTime());
+		$properties = self::$blobRestProxy->getBlobProperties($this->containerName, $blob);
+		self::assertNotEquals($options->getAccessTier(), $properties->getProperties()->getAccessTier());
+		self::assertNull($properties->getProperties()->getAccessTierInferred());
+		self::assertEquals('rehydrate-pending-to-hot', $properties->getProperties()->getArchiveStatus());
+		self::assertNotNull($properties->getProperties()->getAccessTierChangeTime());
 
-        $blobs = self::$blobRestProxy->listblobs($this->containerName);
-        self::assertNotNull($options->getAccessTier(), $blobs->getBlobs()[0]->getProperties()->getAccessTier());
-        self::assertNull($blobs->getBlobs()[0]->getProperties()->getAccessTierInferred());
-        self::assertEquals('rehydrate-pending-to-hot', $blobs->getBlobs()[0]->getProperties()->getArchiveStatus());
-        self::assertNotNull($blobs->getBlobs()[0]->getProperties()->getAccessTierChangeTime());
-    }
+		$blobs = self::$blobRestProxy->listblobs($this->containerName);
+		self::assertNotNull($options->getAccessTier(), $blobs->getBlobs()[0]->getProperties()->getAccessTier());
+		self::assertNull($blobs->getBlobs()[0]->getProperties()->getAccessTierInferred());
+		self::assertEquals('rehydrate-pending-to-hot', $blobs->getBlobs()[0]->getProperties()->getArchiveStatus());
+		self::assertNotNull($blobs->getBlobs()[0]->getProperties()->getAccessTierChangeTime());
+	}
 }

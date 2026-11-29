@@ -30,171 +30,171 @@ use AzureOSS\Storage\Blob\Models\SetBlobPropertiesOptions;
  */
 class SetBlobPropertiesOptionsTest extends \PHPUnit\Framework\TestCase
 {
-    public function testconstruct()
-    {
-        // Setup
-        $expectedLength = 10;
-        $blobProperties = new BlobProperties();
-        $blobProperties->setContentLength($expectedLength);
+	public function testconstruct()
+	{
+		// Setup
+		$expectedLength = 10;
+		$blobProperties = new BlobProperties();
+		$blobProperties->setContentLength($expectedLength);
 
-        // Test
-        $options = new SetBlobPropertiesOptions($blobProperties);
+		// Test
+		$options = new SetBlobPropertiesOptions($blobProperties);
 
-        // Assert
-        self::assertNotNull($options);
-        self::assertEquals($expectedLength, $options->getContentLength());
-    }
+		// Assert
+		self::assertNotNull($options);
+		self::assertEquals($expectedLength, $options->getContentLength());
+	}
 
-    public function testSetContentType()
-    {
-        // Setup
-        $expected = '0x8CAFB82EFF70C46';
-        $options = new SetBlobPropertiesOptions();
-        $options->setContentType($expected);
+	public function testSetContentType()
+	{
+		// Setup
+		$expected = '0x8CAFB82EFF70C46';
+		$options = new SetBlobPropertiesOptions();
+		$options->setContentType($expected);
 
-        // Test
-        $options->setContentType($expected);
+		// Test
+		$options->setContentType($expected);
 
-        // Assert
-        self::assertEquals($expected, $options->getContentType());
-    }
+		// Assert
+		self::assertEquals($expected, $options->getContentType());
+	}
 
-    public function testSetContentEncoding()
-    {
-        // Setup
-        $expected = '0x8CAFB82EFF70C46';
-        $options = new SetBlobPropertiesOptions();
-        $options->setContentEncoding($expected);
+	public function testSetContentEncoding()
+	{
+		// Setup
+		$expected = '0x8CAFB82EFF70C46';
+		$options = new SetBlobPropertiesOptions();
+		$options->setContentEncoding($expected);
 
-        // Test
-        $options->setContentEncoding($expected);
+		// Test
+		$options->setContentEncoding($expected);
 
-        // Assert
-        self::assertEquals($expected, $options->getContentEncoding());
-    }
+		// Assert
+		self::assertEquals($expected, $options->getContentEncoding());
+	}
 
-    public function testSetContentLength()
-    {
-        // Setup
-        $expected = 123;
-        $options = new SetBlobPropertiesOptions();
-        $options->setContentLength($expected);
+	public function testSetContentLength()
+	{
+		// Setup
+		$expected = 123;
+		$options = new SetBlobPropertiesOptions();
+		$options->setContentLength($expected);
 
-        // Test
-        $options->setContentLength($expected);
+		// Test
+		$options->setContentLength($expected);
 
-        // Assert
-        self::assertEquals($expected, $options->getContentLength());
-    }
+		// Assert
+		self::assertEquals($expected, $options->getContentLength());
+	}
 
-    public function testSetContentLanguage()
-    {
-        // Setup
-        $expected = '0x8CAFB82EFF70C46';
-        $options = new SetBlobPropertiesOptions();
-        $options->setContentLanguage($expected);
+	public function testSetContentLanguage()
+	{
+		// Setup
+		$expected = '0x8CAFB82EFF70C46';
+		$options = new SetBlobPropertiesOptions();
+		$options->setContentLanguage($expected);
 
-        // Test
-        $options->setContentLanguage($expected);
+		// Test
+		$options->setContentLanguage($expected);
 
-        // Assert
-        self::assertEquals($expected, $options->getContentLanguage());
-    }
+		// Assert
+		self::assertEquals($expected, $options->getContentLanguage());
+	}
 
-    public function testSetContentMD5()
-    {
-        // Setup
-        $expected = '0x8CAFB82EFF70C46';
-        $options = new SetBlobPropertiesOptions();
-        $options->setContentMD5($expected);
+	public function testSetContentMD5()
+	{
+		// Setup
+		$expected = '0x8CAFB82EFF70C46';
+		$options = new SetBlobPropertiesOptions();
+		$options->setContentMD5($expected);
 
-        // Test
-        $options->setContentMD5($expected);
+		// Test
+		$options->setContentMD5($expected);
 
-        // Assert
-        self::assertEquals($expected, $options->getContentMD5());
-    }
+		// Assert
+		self::assertEquals($expected, $options->getContentMD5());
+	}
 
-    public function testSetCacheControl()
-    {
-        // Setup
-        $expected = '0x8CAFB82EFF70C46';
-        $options = new SetBlobPropertiesOptions();
-        $options->setCacheControl($expected);
+	public function testSetCacheControl()
+	{
+		// Setup
+		$expected = '0x8CAFB82EFF70C46';
+		$options = new SetBlobPropertiesOptions();
+		$options->setCacheControl($expected);
 
-        // Test
-        $options->setCacheControl($expected);
+		// Test
+		$options->setCacheControl($expected);
 
-        // Assert
-        self::assertEquals($expected, $options->getCacheControl());
-    }
+		// Assert
+		self::assertEquals($expected, $options->getCacheControl());
+	}
 
-    public function testSetContentDisposition()
-    {
-        // Setup
-        $expected = '0x8CAFB82EFF70C46';
-        $options = new SetBlobPropertiesOptions();
-        $options->setContentDisposition($expected);
+	public function testSetContentDisposition()
+	{
+		// Setup
+		$expected = '0x8CAFB82EFF70C46';
+		$options = new SetBlobPropertiesOptions();
+		$options->setContentDisposition($expected);
 
-        // Test
-        $options->setContentDisposition($expected);
+		// Test
+		$options->setContentDisposition($expected);
 
-        // Assert
-        self::assertEquals($expected, $options->getContentDisposition());
-    }
+		// Assert
+		self::assertEquals($expected, $options->getContentDisposition());
+	}
 
-    public function testSetLeaseId()
-    {
-        // Setup
-        $expected = '0x8CAFB82EFF70C46';
-        $options = new SetBlobPropertiesOptions();
-        $options->setLeaseId($expected);
+	public function testSetLeaseId()
+	{
+		// Setup
+		$expected = '0x8CAFB82EFF70C46';
+		$options = new SetBlobPropertiesOptions();
+		$options->setLeaseId($expected);
 
-        // Test
-        $options->setLeaseId($expected);
+		// Test
+		$options->setLeaseId($expected);
 
-        // Assert
-        self::assertEquals($expected, $options->getLeaseId());
-    }
+		// Assert
+		self::assertEquals($expected, $options->getLeaseId());
+	}
 
-    public function testSetSequenceNumber()
-    {
-        // Setup
-        $expected = 123;
-        $options = new SetBlobPropertiesOptions();
-        $options->setSequenceNumber($expected);
+	public function testSetSequenceNumber()
+	{
+		// Setup
+		$expected = 123;
+		$options = new SetBlobPropertiesOptions();
+		$options->setSequenceNumber($expected);
 
-        // Test
-        $options->setSequenceNumber($expected);
+		// Test
+		$options->setSequenceNumber($expected);
 
-        // Assert
-        self::assertEquals($expected, $options->getSequenceNumber());
-    }
+		// Assert
+		self::assertEquals($expected, $options->getSequenceNumber());
+	}
 
-    public function testGetAccessConditions()
-    {
-        // Setup
-        $expected = AccessCondition::none();
-        $result = new SetBlobPropertiesOptions();
-        $result->setAccessConditions($expected);
+	public function testGetAccessConditions()
+	{
+		// Setup
+		$expected = AccessCondition::none();
+		$result = new SetBlobPropertiesOptions();
+		$result->setAccessConditions($expected);
 
-        // Test
-        $actual = $result->getAccessConditions();
+		// Test
+		$actual = $result->getAccessConditions();
 
-        // Assert
-        self::assertEquals($expected, $actual[0]);
-    }
+		// Assert
+		self::assertEquals($expected, $actual[0]);
+	}
 
-    public function testSetAccessConditions()
-    {
-        // Setup
-        $expected = AccessCondition::none();
-        $result = new SetBlobPropertiesOptions();
+	public function testSetAccessConditions()
+	{
+		// Setup
+		$expected = AccessCondition::none();
+		$result = new SetBlobPropertiesOptions();
 
-        // Test
-        $result->setAccessConditions($expected);
+		// Test
+		$result->setAccessConditions($expected);
 
-        // Assert
-        self::assertEquals($expected, $result->getAccessConditions()[0]);
-    }
+		// Assert
+		self::assertEquals($expected, $result->getAccessConditions()[0]);
+	}
 }

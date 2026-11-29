@@ -31,84 +31,84 @@ use AzureOSS\Storage\Tests\Framework\TestResources;
  */
 class ListPageBlobRangesOptionsTest extends \PHPUnit\Framework\TestCase
 {
-    public function testSetLeaseId()
-    {
-        // Setup
-        $expected = '0x8CAFB82EFF70C46';
-        $options = new ListPageBlobRangesOptions();
-        $options->setLeaseId($expected);
+	public function testSetLeaseId()
+	{
+		// Setup
+		$expected = '0x8CAFB82EFF70C46';
+		$options = new ListPageBlobRangesOptions();
+		$options->setLeaseId($expected);
 
-        // Test
-        $options->setLeaseId($expected);
+		// Test
+		$options->setLeaseId($expected);
 
-        // Assert
-        self::assertEquals($expected, $options->getLeaseId());
-    }
+		// Assert
+		self::assertEquals($expected, $options->getLeaseId());
+	}
 
-    public function testGetAccessConditions()
-    {
-        // Setup
-        $expected = AccessCondition::none();
-        $result = new ListPageBlobRangesOptions();
-        $result->setAccessConditions($expected);
+	public function testGetAccessConditions()
+	{
+		// Setup
+		$expected = AccessCondition::none();
+		$result = new ListPageBlobRangesOptions();
+		$result->setAccessConditions($expected);
 
-        // Test
-        $actual = $result->getAccessConditions();
+		// Test
+		$actual = $result->getAccessConditions();
 
-        // Assert
-        self::assertEquals($expected, $actual[0]);
-    }
+		// Assert
+		self::assertEquals($expected, $actual[0]);
+	}
 
-    public function testSetAccessConditions()
-    {
-        // Setup
-        $expected = AccessCondition::none();
-        $result = new ListPageBlobRangesOptions();
+	public function testSetAccessConditions()
+	{
+		// Setup
+		$expected = AccessCondition::none();
+		$result = new ListPageBlobRangesOptions();
 
-        // Test
-        $result->setAccessConditions($expected);
+		// Test
+		$result->setAccessConditions($expected);
 
-        // Assert
-        self::assertEquals($expected, $result->getAccessConditions()[0]);
-    }
+		// Assert
+		self::assertEquals($expected, $result->getAccessConditions()[0]);
+	}
 
-    public function testSetSnapshot()
-    {
-        // Setup
-        $blob = new ListPageBlobRangesOptions();
-        $expected = TestResources::QUEUE1_NAME;
+	public function testSetSnapshot()
+	{
+		// Setup
+		$blob = new ListPageBlobRangesOptions();
+		$expected = TestResources::QUEUE1_NAME;
 
-        // Test
-        $blob->setSnapshot($expected);
+		// Test
+		$blob->setSnapshot($expected);
 
-        // Assert
-        self::assertEquals($expected, $blob->getSnapshot());
-    }
+		// Assert
+		self::assertEquals($expected, $blob->getSnapshot());
+	}
 
-    public function testGetSnapshot()
-    {
-        // Setup
-        $blob = new ListPageBlobRangesOptions();
-        $expected = TestResources::QUEUE_URI;
-        $blob->setSnapshot($expected);
+	public function testGetSnapshot()
+	{
+		// Setup
+		$blob = new ListPageBlobRangesOptions();
+		$expected = TestResources::QUEUE_URI;
+		$blob->setSnapshot($expected);
 
-        // Test
-        $actual = $blob->getSnapshot();
+		// Test
+		$actual = $blob->getSnapshot();
 
-        // Assert
-        self::assertEquals($expected, $actual);
-    }
+		// Assert
+		self::assertEquals($expected, $actual);
+	}
 
-    public function testSetRange()
-    {
-        // Setup
-        $expected = new Range(0, 123);
-        $options = new ListPageBlobRangesOptions();
+	public function testSetRange()
+	{
+		// Setup
+		$expected = new Range(0, 123);
+		$options = new ListPageBlobRangesOptions();
 
-        // Test
-        $options->setRange($expected);
+		// Test
+		$options->setRange($expected);
 
-        // Assert
-        self::assertEquals($expected, $options->getRange());
-    }
+		// Assert
+		self::assertEquals($expected, $options->getRange());
+	}
 }

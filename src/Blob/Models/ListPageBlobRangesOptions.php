@@ -6,51 +6,51 @@ use AzureOSS\Storage\Common\Models\Range;
 
 class ListPageBlobRangesOptions extends BlobServiceOptions
 {
-    private string $snapshot;
+	private ?string $snapshot = null;
 
-    private Range $range;
+	private ?Range $range = null;
 
-    private $_rangeStart;
+	private $_rangeStart;
 
-    private $_rangeEnd;
+	private $_rangeEnd;
 
-    /**
-     * Gets blob snapshot.
-     *
-     * @return string
-     */
-    public function getSnapshot(): string
-    {
-        return $this->snapshot;
-    }
+	/**
+	 * Gets blob snapshot.
+	 *
+	 * @return string|null
+	 */
+	public function getSnapshot(): ?string
+	{
+		return $this->snapshot;
+	}
 
-    /**
-     * Sets blob snapshot.
-     *
-     * @param string $snapshot value.
-     */
-    public function setSnapshot($snapshot): void
-    {
-        $this->snapshot = $snapshot;
-    }
+	/**
+	 * Sets blob snapshot.
+	 *
+	 * @param string $snapshot value.
+	 */
+	public function setSnapshot($snapshot): void
+	{
+		$this->snapshot = $snapshot;
+	}
 
-    /**
-     * Gets Blob range.
-     *
-     * @return Range
-     */
-    public function getRange(): Range
-    {
-        return $this->range;
-    }
+	/**
+	 * Gets Blob range.
+	 *
+	 * @return Range|null
+	 */
+	public function getRange(): ?Range
+	{
+		return $this->range;
+	}
 
-    /**
-     * Sets Blob range.
-     *
-     * @param Range $range value.
-     */
-    public function setRange(Range $range): void
-    {
-        $this->range = $range;
-    }
+	/**
+	 * Sets Blob range.
+	 *
+	 * @param Range $range value.
+	 */
+	public function setRange(Range $range): void
+	{
+		$this->range = $range;
+	}
 }

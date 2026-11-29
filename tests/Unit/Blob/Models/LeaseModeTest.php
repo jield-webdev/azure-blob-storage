@@ -28,11 +28,11 @@ use AzureOSS\Storage\Blob\Models\LeaseMode;
  */
 class LeaseModeTest extends \PHPUnit\Framework\TestCase
 {
-    public function testLeaseMode()
-    {
-        self::assertEquals(LeaseMode::ACQUIRE_ACTION, 'acquire');
-        self::assertEquals(LeaseMode::BREAK_ACTION, 'break');
-        self::assertEquals(LeaseMode::RELEASE_ACTION, 'release');
-        self::assertEquals(LeaseMode::RENEW_ACTION, 'renew');
-    }
+	public function testLeaseMode()
+	{
+		self::assertEquals(LeaseMode::ACQUIRE_ACTION, 'acquire');
+		self::assertEquals(LeaseMode::BREAK_ACTION, 'break');
+		self::assertEquals(LeaseMode::RELEASE_ACTION, 'release');
+		self::assertEquals(LeaseMode::RENEW_ACTION, 'renew');
+	}
 }

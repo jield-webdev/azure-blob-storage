@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * LICENSE: The MIT License (the "License")
  * you may not use this file except in compliance with the License.
@@ -12,8 +14,6 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  *
- * PHP version 5
- *
  * @see      https://github.com/azure/azure-storage-php
  */
 
@@ -22,282 +22,104 @@ namespace AzureOSS\Storage\Tests\Framework;
 use AzureOSS\Storage\Blob\BlobRestProxy;
 use AzureOSS\Storage\Common\Exceptions\ServiceException;
 use AzureOSS\Storage\Common\Internal\Resources;
-use AzureOSS\Storage\Common\Internal\Serialization\XmlSerializer;
 use AzureOSS\Storage\Common\Internal\StorageServiceSettings;
-use AzureOSS\Storage\File\FileRestProxy;
-use AzureOSS\Storage\Queue\QueueRestProxy;
-use AzureOSS\Storage\Table\TableRestProxy;
+use PHPUnit\Framework\TestCase;
 
-/**
- * Test base for SAS functional tests.
- *
- * @see      https://github.com/azure/azure-storage-php
- */
-class SASFunctionalTestBase extends \PHPUnit\Framework\TestCase
+abstract class SASFunctionalTestBase extends TestCase
 {
-    protected $connectionString;
-    protected $xmlSerializer;
-    protected $serviceSettings;
-    protected $createdContainer;
-    protected $createdTable;
-    protected $createdQueue;
-    protected $createdShare;
-    protected $blobRestProxy;
-    protected $tableRestProxy;
-    protected $queueRestProxy;
-    protected $fileRestProxy;
+	protected string $accountName;
 
-    public function __construct()
-    {
-        $this->xmlSerializer = new XmlSerializer();
-        $this->connectionString = TestResources::getWindowsAzureStorageServicesConnectionString();
-        $this->serviceSettings =
-            StorageServiceSettings::createFromConnectionString(
-                $this->connectionString,
-            );
-    }
+	protected string $accountKey;
 
-    protected function setUp(): void
-    {
-        parent::setUp();
-        $this->createdContainer = [];
-        $this->createdTable = [];
-        $this->createdQueue = [];
-        $this->createdShare = [];
-        $this->blobRestProxy = null;
-        $this->tableRestProxy = null;
-        $this->queueRestProxy = null;
-        $this->fileRestProxy = null;
-    }
+	private string $blobEndpoint;
 
-    protected function setUpWithConnectionString($connectionString)
-    {
-        $this->blobRestProxy =
-            BlobRestProxy::createBlobService($connectionString);
-        $this->queueRestProxy =
-            QueueRestProxy::createQueueService($connectionString);
-        $this->tableRestProxy =
-            TableRestProxy::createTableService($connectionString);
-        $this->fileRestProxy =
-            FileRestProxy::createFileService($connectionString);
-    }
+	protected BlobRestProxy $blobRestProxy;
 
-    protected function tearDown(): void
-    {
-        $this->blobRestProxy =
-            BlobRestProxy::createBlobService($this->connectionString);
-        $this->queueRestProxy =
-            QueueRestProxy::createQueueService($this->connectionString);
-        $this->tableRestProxy =
-            TableRestProxy::createTableService($this->connectionString);
-        $this->fileRestProxy =
-            FileRestProxy::createFileService($this->connectionString);
+	/** @var list<string> */
+	private array $createdContainers = [];
 
-        foreach ($this->createdContainer as $container) {
-            $this->safeDeleteContainer($container);
-        }
-        foreach ($this->createdTable as $table) {
-            $this->safeDeleteTable($table);
-        }
-        foreach ($this->createdQueue as $queue) {
-            $this->safeDeleteQueue($queue);
-        }
-        foreach ($this->createdShare as $share) {
-            $this->safeDeleteShare($share);
-        }
+	#[\Override]
+	protected function setUp(): void
+	{
+		parent::setUp();
+		$connectionString = TestResources::getWindowsAzureStorageServicesConnectionString();
+		$settings = StorageServiceSettings::createFromConnectionString($connectionString);
+		$accountName = $settings?->getName();
+		$accountKey = $settings?->getKey();
+		$blobEndpoint = $settings?->getBlobEndpointUri();
+		if ($accountName === null || $accountKey === null || $blobEndpoint === null) {
+			self::fail('SAS tests require a blob endpoint and shared account key credentials.');
+		}
 
-        $this->blobRestProxy = null;
-        $this->tableRestProxy = null;
-        $this->queueRestProxy = null;
-        $this->fileRestProxy = null;
-    }
+		$this->accountName = $accountName;
+		$this->accountKey = $accountKey;
+		$this->blobEndpoint = $blobEndpoint;
+		$this->blobRestProxy = BlobRestProxy::createBlobService($connectionString);
+	}
 
-    protected function initializeProxiesWithSASandAccountName($sas, $accountName)
-    {
-        $connectionString = Resources::BLOB_ENDPOINT_NAME .
-                             '=' .
-                             'https://' .
-                             $accountName .
-                             '.' .
-                             Resources::BLOB_BASE_DNS_NAME .
-                             ';';
-        $connectionString .= Resources::QUEUE_ENDPOINT_NAME .
-                             '=' .
-                             'https://' .
-                             $accountName .
-                             '.' .
-                             Resources::QUEUE_BASE_DNS_NAME .
-                             ';';
-        $connectionString .= Resources::TABLE_ENDPOINT_NAME .
-                             '=' .
-                             'https://' .
-                             $accountName .
-                             '.' .
-                             Resources::TABLE_BASE_DNS_NAME .
-                             ';';
-        $connectionString .= Resources::FILE_ENDPOINT_NAME .
-                             '=' .
-                             'https://' .
-                             $accountName .
-                             '.' .
-                             Resources::FILE_BASE_DNS_NAME .
-                             ';';
-        $connectionString .= Resources::SAS_TOKEN_NAME .
-                             '=' .
-                             $sas;
+	#[\Override]
+	protected function tearDown(): void
+	{
+		foreach ($this->createdContainers as $container) {
+			try {
+				$this->blobRestProxy->deleteContainer($container);
+			} catch (ServiceException $exception) {
+				if ($exception->getCode() !== TestResources::STATUS_NOT_FOUND) {
+					throw $exception;
+				}
+			}
+		}
 
-        $this->setUpWithConnectionString($connectionString);
-    }
+		parent::tearDown();
+	}
 
-    protected function createProxyWithSAS($sas, $accountName, $signedResource)
-    {
-        $connectionString = Resources::SAS_TOKEN_NAME .
-                             '=' .
-                             $sas;
-        switch ($signedResource) {
-            case Resources::RESOURCE_TYPE_BLOB:
-            case Resources::RESOURCE_TYPE_CONTAINER:
-                $connectionString = Resources::BLOB_ENDPOINT_NAME .
-                                    '=' .
-                                    'https://' .
-                                    $accountName .
-                                    '.' .
-                                    Resources::BLOB_BASE_DNS_NAME .
-                                    ';' .
-                                    $connectionString;
-                return BlobRestProxy::createBlobService($connectionString);
-                break;
-            case Resources::RESOURCE_TYPE_QUEUE:
-                $connectionString = Resources::QUEUE_ENDPOINT_NAME .
-                                    '=' .
-                                    'https://' .
-                                    $accountName .
-                                    '.' .
-                                    Resources::QUEUE_BASE_DNS_NAME .
-                                    ';' .
-                                    $connectionString;
-                return QueueRestProxy::createQueueService($connectionString);
-                break;
-            case Resources::RESOURCE_TYPE_TABLE:
-                $connectionString = Resources::TABLE_ENDPOINT_NAME .
-                                    '=' .
-                                    'https://' .
-                                    $accountName .
-                                    '.' .
-                                    Resources::TABLE_BASE_DNS_NAME .
-                                    ';' .
-                                    $connectionString;
-                return TableRestProxy::createTableService($connectionString);
-                break;
-            case Resources::RESOURCE_TYPE_FILE:
-            case Resources::RESOURCE_TYPE_SHARE:
-                $connectionString = Resources::FILE_ENDPOINT_NAME .
-                                    '=' .
-                                    'https://' .
-                                    $accountName .
-                                    '.' .
-                                    Resources::FILE_BASE_DNS_NAME .
-                                    ';' .
-                                    $connectionString;
-                return FileRestProxy::createFileService($connectionString);
-                break;
-            default:
-                self::assertTrue(false);// Given signed resource not valid.
-                break;
-        }
-    }
+	protected function createProxyWithSAS(string $sas): BlobRestProxy
+	{
+		return BlobRestProxy::createBlobService(sprintf(
+			'%s=%s;%s=%s',
+			Resources::BLOB_ENDPOINT_NAME,
+			$this->blobEndpoint,
+			Resources::SAS_TOKEN_NAME,
+			$sas,
+		));
+	}
 
-    protected function safeDeleteContainer($name)
-    {
-        try {
-            $this->blobRestProxy->deleteContainer($name);
-            $this->createdContainer = array_diff($this->createdContainer, [$name]);
-        } catch (ServiceException $e) {
-            error_log($e->getMessage());
-        }
-    }
+	protected function createTestContainer(?BlobRestProxy $proxy = null): string
+	{
+		$container = 'sas-' . bin2hex(random_bytes(12));
+		($proxy ?? $this->blobRestProxy)->createContainer($container);
+		$this->createdContainers[] = $container;
 
-    protected function safeCreateContainer($name)
-    {
-        try {
-            $this->blobRestProxy->createContainer($name);
-            $this->createdContainer[] = $name;
-        } catch (ServiceException $e) {
-            error_log($e->getMessage());
-        }
-    }
+		return $container;
+	}
 
-    protected function safeDeleteQueue($name)
-    {
-        try {
-            $this->queueRestProxy->deleteQueue($name);
-            $this->createdQueue = array_diff($this->createdQueue, [$name]);
-        } catch (ServiceException $e) {
-            error_log($e->getMessage());
-        }
-    }
+	protected function sasExpiry(): string
+	{
+		return gmdate('Y-m-d\TH:i:s\Z', time() + 3600);
+	}
 
-    protected function safeCreateQueue($name)
-    {
-        try {
-            $this->queueRestProxy->createQueue($name);
-            $this->createdQueue[] = $name;
-        } catch (ServiceException $e) {
-            error_log($e->getMessage());
-        }
-    }
+	protected function assertBlobContent(BlobRestProxy $proxy, string $container, string $blob, string $content): void
+	{
+		$stream = $proxy->getBlob($container, $blob)->getContentStream();
+		self::assertIsResource($stream);
+		try {
+			self::assertSame($content, stream_get_contents($stream));
+		} finally {
+			fclose($stream);
+		}
+	}
 
-    protected function safeDeleteTable($name)
-    {
-        try {
-            $this->tableRestProxy->deleteTable($name);
-            $this->createdTable = array_diff($this->createdTable, [$name]);
-        } catch (ServiceException $e) {
-            error_log($e->getMessage());
-        }
-    }
+	protected function assertSasForbidden(callable $operation, string ...$errorCodes): void
+	{
+		try {
+			$operation();
+		} catch (ServiceException $exception) {
+			self::assertSame(TestResources::STATUS_FORBIDDEN, $exception->getCode());
+			self::assertContains($exception->getResponse()->getHeaderLine('x-ms-error-code'), $errorCodes);
 
-    protected function safeCreateTable($name)
-    {
-        try {
-            $this->tableRestProxy->createTable($name);
-            $this->createdTable[] = $name;
-        } catch (ServiceException $e) {
-            error_log($e->getMessage());
-        }
-    }
+			return;
+		}
 
-    protected function safeDeleteShare($name)
-    {
-        try {
-            $this->fileRestProxy->deleteShare($name);
-            $this->createdShare = array_diff($this->createdShare, [$name]);
-        } catch (ServiceException $e) {
-            error_log($e->getMessage());
-        }
-    }
-
-    protected function safeCreateShare($name)
-    {
-        try {
-            $this->fileRestProxy->createShare($name);
-            $this->createdShare[] = $name;
-        } catch (ServiceException $e) {
-            error_log($e->getMessage());
-        }
-    }
-
-    protected function validateServiceExceptionErrorMessage(
-        $errorMsg,
-        callable $callable,
-        $failureMessage = '',
-    ) {
-        $message = '';
-        try {
-            call_user_func($callable);
-        } catch (ServiceException $e) {
-            $message = $e->getMessage();
-        }
-        self::assertContains($errorMsg, $message, $failureMessage);
-    }
+		self::fail('The SAS unexpectedly authorized the operation.');
+	}
 }

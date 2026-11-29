@@ -32,132 +32,121 @@ use AzureOSS\Storage\Common\Middlewares\RetryMiddlewareFactory;
  */
 class BlobServiceRestProxyTestBase extends ServiceRestProxyTestBase
 {
-    protected $_createdContainers;
+	protected array $_createdContainers = [];
 
-    public function setUp(): void
-    {
-        parent::setUp();
-        $blobRestProxy = BlobRestProxy::createBlobService($this->connectionString);
-        $blobRestProxy->pushMiddleware(RetryMiddlewareFactory::create());
-        parent::setProxy($blobRestProxy);
-        $this->_createdContainers = [];
-    }
+	#[\Override]
+	public function setUp(): void
+	{
+		parent::setUp();
+		$blobRestProxy = BlobRestProxy::createBlobService($this->connectionString);
+		$blobRestProxy->pushMiddleware(RetryMiddlewareFactory::create());
+		parent::setProxy($blobRestProxy);
+		$this->_createdContainers = [];
+	}
 
-    public function createContainer($containerName, $options = null)
-    {
-        if (null === $options) {
-            $options = new CreateContainerOptions();
-            $options->setPublicAccess('container');
-        }
+	public function createContainer($containerName, $options = null)
+	{
+		if (null === $options) {
+			$options = new CreateContainerOptions();
+			$options->setPublicAccess('container');
+		}
 
-        $this->restProxy->createContainer($containerName, $options);
-        $this->_createdContainers[] = $containerName;
-    }
+		$this->restProxy->createContainer($containerName, $options);
+		$this->_createdContainers[] = $containerName;
+	}
 
-    public function createContainerWithRetry($containerName, $options = null, $retryCount = 6)
-    {
-        // Containers cannot be recreated within a minute of them being
-        // deleted; the service will give response of 409:Conflict.
-        // So, if get that error, wait a bit then retry.
+	public function createContainerWithRetry($containerName, $options = null, $retryCount = 6)
+	{
+		// Containers cannot be recreated within a minute of them being
+		// deleted; the service will give response of 409:Conflict.
+		// So, if get that error, wait a bit then retry.
 
-        $ok = false;
-        $counter = 0;
-        do {
-            try {
-                $this->createContainer($containerName, $options);
-                $ok = true;
-            } catch (ServiceException $e) {
-                if ($e->getCode() != TestResources::STATUS_CONFLICT
-                        || $counter > $retryCount) {
-                    throw $e;
-                }
-                sleep(10);
-                ++$counter;
-            }
-        } while (!$ok);
-    }
+		$ok = false;
+		$counter = 0;
+		do {
+			try {
+				$this->createContainer($containerName, $options);
+				$ok = true;
+			} catch (ServiceException $e) {
+				if ($e->getCode() != TestResources::STATUS_CONFLICT || $counter > $retryCount) {
+					throw $e;
+				}
+				sleep(10);
+				++$counter;
+			}
+		} while (!$ok);
+	}
 
-    public function createContainers($containerList, $containerPrefix = null)
-    {
-        $containers = $this->listContainers($containerPrefix);
-        foreach ($containerList as $container) {
-            if (array_search($container, $containers, true) === false) {
-                $this->createContainer($container);
-            } else {
-                $listResults = $this->restProxy->listBlobs($container);
-                $blobs = $listResults->getBlobs();
-                foreach ($blobs as $blob) {
-                    try {
-                        $this->restProxy->deleteBlob($container, $blob->getName());
-                    } catch (\Exception $e) {
-                        // Ignore exception and continue.
-                        error_log($e->getMessage());
-                    }
-                }
-            }
-        }
-    }
+	public function createContainers($containerList, $containerPrefix = null)
+	{
+		$containers = $this->listContainers($containerPrefix);
+		foreach ($containerList as $container) {
+			if (array_search($container, $containers, true) !== false) {
+				continue;
+			}
 
-    public function deleteAllStorageContainers()
-    {
-        $this->deleteContainers($this->listContainers());
-    }
+			$this->createContainer($container);
+		}
+	}
 
-    public function existInContainerArray($containerName, $containers)
-    {
-        foreach ($containers as $container) {
-            if ($container->getName() === $containerName) {
-                return true;
-            }
-        }
-        return false;
-    }
+	public function existInContainerArray($containerName, $containers)
+	{
+		foreach ($containers as $container) {
+			if ($container->getName() === $containerName) {
+				return true;
+			}
+		}
+		return false;
+	}
 
-    public function deleteContainer($containerName)
-    {
-        if (($key = array_search($containerName, $this->_createdContainers, true)) !== false) {
-            unset($this->_createdContainers[$key]);
-        }
-        $this->restProxy->deleteContainer($containerName);
-    }
+	public function deleteContainer($containerName)
+	{
+		if (($key = array_search($containerName, $this->_createdContainers, true)) !== false) {
+			unset($this->_createdContainers[$key]);
+		}
+		$this->restProxy->deleteContainer($containerName);
+	}
 
-    public function deleteContainers($containerList, $containerPrefix = null)
-    {
-        $containers = $this->listContainers($containerPrefix);
-        foreach ($containerList as $container) {
-            if (in_array($container, $containers, true)) {
-                $this->deleteContainer($container);
-            }
-        }
-    }
+	public function deleteContainers($containerList, $containerPrefix = null)
+	{
+		$containers = $this->listContainers($containerPrefix);
+		foreach ($containerList as $container) {
+			if (!in_array($container, $containers, true)) {
+				continue;
+			}
 
-    public function listContainers($containerPrefix = null)
-    {
-        $result = [];
-        $opts = new ListContainersOptions();
-        if (null !== $containerPrefix) {
-            $opts->setPrefix($containerPrefix);
-        }
+			$this->deleteContainer($container);
+		}
+	}
 
-        $list = $this->restProxy->listContainers($opts);
-        foreach ($list->getContainers() as $item) {
-            array_push($result, $item->getName());
-        }
+	public function listContainers($containerPrefix = null)
+	{
+		$result = [];
+		$opts = new ListContainersOptions();
+		if (null !== $containerPrefix) {
+			$opts->setPrefix($containerPrefix);
+		}
 
-        return $result;
-    }
+		$list = $this->restProxy->listContainers($opts);
+		foreach ($list->getContainers() as $item) {
+			array_push($result, $item->getName());
+		}
 
-    protected function tearDown(): void
-    {
-        parent::tearDown();
+		return $result;
+	}
 
-        foreach ($this->_createdContainers as $value) {
-            try {
-                $this->deleteContainer($value);
-            } catch (\Exception $e) {
-                // Ignore exception and continue, will assume that this container doesn't exist in the sotrage account
-                error_log($e->getMessage());
-            }
-        }
-    }
+	#[\Override]
+	protected function tearDown(): void
+	{
+		parent::tearDown();
+
+		foreach ($this->_createdContainers as $value) {
+			try {
+				$this->deleteContainer($value);
+			} catch (\Exception $e) {
+				// Ignore exception and continue, will assume that this container doesn't exist in the sotrage account
+				error_log($e->getMessage());
+			}
+		}
+	}
 }

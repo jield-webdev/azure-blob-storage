@@ -30,19 +30,19 @@ use AzureOSS\Storage\Tests\Framework\TestResources;
  */
 class GetBlobPropertiesResultTest extends \PHPUnit\Framework\TestCase
 {
-    public function testCreate()
-    {
-        // Setup
-        $sample = TestResources::listBlobsOneEntry();
-        $expected = $sample['Blobs']['Blob']['Properties'];
-        $expectedProperties = BlobProperties::createFromHttpHeaders($expected);
-        $expected['x-ms-meta-'] = $sample['Blobs']['Blob']['Metadata'];
+	public function testCreate()
+	{
+		// Setup
+		$sample = TestResources::listBlobsOneEntry();
+		$expected = $sample['Blobs']['Blob']['Properties'];
+		$expectedProperties = BlobProperties::createFromHttpHeaders($expected);
+		$expected['x-ms-meta-'] = $sample['Blobs']['Blob']['Metadata'];
 
-        // Test
-        $actual = GetBlobPropertiesResult::create($expected);
+		// Test
+		$actual = GetBlobPropertiesResult::create($expected);
 
-        // Assert
-        self::assertEquals($expectedProperties, $actual->getProperties());
-        self::assertEquals(['' => $expected['x-ms-meta-']], $actual->getMetadata());
-    }
+		// Assert
+		self::assertEquals($expectedProperties, $actual->getProperties());
+		self::assertEquals(['' => $expected['x-ms-meta-']], $actual->getMetadata());
+	}
 }

@@ -28,31 +28,31 @@ use AzureOSS\Storage\Blob\Models\CreateBlobBlockOptions;
  */
 class CreateBlobBlockOptionsTest extends \PHPUnit\Framework\TestCase
 {
-    public function testSetContentMD5()
-    {
-        // Setup
-        $expected = '0x8CAFB82EFF70C46';
-        $options = new CreateBlobBlockOptions();
-        $options->setContentMD5($expected);
+	public function testSetContentMD5()
+	{
+		// Setup
+		$expected = '0x8CAFB82EFF70C46';
+		$options = new CreateBlobBlockOptions();
+		$options->setContentMD5($expected);
 
-        // Test
-        $options->setContentMD5($expected);
+		// Test
+		$options->setContentMD5($expected);
 
-        // Assert
-        self::assertEquals($expected, $options->getContentMD5());
-    }
+		// Assert
+		self::assertEquals($expected, $options->getContentMD5());
+	}
 
-    public function testSetLeaseId()
-    {
-        // Setup
-        $expected = '0x8CAFB82EFF70C46';
-        $options = new CreateBlobBlockOptions();
-        $options->setLeaseId($expected);
+	public function testSetLeaseId()
+	{
+		// Setup
+		$expected = '0x8CAFB82EFF70C46';
+		$options = new CreateBlobBlockOptions();
+		$options->setLeaseId($expected);
 
-        // Test
-        $options->setLeaseId($expected);
+		// Test
+		$options->setLeaseId($expected);
 
-        // Assert
-        self::assertEquals($expected, $options->getLeaseId());
-    }
+		// Assert
+		self::assertEquals($expected, $options->getLeaseId());
+	}
 }

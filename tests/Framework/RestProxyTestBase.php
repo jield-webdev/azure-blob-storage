@@ -20,7 +20,6 @@
 namespace AzureOSS\Storage\Tests\Framework;
 
 use AzureOSS\Storage\Common\Internal\Serialization\XmlSerializer;
-use AzureOSS\Storage\Common\Logger;
 
 /**
  * Testbase for all REST proxy tests.
@@ -29,43 +28,23 @@ use AzureOSS\Storage\Common\Logger;
  */
 class RestProxyTestBase extends \PHPUnit\Framework\TestCase
 {
-    protected $restProxy;
-    protected $xmlSerializer;
+	protected $restProxy;
+	protected $xmlSerializer;
 
-    protected function getTestName()
-    {
-        return sprintf('onesdkphp%04x', mt_rand(0, 65535));
-    }
+	protected function getTestName()
+	{
+		return sprintf('onesdkphp%04x', mt_rand(0, 65_535));
+	}
 
-    public static function assertHandler($file, $line, $code)
-    {
-        echo "Assertion Failed:\n
-            File '$file'\n
-            Line '$line'\n
-            Code '$code'\n";
-    }
+	#[\Override]
+	protected function setUp(): void
+	{
+		parent::setUp();
+		$this->xmlSerializer = new XmlSerializer();
+	}
 
-    public function __construct()
-    {
-        $this->xmlSerializer = new XmlSerializer();
-        Logger::setLogFile('C:\log.txt');
-
-        // Enable PHP asserts
-        assert_options(ASSERT_ACTIVE, 1);
-        assert_options(ASSERT_WARNING, 0);
-        assert_options(ASSERT_CALLBACK, 'AzureOSS\Storage\Tests\Framework\RestProxyTestBase::assertHandler');
-    }
-
-    public function setProxy($serviceRestProxy)
-    {
-        $this->restProxy = $serviceRestProxy;
-    }
-
-    protected function onNotSuccessfulTest(\Throwable $e): void
-    {
-        parent::onNotSuccessfulTest($e);
-
-        $this->tearDown();
-        throw $e;
-    }
+	public function setProxy($serviceRestProxy)
+	{
+		$this->restProxy = $serviceRestProxy;
+	}
 }

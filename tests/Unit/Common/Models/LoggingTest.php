@@ -31,189 +31,192 @@ use AzureOSS\Storage\Tests\Framework\TestResources;
  */
 class LoggingTest extends \PHPUnit\Framework\TestCase
 {
-    public function testCreate()
-    {
-        // Setup
-        $sample = TestResources::getServicePropertiesSample();
+	public function testCreate()
+	{
+		// Setup
+		$sample = TestResources::getServicePropertiesSample();
 
-        // Test
-        $actual = Logging::create($sample['Logging']);
+		// Test
+		$actual = Logging::create($sample['Logging']);
 
-        // Assert
-        self::assertEquals(Utilities::toBoolean($sample['Logging']['Delete']), $actual->getDelete());
-        self::assertEquals(Utilities::toBoolean($sample['Logging']['Read']), $actual->getRead());
-        self::assertEquals(RetentionPolicy::create($sample['Logging']['RetentionPolicy']), $actual->getRetentionPolicy());
-        self::assertEquals($sample['Logging']['Version'], $actual->getVersion());
-        self::assertEquals(Utilities::toBoolean($sample['Logging']['Write']), $actual->getWrite());
-    }
+		// Assert
+		self::assertEquals(Utilities::toBoolean($sample['Logging']['Delete']), $actual->getDelete());
+		self::assertEquals(Utilities::toBoolean($sample['Logging']['Read']), $actual->getRead());
+		self::assertEquals(
+			RetentionPolicy::create($sample['Logging']['RetentionPolicy']),
+			$actual->getRetentionPolicy(),
+		);
+		self::assertEquals($sample['Logging']['Version'], $actual->getVersion());
+		self::assertEquals(Utilities::toBoolean($sample['Logging']['Write']), $actual->getWrite());
+	}
 
-    public function testGetRetentionPolicy()
-    {
-        // Setup
-        $sample = TestResources::getServicePropertiesSample();
-        $logging = new Logging();
-        $expected = RetentionPolicy::create($sample['Logging']['RetentionPolicy']);
-        $logging->setRetentionPolicy($expected);
+	public function testGetRetentionPolicy()
+	{
+		// Setup
+		$sample = TestResources::getServicePropertiesSample();
+		$logging = new Logging();
+		$expected = RetentionPolicy::create($sample['Logging']['RetentionPolicy']);
+		$logging->setRetentionPolicy($expected);
 
-        // Test
-        $actual = $logging->getRetentionPolicy();
+		// Test
+		$actual = $logging->getRetentionPolicy();
 
-        // Assert
-        self::assertEquals($expected, $actual);
-    }
+		// Assert
+		self::assertEquals($expected, $actual);
+	}
 
-    public function testSetRetentionPolicy()
-    {
-        // Setup
-        $sample = TestResources::getServicePropertiesSample();
-        $logging = new Logging();
-        $expected = RetentionPolicy::create($sample['Logging']['RetentionPolicy']);
+	public function testSetRetentionPolicy()
+	{
+		// Setup
+		$sample = TestResources::getServicePropertiesSample();
+		$logging = new Logging();
+		$expected = RetentionPolicy::create($sample['Logging']['RetentionPolicy']);
 
-        // Test
-        $logging->setRetentionPolicy($expected);
+		// Test
+		$logging->setRetentionPolicy($expected);
 
-        // Assert
-        $actual = $logging->getRetentionPolicy();
-        self::assertEquals($expected, $actual);
-    }
+		// Assert
+		$actual = $logging->getRetentionPolicy();
+		self::assertEquals($expected, $actual);
+	}
 
-    public function testGetWrite()
-    {
-        // Setup
-        $sample = TestResources::getServicePropertiesSample();
-        $logging = new Logging();
-        $expected = Utilities::toBoolean($sample['Logging']['Write']);
-        $logging->setWrite($expected);
+	public function testGetWrite()
+	{
+		// Setup
+		$sample = TestResources::getServicePropertiesSample();
+		$logging = new Logging();
+		$expected = Utilities::toBoolean($sample['Logging']['Write']);
+		$logging->setWrite($expected);
 
-        // Test
-        $actual = $logging->getWrite();
+		// Test
+		$actual = $logging->getWrite();
 
-        // Assert
-        self::assertEquals($expected, $actual);
-    }
+		// Assert
+		self::assertEquals($expected, $actual);
+	}
 
-    public function testSetWrite()
-    {
-        // Setup
-        $sample = TestResources::getServicePropertiesSample();
-        $logging = new Logging();
-        $expected = Utilities::toBoolean($sample['Logging']['Write']);
+	public function testSetWrite()
+	{
+		// Setup
+		$sample = TestResources::getServicePropertiesSample();
+		$logging = new Logging();
+		$expected = Utilities::toBoolean($sample['Logging']['Write']);
 
-        // Test
-        $logging->setWrite($expected);
+		// Test
+		$logging->setWrite($expected);
 
-        // Assert
-        $actual = $logging->getWrite();
-        self::assertEquals($expected, $actual);
-    }
+		// Assert
+		$actual = $logging->getWrite();
+		self::assertEquals($expected, $actual);
+	}
 
-    public function testGetRead()
-    {
-        // Setup
-        $sample = TestResources::getServicePropertiesSample();
-        $logging = new Logging();
-        $expected = Utilities::toBoolean($sample['Logging']['Read']);
-        $logging->setRead($expected);
+	public function testGetRead()
+	{
+		// Setup
+		$sample = TestResources::getServicePropertiesSample();
+		$logging = new Logging();
+		$expected = Utilities::toBoolean($sample['Logging']['Read']);
+		$logging->setRead($expected);
 
-        // Test
-        $actual = $logging->getRead();
+		// Test
+		$actual = $logging->getRead();
 
-        // Assert
-        self::assertEquals($expected, $actual);
-    }
+		// Assert
+		self::assertEquals($expected, $actual);
+	}
 
-    public function testSetRead()
-    {
-        // Setup
-        $sample = TestResources::getServicePropertiesSample();
-        $logging = new Logging();
-        $expected = Utilities::toBoolean($sample['Logging']['Read']);
+	public function testSetRead()
+	{
+		// Setup
+		$sample = TestResources::getServicePropertiesSample();
+		$logging = new Logging();
+		$expected = Utilities::toBoolean($sample['Logging']['Read']);
 
-        // Test
-        $logging->setRead($expected);
+		// Test
+		$logging->setRead($expected);
 
-        // Assert
-        $actual = $logging->getRead();
-        self::assertEquals($expected, $actual);
-    }
+		// Assert
+		$actual = $logging->getRead();
+		self::assertEquals($expected, $actual);
+	}
 
-    public function testGetDelete()
-    {
-        // Setup
-        $sample = TestResources::getServicePropertiesSample();
-        $logging = new Logging();
-        $expected = Utilities::toBoolean($sample['Logging']['Delete']);
-        $logging->setDelete($expected);
+	public function testGetDelete()
+	{
+		// Setup
+		$sample = TestResources::getServicePropertiesSample();
+		$logging = new Logging();
+		$expected = Utilities::toBoolean($sample['Logging']['Delete']);
+		$logging->setDelete($expected);
 
-        // Test
-        $actual = $logging->getDelete();
+		// Test
+		$actual = $logging->getDelete();
 
-        // Assert
-        self::assertEquals($expected, $actual);
-    }
+		// Assert
+		self::assertEquals($expected, $actual);
+	}
 
-    public function testSetDelete()
-    {
-        // Setup
-        $sample = TestResources::getServicePropertiesSample();
-        $logging = new Logging();
-        $expected = Utilities::toBoolean($sample['Logging']['Delete']);
+	public function testSetDelete()
+	{
+		// Setup
+		$sample = TestResources::getServicePropertiesSample();
+		$logging = new Logging();
+		$expected = Utilities::toBoolean($sample['Logging']['Delete']);
 
-        // Test
-        $logging->setDelete($expected);
+		// Test
+		$logging->setDelete($expected);
 
-        // Assert
-        $actual = $logging->getDelete();
-        self::assertEquals($expected, $actual);
-    }
+		// Assert
+		$actual = $logging->getDelete();
+		self::assertEquals($expected, $actual);
+	}
 
-    public function testGetVersion()
-    {
-        // Setup
-        $sample = TestResources::getServicePropertiesSample();
-        $logging = new Logging();
-        $expected = $sample['Logging']['Version'];
-        $logging->setVersion($expected);
+	public function testGetVersion()
+	{
+		// Setup
+		$sample = TestResources::getServicePropertiesSample();
+		$logging = new Logging();
+		$expected = $sample['Logging']['Version'];
+		$logging->setVersion($expected);
 
-        // Test
-        $actual = $logging->getVersion();
+		// Test
+		$actual = $logging->getVersion();
 
-        // Assert
-        self::assertEquals($expected, $actual);
-    }
+		// Assert
+		self::assertEquals($expected, $actual);
+	}
 
-    public function testSetVersion()
-    {
-        // Setup
-        $sample = TestResources::getServicePropertiesSample();
-        $logging = new Logging();
-        $expected = $sample['Logging']['Version'];
+	public function testSetVersion()
+	{
+		// Setup
+		$sample = TestResources::getServicePropertiesSample();
+		$logging = new Logging();
+		$expected = $sample['Logging']['Version'];
 
-        // Test
-        $logging->setVersion($expected);
+		// Test
+		$logging->setVersion($expected);
 
-        // Assert
-        $actual = $logging->getVersion();
-        self::assertEquals($expected, $actual);
-    }
+		// Assert
+		$actual = $logging->getVersion();
+		self::assertEquals($expected, $actual);
+	}
 
-    public function testToArray()
-    {
-        // Setup
-        $sample = TestResources::getServicePropertiesSample();
-        $logging = Logging::create($sample['Logging']);
-        $expected = [
-            'Version' => $sample['Logging']['Version'],
-            'Delete' => $sample['Logging']['Delete'],
-            'Read' => $sample['Logging']['Read'],
-            'Write' => $sample['Logging']['Write'],
-            'RetentionPolicy' => $logging->getRetentionPolicy()->toArray(),
-        ];
+	public function testToArray()
+	{
+		// Setup
+		$sample = TestResources::getServicePropertiesSample();
+		$logging = Logging::create($sample['Logging']);
+		$expected = [
+			'Version' => $sample['Logging']['Version'],
+			'Delete' => $sample['Logging']['Delete'],
+			'Read' => $sample['Logging']['Read'],
+			'Write' => $sample['Logging']['Write'],
+			'RetentionPolicy' => $logging->getRetentionPolicy()->toArray(),
+		];
 
-        // Test
-        $actual = $logging->toArray();
+		// Test
+		$actual = $logging->toArray();
 
-        // Assert
-        self::assertEquals($expected, $actual);
-    }
+		// Assert
+		self::assertEquals($expected, $actual);
+	}
 }

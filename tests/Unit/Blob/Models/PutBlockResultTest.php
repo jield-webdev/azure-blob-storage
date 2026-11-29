@@ -30,17 +30,20 @@ use AzureOSS\Storage\Tests\Framework\TestResources;
  */
 class PutBlockResultTest extends \PHPUnit\Framework\TestCase
 {
-    public function testCreate()
-    {
-        // Setup
-        $sample = TestResources::listBlobsOneEntry();
-        $expected = $sample['Blobs']['Blob']['Properties'];
+	public function testCreate()
+	{
+		// Setup
+		$sample = TestResources::listBlobsOneEntry();
+		$expected = $sample['Blobs']['Blob']['Properties'];
 
-        // Test
-        $actual = PutBlockResult::create($expected);
+		// Test
+		$actual = PutBlockResult::create($expected);
 
-        // Assert
-        self::assertEquals($expected['Content-MD5'], $actual->getContentMD5());
-        self::assertEquals(Utilities::toBoolean($expected['x-ms-request-server-encrypted']), $actual->getRequestServerEncrypted());
-    }
+		// Assert
+		self::assertEquals($expected['Content-MD5'], $actual->getContentMD5());
+		self::assertEquals(
+			Utilities::toBoolean($expected['x-ms-request-server-encrypted']),
+			$actual->getRequestServerEncrypted(),
+		);
+	}
 }

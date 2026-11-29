@@ -30,18 +30,18 @@ use AzureOSS\Storage\Tests\Framework\TestResources;
  */
 class SetBlobPropertiesResultTest extends \PHPUnit\Framework\TestCase
 {
-    public function testCreate()
-    {
-        // Setup
-        $sample = TestResources::ListBlobsOneEntry()['Blobs']['Blob']['Properties'];
-        $expectedDate = Utilities::rfc1123ToDateTime($sample['Last-Modified']);
+	public function testCreate()
+	{
+		// Setup
+		$sample = TestResources::ListBlobsOneEntry()['Blobs']['Blob']['Properties'];
+		$expectedDate = Utilities::rfc1123ToDateTime($sample['Last-Modified']);
 
-        // Test
-        $result = SetBlobPropertiesResult::create($sample);
+		// Test
+		$result = SetBlobPropertiesResult::create($sample);
 
-        // Assert
-        self::assertEquals($expectedDate, $result->getLastModified());
-        self::assertEquals($sample['x-ms-blob-sequence-number'], $result->getSequenceNumber());
-        self::assertEquals($sample['Etag'], $result->getETag());
-    }
+		// Assert
+		self::assertEquals($expectedDate, $result->getLastModified());
+		self::assertEquals($sample['x-ms-blob-sequence-number'], $result->getSequenceNumber());
+		self::assertEquals($sample['Etag'], $result->getETag());
+	}
 }

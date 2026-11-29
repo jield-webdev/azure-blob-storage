@@ -29,75 +29,75 @@ use AzureOSS\Storage\Blob\Models\CopyBlobOptions;
  */
 class CopyBlobOptionsTest extends \PHPUnit\Framework\TestCase
 {
-    public function testSetMetadata()
-    {
-        $copyBlobOptions = new CopyBlobOptions();
-        $expected = ['key1' => 'value1', 'key2' => 'value2'];
-        $copyBlobOptions->setMetadata($expected);
+	public function testSetMetadata()
+	{
+		$copyBlobOptions = new CopyBlobOptions();
+		$expected = ['key1' => 'value1', 'key2' => 'value2'];
+		$copyBlobOptions->setMetadata($expected);
 
-        self::assertEquals(
-            $expected,
-            $copyBlobOptions->getMetadata(),
-        );
-    }
+		self::assertEquals(
+			$expected,
+			$copyBlobOptions->getMetadata(),
+		);
+	}
 
-    public function testSetAccessConditions()
-    {
-        $copyBlobOptions = new CopyBlobOptions();
-        $expected = AccessCondition::ifMatch('12345');
-        $copyBlobOptions->setAccessConditions($expected);
+	public function testSetAccessConditions()
+	{
+		$copyBlobOptions = new CopyBlobOptions();
+		$expected = AccessCondition::ifMatch('12345');
+		$copyBlobOptions->setAccessConditions($expected);
 
-        self::assertEquals(
-            $expected,
-            $copyBlobOptions->getAccessConditions()[0],
-        );
-    }
+		self::assertEquals(
+			$expected,
+			$copyBlobOptions->getAccessConditions()[0],
+		);
+	}
 
-    public function testSetSourceAccessConditions()
-    {
-        $copyBlobOptions = new CopyBlobOptions();
-        $expected = AccessCondition::IfMatch('x');
-        $copyBlobOptions->setSourceAccessConditions($expected);
+	public function testSetSourceAccessConditions()
+	{
+		$copyBlobOptions = new CopyBlobOptions();
+		$expected = AccessCondition::IfMatch('x');
+		$copyBlobOptions->setSourceAccessConditions($expected);
 
-        self::assertEquals(
-            $expected,
-            $copyBlobOptions->getSourceAccessConditions()[0],
-        );
-    }
+		self::assertEquals(
+			$expected,
+			$copyBlobOptions->getSourceAccessConditions()[0],
+		);
+	}
 
-    public function testSetLeaseId()
-    {
-        $expected = '0x8CAFB82EFF70C46';
-        $options = new CopyBlobOptions();
+	public function testSetLeaseId()
+	{
+		$expected = '0x8CAFB82EFF70C46';
+		$options = new CopyBlobOptions();
 
-        $options->setLeaseId($expected);
-        self::assertEquals($expected, $options->getLeaseId());
-    }
+		$options->setLeaseId($expected);
+		self::assertEquals($expected, $options->getLeaseId());
+	}
 
-    public function testSetSourceLeaseId()
-    {
-        $expected = '0x8CAFB82EFF70C46';
-        $options = new CopyBlobOptions();
+	public function testSetSourceLeaseId()
+	{
+		$expected = '0x8CAFB82EFF70C46';
+		$options = new CopyBlobOptions();
 
-        $options->setSourceLeaseId($expected);
-        self::assertEquals($expected, $options->getSourceLeaseId());
-    }
+		$options->setSourceLeaseId($expected);
+		self::assertEquals($expected, $options->getSourceLeaseId());
+	}
 
-    public function testSetIsIncrementalCopy()
-    {
-        $expected = true;
-        $options = new CopyBlobOptions();
+	public function testSetIsIncrementalCopy()
+	{
+		$expected = true;
+		$options = new CopyBlobOptions();
 
-        $options->setIsIncrementalCopy($expected);
-        self::assertEquals($expected, $options->getIsIncrementalCopy());
-    }
+		$options->setIsIncrementalCopy($expected);
+		self::assertEquals($expected, $options->getIsIncrementalCopy());
+	}
 
-    public function testSetSourceSnapshot()
-    {
-        $expected = '2017-09-19T10:39:36.8401215Z';
-        $options = new CopyBlobOptions();
+	public function testSetSourceSnapshot()
+	{
+		$expected = '2017-09-19T10:39:36.8401215Z';
+		$options = new CopyBlobOptions();
 
-        $options->setSourceSnapshot($expected);
-        self::assertEquals($expected, $options->getSourceSnapshot());
-    }
+		$options->setSourceSnapshot($expected);
+		self::assertEquals($expected, $options->getSourceSnapshot());
+	}
 }

@@ -28,16 +28,18 @@ use AzureOSS\Storage\Common\Models\ServiceOptions;
  */
 class ServiceOptionsTest extends \PHPUnit\Framework\TestCase
 {
-    public function testSetGetTimeout()
-    {
-        // Setup
-        $options = new ServiceOptions();
-        $value = 10;
+	public function testSetGetTimeout()
+	{
+		// Setup
+		$options = new ServiceOptions();
+		$value = 10;
+		self::assertNull($options->getTimeout());
 
-        // Test
-        $options->setTimeout($value);
+		// Test
+		$options->setTimeout($value);
 
-        // Assert
-        self::assertEquals($value, $options->getTimeout());
-    }
+		// Assert
+		self::assertSame('10', $options->getTimeout());
+		self::assertSame('10', new ServiceOptions($options)->getTimeout());
+	}
 }

@@ -29,30 +29,30 @@ use AzureOSS\Storage\Tests\Framework\TestResources;
  */
 class BlobPrefixTest extends \PHPUnit\Framework\TestCase
 {
-    public function testSetName()
-    {
-        // Setup
-        $blob = new BlobPrefix();
-        $expected = TestResources::QUEUE1_NAME;
+	public function testSetName()
+	{
+		// Setup
+		$blob = new BlobPrefix();
+		$expected = TestResources::QUEUE1_NAME;
 
-        // Test
-        $blob->setName($expected);
+		// Test
+		$blob->setName($expected);
 
-        // Assert
-        self::assertEquals($expected, $blob->getName());
-    }
+		// Assert
+		self::assertEquals($expected, $blob->getName());
+	}
 
-    public function testGetName()
-    {
-        // Setup
-        $blob = new BlobPrefix();
-        $expected = TestResources::QUEUE1_NAME;
-        $blob->setName($expected);
+	public function testGetName()
+	{
+		// Setup
+		$blob = new BlobPrefix();
+		$expected = TestResources::QUEUE1_NAME;
+		$blob->setName($expected);
 
-        // Test
-        $actual = $blob->getName();
+		// Test
+		$actual = $blob->getName();
 
-        // Assert
-        self::assertEquals($expected, $actual);
-    }
+		// Assert
+		self::assertEquals($expected, $actual);
+	}
 }

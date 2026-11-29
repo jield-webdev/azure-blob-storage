@@ -33,61 +33,55 @@ use GuzzleHttp\Psr7\Response;
  */
 class MiddlewareBaseTest extends ReflectionTestBase
 {
-    public function testInvoke()
-    {
-        $middlewareBase = new MiddlewareBase();
-        $client = new Client();
-        $handler = static function ($request, $options) use ($client) {
-            return $client->sendAsync($request, $options);
-        };
-        $callable = $middlewareBase($handler);
-        $message = 'Not a callable returned by __invoke';
-        self::assertIsCallable($callable, $message);
-    }
+	public function testInvoke()
+	{
+		$middlewareBase = new MiddlewareBase();
+		$client = new Client();
+		$handler = static function ($request, $options) use ($client) {
+			return $client->sendAsync($request, $options);
+		};
+		$callable = $middlewareBase($handler);
+		$message = 'Not a callable returned by __invoke';
+		self::assertIsCallable($callable, $message);
+	}
 
-    /**
-     * @depends testInvoke
-     */
-    public function testOnRequest()
-    {
-        $middlewareBase = new MiddlewareBase();
-        $onRequest = self::getMethod('onRequest', $middlewareBase);
-        $request = new Request('GET', 'http://www.bing.com');
-        $newRequest = $onRequest->invokeArgs($middlewareBase, [$request]);
-        self::assertTrue($request === $newRequest, 'Not equal to original request');
-    }
+	#[\PHPUnit\Framework\Attributes\Depends('testInvoke')]
+	public function testOnRequest()
+	{
+		$middlewareBase = new MiddlewareBase();
+		$onRequest = self::getMethod('onRequest', $middlewareBase);
+		$request = new Request('GET', 'http://www.bing.com');
+		$newRequest = $onRequest->invokeArgs($middlewareBase, [$request]);
+		self::assertTrue($request === $newRequest, 'Not equal to original request');
+	}
 
-    /**
-     * @depends testInvoke
-     */
-    public function testOnFulfilled()
-    {
-        $middlewareBase = new MiddlewareBase();
-        $onFulfilled = self::getMethod('onFulfilled', $middlewareBase);
-        $request = new Request('GET', 'http://www.bing.com');
-        $callable = $onFulfilled->invokeArgs($middlewareBase, [$request, []]);
-        $response = new Response();
-        $newResponse = $callable($response);
-        self::assertTrue($response === $newResponse, 'Not equal to original response');
-    }
+	#[\PHPUnit\Framework\Attributes\Depends('testInvoke')]
+	public function testOnFulfilled()
+	{
+		$middlewareBase = new MiddlewareBase();
+		$onFulfilled = self::getMethod('onFulfilled', $middlewareBase);
+		$request = new Request('GET', 'http://www.bing.com');
+		$callable = $onFulfilled->invokeArgs($middlewareBase, [$request, []]);
+		$response = new Response();
+		$newResponse = $callable($response);
+		self::assertTrue($response === $newResponse, 'Not equal to original response');
+	}
 
-    /**
-     * @depends testInvoke
-     */
-    public function testOnRejected()
-    {
-        $middlewareBase = new MiddlewareBase();
-        $onFulfilled = self::getMethod('onRejected', $middlewareBase);
-        $request = new Request('GET', 'http://www.bing.com');
-        $callable = $onFulfilled->invokeArgs($middlewareBase, [$request, []]);
-        $reason = new RequestException('test message', $request);
-        $promise = $callable($reason);
-        $newReason = null;
-        try {
-            $promise->wait();
-        } catch (RequestException $e) {
-            $newReason = $e;
-        }
-        self::assertTrue($reason === $newReason, 'Not equal to original response');
-    }
+	#[\PHPUnit\Framework\Attributes\Depends('testInvoke')]
+	public function testOnRejected()
+	{
+		$middlewareBase = new MiddlewareBase();
+		$onFulfilled = self::getMethod('onRejected', $middlewareBase);
+		$request = new Request('GET', 'http://www.bing.com');
+		$callable = $onFulfilled->invokeArgs($middlewareBase, [$request, []]);
+		$reason = new RequestException('test message', $request);
+		$promise = $callable($reason);
+		$newReason = null;
+		try {
+			$promise->wait();
+		} catch (RequestException $e) {
+			$newReason = $e;
+		}
+		self::assertTrue($reason === $newReason, 'Not equal to original response');
+	}
 }

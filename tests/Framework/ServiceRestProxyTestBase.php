@@ -20,6 +20,7 @@
 namespace AzureOSS\Storage\Tests\Framework;
 
 use AzureOSS\Storage\Common\Internal\Resources;
+use AzureOSS\Storage\Common\Models\ServiceOptions;
 use AzureOSS\Storage\Common\Models\ServiceProperties;
 
 /**
@@ -29,61 +30,50 @@ use AzureOSS\Storage\Common\Models\ServiceProperties;
  */
 class ServiceRestProxyTestBase extends RestProxyTestBase
 {
-    protected $propertiesChanged;
-    protected $defaultProperties;
-    protected $connectionString;
+	private ?ServiceProperties $originalProperties = null;
+	protected $connectionString;
 
-    public const NOT_SUPPORTED = 'The storage emulator doesn\'t support this API';
-    public const TAKE_TOO_LONG = 'This test takes long time, skip.';
-    public const SKIPPED_AFTER_SEVERAL_ATTEMPTS = 'Test skipped after several fails.';
+	public const NOT_SUPPORTED = 'The storage emulator doesn\'t support this API';
+	public const TAKE_TOO_LONG = 'This test takes long time, skip.';
+	public const SKIPPED_AFTER_SEVERAL_ATTEMPTS = 'Test skipped after several fails.';
 
-    protected function skipIfEmulated()
-    {
-        if ($this->isEmulated()) {
-            $this->markTestSkipped(self::NOT_SUPPORTED);
-        }
-    }
+	protected function skipIfEmulated()
+	{
+		if ($this->isEmulated()) {
+			$this->markTestSkipped(self::NOT_SUPPORTED);
+		}
+	}
 
-    protected function isEmulated()
-    {
-        return strpos($this->connectionString, Resources::USE_DEVELOPMENT_STORAGE_NAME) !== false;
-    }
+	protected function isEmulated()
+	{
+		return strpos($this->connectionString, Resources::USE_DEVELOPMENT_STORAGE_NAME) !== false;
+	}
 
-    public function __construct()
-    {
-        parent::__construct();
-        $this->connectionString = TestResources::getWindowsAzureStorageServicesConnectionString();
-    }
+	#[\Override]
+	public function setUp(): void
+	{
+		parent::setUp();
+		$this->connectionString = TestResources::getWindowsAzureStorageServicesConnectionString();
+	}
 
-    public function setUp(): void
-    {
-        parent::setUp();
-        $this->_createDefaultProperties();
-    }
+	public function setServiceProperties(ServiceProperties $properties, ?ServiceOptions $options = null): void
+	{
+		$original = $this->originalProperties ?? $this->restProxy->getServiceProperties()->getValue();
+		$this->restProxy->setServiceProperties($properties, $options);
+		$this->originalProperties = $original;
+	}
 
-    private function _createDefaultProperties()
-    {
-        $this->propertiesChanged = false;
-        $propertiesArray = [];
-        $propertiesArray['HourMetrics']['Version'] = '1.0';
-        $propertiesArray['HourMetrics']['Enabled'] = 'false';
-        $propertiesArray['HourMetrics']['IncludeAPIs'] = 'false';
-        $propertiesArray['HourMetrics']['RetentionPolicy']['Enabled'] = 'false';
-        $this->defaultProperties = ServiceProperties::create($propertiesArray);
-    }
+	#[\Override]
+	protected function tearDown(): void
+	{
+		parent::tearDown();
+		$this->restoreServiceProperties();
+	}
 
-    public function setServiceProperties($properties, $options = null)
-    {
-        $this->restProxy->setServiceProperties($properties, $options);
-        $this->propertiesChanged = true;
-    }
-
-    protected function tearDown(): void
-    {
-        parent::tearDown();
-
-        if ($this->propertiesChanged) {
-            $this->restProxy->setServiceProperties($this->defaultProperties);
-        }
-    }
+	protected function restoreServiceProperties(): void
+	{
+		if ($this->originalProperties !== null) {
+			$this->restProxy->setServiceProperties($this->originalProperties);
+		}
+	}
 }

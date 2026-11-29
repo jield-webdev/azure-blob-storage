@@ -29,61 +29,61 @@ use AzureOSS\Storage\Tests\Framework\TestResources;
  */
 class ContainerACLTest extends \PHPUnit\Framework\TestCase
 {
-    public function testCreateEmpty()
-    {
-        // Setup
-        $sample = [];
-        $expectedPublicAccess = 'container';
+	public function testCreateEmpty()
+	{
+		// Setup
+		$sample = [];
+		$expectedPublicAccess = 'container';
 
-        // Test
-        $acl = ContainerACL::create($expectedPublicAccess, $sample);
+		// Test
+		$acl = ContainerACL::create($expectedPublicAccess, $sample);
 
-        // Assert
-        self::assertEquals($expectedPublicAccess, $acl->getPublicAccess());
-        self::assertCount(0, $acl->getSignedIdentifiers());
-    }
+		// Assert
+		self::assertEquals($expectedPublicAccess, $acl->getPublicAccess());
+		self::assertCount(0, $acl->getSignedIdentifiers());
+	}
 
-    public function testCreateOneEntry()
-    {
-        // Setup
-        $sample = TestResources::getContainerAclOneEntrySample();
-        $expectedPublicAccess = 'container';
+	public function testCreateOneEntry()
+	{
+		// Setup
+		$sample = TestResources::getContainerAclOneEntrySample();
+		$expectedPublicAccess = 'container';
 
-        // Test
-        $acl = ContainerACL::create($expectedPublicAccess, $sample['SignedIdentifiers']);
+		// Test
+		$acl = ContainerACL::create($expectedPublicAccess, $sample['SignedIdentifiers']);
 
-        // Assert
-        self::assertEquals($expectedPublicAccess, $acl->getPublicAccess());
-        self::assertCount(1, $acl->getSignedIdentifiers());
-    }
+		// Assert
+		self::assertEquals($expectedPublicAccess, $acl->getPublicAccess());
+		self::assertCount(1, $acl->getSignedIdentifiers());
+	}
 
-    public function testCreateMultipleEntries()
-    {
-        // Setup
-        $sample = TestResources::getContainerAclMultipleEntriesSample();
-        $expectedPublicAccess = 'container';
+	public function testCreateMultipleEntries()
+	{
+		// Setup
+		$sample = TestResources::getContainerAclMultipleEntriesSample();
+		$expectedPublicAccess = 'container';
 
-        // Test
-        $acl = ContainerACL::create($expectedPublicAccess, $sample['SignedIdentifiers']);
+		// Test
+		$acl = ContainerACL::create($expectedPublicAccess, $sample['SignedIdentifiers']);
 
-        // Assert
-        self::assertEquals($expectedPublicAccess, $acl->getPublicAccess());
-        self::assertCount(2, $acl->getSignedIdentifiers());
+		// Assert
+		self::assertEquals($expectedPublicAccess, $acl->getPublicAccess());
+		self::assertCount(2, $acl->getSignedIdentifiers());
 
-        return $acl;
-    }
+		return $acl;
+	}
 
-    public function testSetPublicAccess()
-    {
-        // Setup
-        $expected = 'container';
-        $acl = new ContainerACL();
-        $acl->setPublicAccess($expected);
+	public function testSetPublicAccess()
+	{
+		// Setup
+		$expected = 'container';
+		$acl = new ContainerACL();
+		$acl->setPublicAccess($expected);
 
-        // Test
-        $acl->setPublicAccess($expected);
+		// Test
+		$acl->setPublicAccess($expected);
 
-        // Assert
-        self::assertEquals($expected, $acl->getPublicAccess());
-    }
+		// Assert
+		self::assertEquals($expected, $acl->getPublicAccess());
+	}
 }

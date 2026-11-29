@@ -11,255 +11,271 @@ use AzureOSS\Storage\Tests\Framework\TestResources;
 
 class SharedAccessSignatureHelperTest extends ReflectionTestBase
 {
-    public function testConstruct()
-    {
-        // Setup
-        $accountName = TestResources::ACCOUNT_NAME;
-        $accountKey = TestResources::KEY4;
+	public function testConstruct()
+	{
+		// Setup
+		$accountName = TestResources::ACCOUNT_NAME;
+		$accountKey = TestResources::KEY4;
 
-        // Test
-        $sasHelper = new SharedAccessSignatureHelper($accountName, $accountKey);
+		// Test
+		$sasHelper = new SharedAccessSignatureHelper($accountName, $accountKey);
 
-        // Assert
-        self::assertNotNull($sasHelper);
+		// Assert
+		self::assertNotNull($sasHelper);
 
-        return $sasHelper;
-    }
+		return $sasHelper;
+	}
 
-    public function testValidateAndSanitizeSignedService()
-    {
-        // Setup
-        $sasHelper = $this->testConstruct();
-        $validateAndSanitizeSignedService = self::getMethod('validateAndSanitizeSignedService', $sasHelper);
+	public function testValidateAndSanitizeSignedService()
+	{
+		// Setup
+		$sasHelper = $this->testConstruct();
+		$validateAndSanitizeSignedService = self::getMethod('validateAndSanitizeSignedService', $sasHelper);
 
-        $authorizedSignedService = [];
-        $authorizedSignedService[] = 'BqtF';
-        $authorizedSignedService[] = 'bQtF';
-        $authorizedSignedService[] = 'fqTb';
-        $authorizedSignedService[] = 'ffqq';
-        $authorizedSignedService[] = 'BbbB';
+		$authorizedSignedService = [];
+		$authorizedSignedService[] = 'BqtF';
+		$authorizedSignedService[] = 'bQtF';
+		$authorizedSignedService[] = 'fqTb';
+		$authorizedSignedService[] = 'ffqq';
+		$authorizedSignedService[] = 'BbbB';
 
-        $expected = [];
-        $expected[] = 'bqtf';
-        $expected[] = 'bqtf';
-        $expected[] = 'bqtf';
-        $expected[] = 'qf';
-        $expected[] = 'b';
+		$expected = [];
+		$expected[] = 'bqtf';
+		$expected[] = 'bqtf';
+		$expected[] = 'bqtf';
+		$expected[] = 'qf';
+		$expected[] = 'b';
 
-        for ($i = 0; $i < count($authorizedSignedService); ++$i) {
-            // Test
-            $actual = $validateAndSanitizeSignedService->invokeArgs($sasHelper, [$authorizedSignedService[$i]]);
+		for ($i = 0; $i < count($authorizedSignedService); ++$i) {
+			// Test
+			$actual = $validateAndSanitizeSignedService->invokeArgs($sasHelper, [$authorizedSignedService[$i]]);
 
-            // Assert
-            self::assertEquals($expected[$i], $actual);
-        }
-    }
+			// Assert
+			self::assertEquals($expected[$i], $actual);
+		}
+	}
 
-    public function testValidateAndSanitizeSignedServiceThrowsException()
-    {
-        $this->expectException(\InvalidArgumentException::class);
-        $this->expectExceptionMessage('The string should only be a combination of');
+	public function testValidateAndSanitizeSignedServiceThrowsException()
+	{
+		$this->expectException(\InvalidArgumentException::class);
+		$this->expectExceptionMessage('The string should only be a combination of');
 
-        // Setup
-        $sasHelper = $this->testConstruct();
-        $validateAndSanitizeSignedService = self::getMethod('validateAndSanitizeSignedService', $sasHelper);
-        $unauthorizedSignedService = 'BqTfG';
+		// Setup
+		$sasHelper = $this->testConstruct();
+		$validateAndSanitizeSignedService = self::getMethod('validateAndSanitizeSignedService', $sasHelper);
+		$unauthorizedSignedService = 'BqTfG';
 
-        // Test: should throw an InvalidArgumentException
-        $validateAndSanitizeSignedService->invokeArgs($sasHelper, [$unauthorizedSignedService]);
-    }
+		// Test: should throw an InvalidArgumentException
+		$validateAndSanitizeSignedService->invokeArgs($sasHelper, [$unauthorizedSignedService]);
+	}
 
-    public function testValidateAndSanitizeSignedResourceType()
-    {
-        // Setup
-        $sasHelper = $this->testConstruct();
-        $validateAndSanitizeSignedResourceType = self::getMethod('validateAndSanitizeSignedResourceType', $sasHelper);
+	public function testValidateAndSanitizeSignedResourceType()
+	{
+		// Setup
+		$sasHelper = $this->testConstruct();
+		$validateAndSanitizeSignedResourceType = self::getMethod('validateAndSanitizeSignedResourceType', $sasHelper);
 
-        $authorizedSignedResourceType = [];
-        $authorizedSignedResourceType[] = 'sCo';
-        $authorizedSignedResourceType[] = 'Ocs';
-        $authorizedSignedResourceType[] = 'OOsCc';
-        $authorizedSignedResourceType[] = 'OOOoo';
+		$authorizedSignedResourceType = [];
+		$authorizedSignedResourceType[] = 'sCo';
+		$authorizedSignedResourceType[] = 'Ocs';
+		$authorizedSignedResourceType[] = 'OOsCc';
+		$authorizedSignedResourceType[] = 'OOOoo';
 
-        $expected = [];
-        $expected[] = 'sco';
-        $expected[] = 'sco';
-        $expected[] = 'sco';
-        $expected[] = 'o';
+		$expected = [];
+		$expected[] = 'sco';
+		$expected[] = 'sco';
+		$expected[] = 'sco';
+		$expected[] = 'o';
 
-        for ($i = 0; $i < count($authorizedSignedResourceType); ++$i) {
-            // Test
-            $actual = $validateAndSanitizeSignedResourceType->invokeArgs(
-                $sasHelper,
-                [$authorizedSignedResourceType[$i]],
-            );
+		for ($i = 0; $i < count($authorizedSignedResourceType); ++$i) {
+			// Test
+			$actual = $validateAndSanitizeSignedResourceType->invokeArgs(
+				$sasHelper,
+				[$authorizedSignedResourceType[$i]],
+			);
 
-            // Assert
-            self::assertEquals($expected[$i], $actual);
-        }
-    }
+			// Assert
+			self::assertEquals($expected[$i], $actual);
+		}
+	}
 
-    public function testValidateAndSanitizeSignedResourceTypeThrowsException()
-    {
-        $this->expectException(\InvalidArgumentException::class);
-        $this->expectExceptionMessage('The string should only be a combination of');
+	public function testValidateAndSanitizeSignedResourceTypeThrowsException()
+	{
+		$this->expectException(\InvalidArgumentException::class);
+		$this->expectExceptionMessage('The string should only be a combination of');
 
-        // Setup
-        $sasHelper = $this->testConstruct();
-        $validateAndSanitizeSignedResourceType = self::getMethod('validateAndSanitizeSignedResourceType', $sasHelper);
+		// Setup
+		$sasHelper = $this->testConstruct();
+		$validateAndSanitizeSignedResourceType = self::getMethod('validateAndSanitizeSignedResourceType', $sasHelper);
 
-        $unauthorizedSignedResourceType = 'oscB';
+		$unauthorizedSignedResourceType = 'oscB';
 
-        // Test: should throw an InvalidArgumentException
-        $validateAndSanitizeSignedResourceType->invokeArgs($sasHelper, [$unauthorizedSignedResourceType]);
-    }
+		// Test: should throw an InvalidArgumentException
+		$validateAndSanitizeSignedResourceType->invokeArgs($sasHelper, [$unauthorizedSignedResourceType]);
+	}
 
-    public function testValidateAndSanitizeSignedProtocol()
-    {
-        // Setup
-        $sasHelper = $this->testConstruct();
-        $validateAndSanitizeSignedProtocol = self::getMethod('validateAndSanitizeSignedProtocol', $sasHelper);
+	public function testValidateAndSanitizeSignedProtocol()
+	{
+		// Setup
+		$sasHelper = $this->testConstruct();
+		$validateAndSanitizeSignedProtocol = self::getMethod('validateAndSanitizeSignedProtocol', $sasHelper);
 
-        $authorizedSignedProtocol = [];
-        $authorizedSignedProtocol[] = 'hTTpS';
-        $authorizedSignedProtocol[] = 'httpS,hTtp';
+		$authorizedSignedProtocol = [];
+		$authorizedSignedProtocol[] = 'hTTpS';
+		$authorizedSignedProtocol[] = 'httpS,hTtp';
 
-        $expected = [];
-        $expected[] = 'https';
-        $expected[] = 'https,http';
+		$expected = [];
+		$expected[] = 'https';
+		$expected[] = 'https,http';
 
-        for ($i = 0; $i < count($authorizedSignedProtocol); ++$i) {
-            // Test
-            $actual = $validateAndSanitizeSignedProtocol->invokeArgs($sasHelper, [$authorizedSignedProtocol[$i]]);
+		for ($i = 0; $i < count($authorizedSignedProtocol); ++$i) {
+			// Test
+			$actual = $validateAndSanitizeSignedProtocol->invokeArgs($sasHelper, [$authorizedSignedProtocol[$i]]);
 
-            // Assert
-            self::assertEquals($expected[$i], $actual);
-        }
-    }
+			// Assert
+			self::assertEquals($expected[$i], $actual);
+		}
+	}
 
-    public function testValidateAndSanitizeSignedProtocolThrowsException()
-    {
-        $this->expectException(\InvalidArgumentException::class);
-        $this->expectExceptionMessage('is invalid');
+	public function testValidateAndSanitizeSignedProtocolThrowsException()
+	{
+		$this->expectException(\InvalidArgumentException::class);
+		$this->expectExceptionMessage('is invalid');
 
-        // Setup
-        $sasHelper = $this->testConstruct();
-        $validateAndSanitizeSignedProtocol = self::getMethod('validateAndSanitizeSignedProtocol', $sasHelper);
+		// Setup
+		$sasHelper = $this->testConstruct();
+		$validateAndSanitizeSignedProtocol = self::getMethod('validateAndSanitizeSignedProtocol', $sasHelper);
 
-        $unauthorizedSignedProtocol = 'htTp';
+		$unauthorizedSignedProtocol = 'htTp';
 
-        // Test: should throw an InvalidArgumentException
-        $validateAndSanitizeSignedProtocol->invokeArgs(
-            $sasHelper,
-            [$unauthorizedSignedProtocol],
-        );
-    }
+		// Test: should throw an InvalidArgumentException
+		$validateAndSanitizeSignedProtocol->invokeArgs(
+			$sasHelper,
+			[$unauthorizedSignedProtocol],
+		);
+	}
 
-    public function testGenerateAccountSharedAccessSignatureToken()
-    {
-        // Setup
-        $accountName = TestResources::ACCOUNT_NAME;
-        $accountKey = TestResources::KEY4;
+	public function testGenerateAccountSharedAccessSignatureToken()
+	{
+		// Setup
+		$accountName = TestResources::ACCOUNT_NAME;
+		$accountKey = TestResources::KEY4;
 
-        // Test
-        $sasHelper = new SharedAccessSignatureHelper($accountName, $accountKey);
+		// Test
+		$sasHelper = new SharedAccessSignatureHelper($accountName, $accountKey);
 
-        // create the test cases
-        $testCases = TestResources::getSASInterestingUTCases();
+		// create the test cases
+		$testCases = TestResources::getSASInterestingUTCases();
 
-        foreach ($testCases as $testCase) {
-            // test
-            $actualSignature = $sasHelper->generateAccountSharedAccessSignatureToken(
-                $testCase[0],
-                $testCase[1],
-                $testCase[2],
-                $testCase[3],
-                $testCase[4],
-                $testCase[5],
-                $testCase[6],
-                $testCase[7],
-            );
+		foreach ($testCases as $testCase) {
+			// test
+			$actualSignature = $sasHelper->generateAccountSharedAccessSignatureToken(
+				$testCase[0],
+				$testCase[1],
+				$testCase[2],
+				$testCase[3],
+				$testCase[4],
+				$testCase[5],
+				$testCase[6],
+				$testCase[7],
+			);
 
-            // assert
-            self::assertEquals($testCase[8], urlencode($actualSignature));
-        }
-    }
+			// assert
+			self::assertEquals($testCase[8], urlencode($actualSignature));
+		}
+	}
 
-    public function testValidateAndSanitizeSignedPermissions()
-    {
-        // Setup
-        $sasHelper = $this->testConstruct();
-        $validateAndSanitizeSignedPermissions = self::getMethod(
-            'validateAndSanitizeSignedPermissions',
-            $sasHelper,
-        );
+	public function testAccountSasOmitsUnspecifiedProtocol(): void
+	{
+		$helper = new SharedAccessSignatureHelper(TestResources::ACCOUNT_NAME, TestResources::KEY4);
+		$token = $helper->generateAccountSharedAccessSignatureToken(
+			'2016-05-31',
+			'r',
+			'b',
+			'o',
+			'2030-01-01T00:00:00Z',
+		);
 
-        $pairs = TestResources::getInterestingSignedResourcePermissionsPair();
+		parse_str($token, $query);
+		self::assertArrayNotHasKey('spr', $query);
+		self::assertArrayHasKey('sig', $query);
+	}
 
-        $expectedErrorMessage = \substr(
-            Resources::STRING_NOT_WITH_GIVEN_COMBINATION,
-            0,
-            strpos(Resources::STRING_NOT_WITH_GIVEN_COMBINATION, '%s'),
-        );
+	public function testValidateAndSanitizeSignedPermissions()
+	{
+		// Setup
+		$sasHelper = $this->testConstruct();
+		$validateAndSanitizeSignedPermissions = self::getMethod(
+			'validateAndSanitizeSignedPermissions',
+			$sasHelper,
+		);
 
-        foreach ($pairs as $pair) {
-            if ($pair['expected'] == '') {
-                $message = '';
-                try {
-                    $validateAndSanitizeSignedPermissions->invokeArgs(
-                        $sasHelper,
-                        [$pair['sp'], $pair['sr']],
-                    );
-                } catch (\InvalidArgumentException $e) {
-                    $message = $e->getMessage();
-                }
-                self::assertStringContainsString(
-                    $expectedErrorMessage,
-                    $message,
-                );
-            } else {
-                $result = $validateAndSanitizeSignedPermissions->invokeArgs(
-                    $sasHelper,
-                    [$pair['sp'], $pair['sr']],
-                );
-                self::assertEquals($pair['expected'], $result);
-            }
-        }
-    }
+		$pairs = TestResources::getInterestingSignedResourcePermissionsPair();
 
-    public function testGenerateCanonicalResource()
-    {
-        // Setup
-        $sasHelper = $this->testConstruct();
-        $validateAndSanitizeSignedService = self::getMethod('generateCanonicalResource', $sasHelper);
+		$expectedErrorMessage = \substr(
+			Resources::STRING_NOT_WITH_GIVEN_COMBINATION,
+			0,
+			strpos(Resources::STRING_NOT_WITH_GIVEN_COMBINATION, '%s'),
+		);
 
-        $resourceNames = [];
-        $resourceNames[] = 'filename';
-        $resourceNames[] = '/filename';
-        $resourceNames[] = '/filename/';
-        $resourceNames[] = 'folder/filename';
-        $resourceNames[] = '/folder/filename';
-        $resourceNames[] = '/folder/filename/';
-        $resourceNames[] = '/folder/eñe20!.pdf/';
+		foreach ($pairs as $pair) {
+			if ($pair['expected'] == '') {
+				$message = '';
+				try {
+					$validateAndSanitizeSignedPermissions->invokeArgs(
+						$sasHelper,
+						[$pair['sp'], $pair['sr']],
+					);
+				} catch (\InvalidArgumentException $e) {
+					$message = $e->getMessage();
+				}
+				self::assertStringContainsString(
+					$expectedErrorMessage,
+					$message,
+				);
+			} else {
+				$result = $validateAndSanitizeSignedPermissions->invokeArgs(
+					$sasHelper,
+					[$pair['sp'], $pair['sr']],
+				);
+				self::assertEquals($pair['expected'], $result);
+			}
+		}
+	}
 
-        $expected = [];
-        $expected[] = '/blob/test/filename';
-        $expected[] = '/blob/test/filename';
-        $expected[] = '/blob/test/filename/';
-        $expected[] = '/blob/test/folder/filename';
-        $expected[] = '/blob/test/folder/filename';
-        $expected[] = '/blob/test/folder/filename/';
-        $expected[] = '/blob/test/folder/eñe20!.pdf/';
+	public function testGenerateCanonicalResource()
+	{
+		// Setup
+		$sasHelper = $this->testConstruct();
+		$validateAndSanitizeSignedService = self::getMethod('generateCanonicalResource', $sasHelper);
 
-        for ($i = 0; $i < count($resourceNames); ++$i) {
-            // Test
-            $actual = $validateAndSanitizeSignedService->invokeArgs(
-                $sasHelper,
-                ['test', Resources::RESOURCE_TYPE_BLOB, $resourceNames[$i]],
-            );
+		$resourceNames = [];
+		$resourceNames[] = 'filename';
+		$resourceNames[] = '/filename';
+		$resourceNames[] = '/filename/';
+		$resourceNames[] = 'folder/filename';
+		$resourceNames[] = '/folder/filename';
+		$resourceNames[] = '/folder/filename/';
+		$resourceNames[] = '/folder/eñe20!.pdf/';
 
-            // Assert
-            self::assertEquals($expected[$i], $actual);
-        }
-    }
+		$expected = [];
+		$expected[] = '/blob/test/filename';
+		$expected[] = '/blob/test/filename';
+		$expected[] = '/blob/test/filename/';
+		$expected[] = '/blob/test/folder/filename';
+		$expected[] = '/blob/test/folder/filename';
+		$expected[] = '/blob/test/folder/filename/';
+		$expected[] = '/blob/test/folder/eñe20!.pdf/';
+
+		for ($i = 0; $i < count($resourceNames); ++$i) {
+			// Test
+			$actual = $validateAndSanitizeSignedService->invokeArgs(
+				null,
+				['test', Resources::RESOURCE_TYPE_BLOB, $resourceNames[$i]],
+			);
+
+			// Assert
+			self::assertEquals($expected[$i], $actual);
+		}
+	}
 }

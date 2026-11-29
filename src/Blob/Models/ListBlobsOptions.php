@@ -3,193 +3,204 @@
 namespace AzureOSS\Storage\Blob\Models;
 
 use AzureOSS\Storage\Common\Internal\Validate;
+use AzureOSS\Storage\Common\LocationMode;
 use AzureOSS\Storage\Common\MarkerContinuationTokenTrait;
 
 class ListBlobsOptions extends BlobServiceOptions
 {
-    use MarkerContinuationTokenTrait;
+	use MarkerContinuationTokenTrait;
 
-    private string $_prefix;
+	private ?string $_prefix = null;
 
-    private string $_delimiter;
+	private ?string $_delimiter = null;
 
-    private int $_maxResults;
+	private ?int $_maxResults = null;
 
-    private bool $_includeMetadata;
+	private bool $_includeMetadata = false;
 
-    private bool $_includeSnapshots;
+	private bool $_includeSnapshots = false;
 
-    private bool $_includeUncommittedBlobs;
+	private bool $_includeUncommittedBlobs = false;
 
-    private bool $_includeCopy;
+	private bool $_includeCopy = false;
 
-    private bool $_includeDeleted;
+	private bool $_includeDeleted = false;
 
-    /**
-     * Gets prefix.
-     *
-     * @return string
-     */
-    public function getPrefix(): string
-    {
-        return $this->_prefix;
-    }
+	#[\Override]
+	public function getLocationMode(): string
+	{
+		$location = $this->getLocation();
+		return match ($location) {
+			LocationMode::PRIMARY_ONLY, LocationMode::SECONDARY_ONLY => $location,
+			default => parent::getLocationMode(),
+		};
+	}
 
-    /**
-     * Sets prefix.
-     *
-     * @param string $prefix value.
-     */
-    public function setPrefix($prefix): void
-    {
-        Validate::canCastAsString($prefix, 'prefix');
-        $this->_prefix = $prefix;
-    }
+	/**
+	 * Gets prefix.
+	 *
+	 * @return string|null
+	 */
+	public function getPrefix(): ?string
+	{
+		return $this->_prefix;
+	}
 
-    /**
-     * Gets delimiter.
-     *
-     * @return string
-     */
-    public function getDelimiter(): string
-    {
-        return $this->_delimiter;
-    }
+	/**
+	 * Sets prefix.
+	 *
+	 * @param string $prefix value.
+	 */
+	public function setPrefix($prefix): void
+	{
+		Validate::canCastAsString($prefix, 'prefix');
+		$this->_prefix = $prefix;
+	}
 
-    /**
-     * Sets prefix.
-     *
-     * @param string $delimiter value.
-     */
-    public function setDelimiter($delimiter): void
-    {
-        Validate::canCastAsString($delimiter, 'delimiter');
-        $this->_delimiter = $delimiter;
-    }
+	/**
+	 * Gets delimiter.
+	 *
+	 * @return string|null
+	 */
+	public function getDelimiter(): ?string
+	{
+		return $this->_delimiter;
+	}
 
-    /**
-     * Gets max results.
-     *
-     * @return int
-     */
-    public function getMaxResults(): int
-    {
-        return $this->_maxResults;
-    }
+	/**
+	 * Sets prefix.
+	 *
+	 * @param string $delimiter value.
+	 */
+	public function setDelimiter($delimiter): void
+	{
+		Validate::canCastAsString($delimiter, 'delimiter');
+		$this->_delimiter = $delimiter;
+	}
 
-    /**
-     * Sets max results.
-     *
-     * @param int $maxResults value.
-     */
-    public function setMaxResults($maxResults): void
-    {
-        Validate::isInteger($maxResults, 'maxResults');
-        $this->_maxResults = $maxResults;
-    }
+	/**
+	 * Gets max results.
+	 *
+	 * @return int|null
+	 */
+	public function getMaxResults(): ?int
+	{
+		return $this->_maxResults;
+	}
 
-    /**
-     * Indicates if metadata is included or not.
-     *
-     * @return bool
-     */
-    public function getIncludeMetadata(): bool
-    {
-        return $this->_includeMetadata;
-    }
+	/**
+	 * Sets max results.
+	 *
+	 * @param int $maxResults value.
+	 */
+	public function setMaxResults($maxResults): void
+	{
+		Validate::isInteger($maxResults, 'maxResults');
+		$this->_maxResults = $maxResults;
+	}
 
-    /**
-     * Sets the include metadata flag.
-     *
-     * @param bool $includeMetadata value.
-     */
-    public function setIncludeMetadata($includeMetadata): void
-    {
-        Validate::isBoolean($includeMetadata);
-        $this->_includeMetadata = $includeMetadata;
-    }
+	/**
+	 * Indicates if metadata is included or not.
+	 *
+	 * @return bool
+	 */
+	public function getIncludeMetadata(): bool
+	{
+		return $this->_includeMetadata;
+	}
 
-    /**
-     * Indicates if snapshots is included or not.
-     *
-     * @return bool
-     */
-    public function getIncludeSnapshots(): bool
-    {
-        return $this->_includeSnapshots;
-    }
+	/**
+	 * Sets the include metadata flag.
+	 *
+	 * @param bool $includeMetadata value.
+	 */
+	public function setIncludeMetadata($includeMetadata): void
+	{
+		Validate::isBoolean($includeMetadata);
+		$this->_includeMetadata = $includeMetadata;
+	}
 
-    /**
-     * Sets the include snapshots flag.
-     *
-     * @param bool $includeSnapshots value.
-     */
-    public function setIncludeSnapshots($includeSnapshots): void
-    {
-        Validate::isBoolean($includeSnapshots);
-        $this->_includeSnapshots = $includeSnapshots;
-    }
+	/**
+	 * Indicates if snapshots is included or not.
+	 *
+	 * @return bool
+	 */
+	public function getIncludeSnapshots(): bool
+	{
+		return $this->_includeSnapshots;
+	}
 
-    /**
-     * Indicates if uncommittedBlobs is included or not.
-     *
-     * @return bool
-     */
-    public function getIncludeUncommittedBlobs(): bool
-    {
-        return $this->_includeUncommittedBlobs;
-    }
+	/**
+	 * Sets the include snapshots flag.
+	 *
+	 * @param bool $includeSnapshots value.
+	 */
+	public function setIncludeSnapshots($includeSnapshots): void
+	{
+		Validate::isBoolean($includeSnapshots);
+		$this->_includeSnapshots = $includeSnapshots;
+	}
 
-    /**
-     * Sets the include uncommittedBlobs flag.
-     *
-     * @param bool $includeUncommittedBlobs value.
-     */
-    public function setIncludeUncommittedBlobs($includeUncommittedBlobs): void
-    {
-        Validate::isBoolean($includeUncommittedBlobs);
-        $this->_includeUncommittedBlobs = $includeUncommittedBlobs;
-    }
+	/**
+	 * Indicates if uncommittedBlobs is included or not.
+	 *
+	 * @return bool
+	 */
+	public function getIncludeUncommittedBlobs(): bool
+	{
+		return $this->_includeUncommittedBlobs;
+	}
 
-    /**
-     * Indicates if copy is included or not.
-     *
-     * @return bool
-     */
-    public function getIncludeCopy(): bool
-    {
-        return $this->_includeCopy;
-    }
+	/**
+	 * Sets the include uncommittedBlobs flag.
+	 *
+	 * @param bool $includeUncommittedBlobs value.
+	 */
+	public function setIncludeUncommittedBlobs($includeUncommittedBlobs): void
+	{
+		Validate::isBoolean($includeUncommittedBlobs);
+		$this->_includeUncommittedBlobs = $includeUncommittedBlobs;
+	}
 
-    /**
-     * Sets the include copy flag.
-     *
-     * @param bool $includeCopy value.
-     */
-    public function setIncludeCopy($includeCopy): void
-    {
-        Validate::isBoolean($includeCopy);
-        $this->_includeCopy = $includeCopy;
-    }
+	/**
+	 * Indicates if copy is included or not.
+	 *
+	 * @return bool
+	 */
+	public function getIncludeCopy(): bool
+	{
+		return $this->_includeCopy;
+	}
 
-    /**
-     * Indicates if deleted is included or not.
-     *
-     * @return bool
-     */
-    public function getIncludeDeleted(): bool
-    {
-        return $this->_includeDeleted;
-    }
+	/**
+	 * Sets the include copy flag.
+	 *
+	 * @param bool $includeCopy value.
+	 */
+	public function setIncludeCopy($includeCopy): void
+	{
+		Validate::isBoolean($includeCopy);
+		$this->_includeCopy = $includeCopy;
+	}
 
-    /**
-     * Sets the include deleted flag.
-     *
-     * @param bool $includeDeleted value.
-     */
-    public function setIncludeDeleted($includeDeleted): void
-    {
-        Validate::isBoolean($includeDeleted);
-        $this->_includeDeleted = $includeDeleted;
-    }
+	/**
+	 * Indicates if deleted is included or not.
+	 *
+	 * @return bool
+	 */
+	public function getIncludeDeleted(): bool
+	{
+		return $this->_includeDeleted;
+	}
+
+	/**
+	 * Sets the include deleted flag.
+	 *
+	 * @param bool $includeDeleted value.
+	 */
+	public function setIncludeDeleted($includeDeleted): void
+	{
+		Validate::isBoolean($includeDeleted);
+		$this->_includeDeleted = $includeDeleted;
+	}
 }

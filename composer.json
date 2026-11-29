@@ -10,17 +10,20 @@
   "version": "1.1.0",
   "license": "MIT",
   "require": {
-    "php": "^8.3.0 || ^8.4.0 || ^8.5.0",
-    "guzzlehttp/guzzle": "^7.10",
+    "php": "^8.3",
+    "guzzlehttp/guzzle": "^7.10 || ^8.6",
+    "ext-bcmath": "*",
     "ext-fileinfo": "*",
     "ext-mbstring": "*",
     "ext-openssl": "*",
+    "ext-simplexml": "*",
+    "ext-xmlwriter": "*",
     "ext-xsl": "*",
     "ext-curl": "*"
   },
   "require-dev": {
-    "mikey179/vfsstream": "^1.6",
-    "iteaoffice/testing": "^5.1"
+    "phpstan/phpstan": "^2.3",
+    "phpunit/phpunit": "^13.4.8"
   },
   "autoload": {
     "psr-4": {
@@ -40,21 +43,25 @@
   "scripts": {
     "check": [
       "@cs",
+      "@analyze",
       "@test",
       "@phpstan"
     ],
     "fix": [
-      "@cbf",
-      "@cs-fix"
+      "mago lint --fix",
+      "mago format"
+    ],
+    "cs": [
+      "mago format --check",
+      "@lint"
     ],
     "lint": [
-      "@php-lint"
+      "mago --php-version 8.3.0 lint --semantics src",
+      "mago lint"
     ],
-    "php-lint": "parallel-lint src",
+    "analyze": "mago analyze",
     "phpstan": "phpstan --memory-limit=2G",
-    "cs": "phpcs --extensions=php,twig src",
-    "cbf": "phpcbf --extensions=php src",
-    "cs-fix": "php-cs-fixer fix -v src",
-    "test": "phpunit"
+    "test": "phpunit",
+    "test-functional": "phpunit --testsuite functional"
   }
 }

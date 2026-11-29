@@ -34,246 +34,221 @@ use GuzzleHttp\Psr7\Response;
  */
 class ServiceRestProxyTest extends ReflectionTestBase
 {
-    public function testConstruct()
-    {
-        // Setup
-        $primaryUri = 'http://www.microsoft.com';
-        $secondaryUri = 'http://www.bing.com';
-        $accountName = 'myaccount';
-        $options['https'] = ['verify' => __DIR__ . '/TestFiles/cacert.pem'];
+	public function testConstruct()
+	{
+		// Setup
+		$primaryUri = 'http://www.microsoft.com';
+		$secondaryUri = 'http://www.bing.com';
+		$accountName = 'myaccount';
+		$options['https'] = ['verify' => __DIR__ . '/TestFiles/cacert.pem'];
 
-        // Test
-        $proxy = new ServiceRestProxy(
-            $primaryUri,
-            $secondaryUri,
-            $accountName,
-            $options,
-        );
+		// Test
+		$proxy = new ServiceRestProxy(
+			$primaryUri,
+			$secondaryUri,
+			$accountName,
+			$options,
+		);
 
-        // Assert
-        self::assertNotNull($proxy);
-        self::assertEquals($accountName, $proxy->getAccountName());
+		// Assert
+		self::assertNotNull($proxy);
+		self::assertEquals($accountName, $proxy->getAccountName());
 
-        // Auto append an '/' at the end of uri.
-        self::assertEquals($primaryUri . '/', (string) ($proxy->getPsrPrimaryUri()));
-        self::assertEquals($secondaryUri . '/', (string) ($proxy->getPsrSecondaryUri()));
+		// Auto append an '/' at the end of uri.
+		self::assertEquals($primaryUri . '/', (string) $proxy->getPsrPrimaryUri());
+		self::assertEquals($secondaryUri . '/', (string) $proxy->getPsrSecondaryUri());
 
-        return $proxy;
-    }
+		return $proxy;
+	}
 
-    public function testSettingVerifyOptions()
-    {
-        // Setup
-        $primaryUri = 'http://www.microsoft.com';
-        $secondaryUri = 'http://www.bing.com';
-        $accountName = 'myaccount';
-        $options['http'] = ['verify' => __DIR__ . '/TestFiles/cacert.pem'];
+	public function testSettingVerifyOptions()
+	{
+		// Setup
+		$primaryUri = 'http://www.microsoft.com';
+		$secondaryUri = 'http://www.bing.com';
+		$accountName = 'myaccount';
+		$options['http'] = ['verify' => __DIR__ . '/TestFiles/cacert.pem'];
 
-        // Test
-        $proxy = new ServiceRestProxy(
-            $primaryUri,
-            $secondaryUri,
-            $accountName,
-            $options,
-        );
+		// Test
+		$proxy = new ServiceRestProxy(
+			$primaryUri,
+			$secondaryUri,
+			$accountName,
+			$options,
+		);
 
-        $ref = new \ReflectionProperty(ServiceRestProxy::class, 'client');
-        $ref->setAccessible(true);
-        /** @var Client $client */
-        $client = $ref->getValue($proxy);
-        self::assertSame($options['http']['verify'], $client->getConfig('verify'));
-    }
+		$ref = new \ReflectionProperty(ServiceRestProxy::class, 'client');
 
-    /**
-     * @depends testConstruct
-     */
-    public function testGroupQueryValues()
-    {
-        // Setup
-        $values = ['A', 'B', 'C'];
-        $expected = 'A,B,C';
+		/** @var Client $client */
+		$client = $ref->getValue($proxy);
+		self::assertSame($options['http']['verify'], $client->getConfig('verify'));
+	}
 
-        // Test
-        $actual = ServiceRestProxy::groupQueryValues($values);
+	public function testGroupQueryValues()
+	{
+		// Setup
+		$values = ['A', 'B', 'C'];
+		$expected = 'A,B,C';
 
-        // Assert
-        self::assertEquals($expected, $actual);
-    }
+		// Test
+		$actual = ServiceRestProxy::groupQueryValues($values);
 
-    /**
-     * @depends testConstruct
-     */
-    public function testGroupQueryValuesWithUnorderedValues()
-    {
-        // Setup
-        $values = ['B', 'C', 'A'];
-        $expected = 'A,B,C';
+		// Assert
+		self::assertEquals($expected, $actual);
+	}
 
-        // Test
-        $actual = ServiceRestProxy::groupQueryValues($values);
+	public function testGroupQueryValuesWithUnorderedValues()
+	{
+		// Setup
+		$values = ['B', 'C', 'A'];
+		$expected = 'A,B,C';
 
-        // Assert
-        self::assertEquals($expected, $actual);
-    }
+		// Test
+		$actual = ServiceRestProxy::groupQueryValues($values);
 
-    public function testGroupQueryValuesWithNulls()
-    {
-        // Setup
-        $values = [null, '', null];
+		// Assert
+		self::assertEquals($expected, $actual);
+	}
 
-        // Test
-        $actual = ServiceRestProxy::groupQueryValues($values);
+	public function testGroupQueryValuesWithNulls()
+	{
+		// Setup
+		$values = [null, '', null];
 
-        // Assert
-        self::assertEmpty($actual);
-    }
+		// Test
+		$actual = ServiceRestProxy::groupQueryValues($values);
 
-    /**
-     * @depends testConstruct
-     */
-    public function testGroupQueryValuesWithMix()
-    {
-        // Setup
-        $values = [null, 'B', 'C', ''];
-        $expected = 'B,C';
+		// Assert
+		self::assertEmpty($actual);
+	}
 
-        // Test
-        $actual = ServiceRestProxy::groupQueryValues($values);
+	public function testGroupQueryValuesWithMix()
+	{
+		// Setup
+		$values = [null, 'B', 'C', ''];
+		$expected = 'B,C';
 
-        // Assert
-        self::assertEquals($expected, $actual);
-    }
+		// Test
+		$actual = ServiceRestProxy::groupQueryValues($values);
 
-    /**
-     * @depends testConstruct
-     */
-    public function testPostParameter($restRestProxy)
-    {
-        // Setup
-        $postParameters = [];
-        $key = 'a';
-        $expected = 'b';
+		// Assert
+		self::assertEquals($expected, $actual);
+	}
 
-        // Test
-        $processedPostParameters = $restRestProxy->addPostParameter($postParameters, $key, $expected);
-        $actual = $processedPostParameters[$key];
+	#[\PHPUnit\Framework\Attributes\Depends('testConstruct')]
+	public function testPostParameter($restRestProxy)
+	{
+		// Setup
+		$postParameters = [];
+		$key = 'a';
+		$expected = 'b';
 
-        // Assert
-        self::assertEquals(
-            $expected,
-            $actual,
-        );
-    }
+		// Test
+		$processedPostParameters = $restRestProxy->addPostParameter($postParameters, $key, $expected);
+		$actual = $processedPostParameters[$key];
 
-    /**
-     * @depends testConstruct
-     */
-    public function testGenerateMetadataHeader($proxy)
-    {
-        // Setup
-        $metadata = ['key1' => 'value1', 'MyName' => 'WindowsAzure', 'MyCompany' => 'Microsoft_'];
-        $expected = [];
-        foreach ($metadata as $key => $value) {
-            $expected[Resources::X_MS_META_HEADER_PREFIX . $key] = $value;
-        }
+		// Assert
+		self::assertEquals(
+			$expected,
+			$actual,
+		);
+	}
 
-        // Test
-        $actual = $proxy->generateMetadataHeaders($metadata);
+	#[\PHPUnit\Framework\Attributes\Depends('testConstruct')]
+	public function testGenerateMetadataHeader($proxy)
+	{
+		// Setup
+		$metadata = ['key1' => 'value1', 'MyName' => 'WindowsAzure', 'MyCompany' => 'Microsoft_'];
+		$expected = [];
+		foreach ($metadata as $key => $value) {
+			$expected[Resources::X_MS_META_HEADER_PREFIX . $key] = $value;
+		}
 
-        // Assert
-        self::assertEquals($expected, $actual);
-    }
+		// Test
+		$actual = $proxy->generateMetadataHeaders($metadata);
 
-    /**
-     * @depends testConstruct
-     */
-    public function testGenerateMetadataHeaderInvalidNameFail($proxy)
-    {
-        // Setup
-        $metadata = ['key1' => "value1\n", 'MyName' => "\rAzurr", 'MyCompany' => "Micr\r\nosoft_"];
-        $this->expectException(get_class(new \InvalidArgumentException(Resources::INVALID_META_MSG)));
+		// Assert
+		self::assertEquals($expected, $actual);
+	}
 
-        // Test
-        $proxy->generateMetadataHeaders($metadata);
-    }
+	#[\PHPUnit\Framework\Attributes\Depends('testConstruct')]
+	public function testGenerateMetadataHeaderInvalidNameFail($proxy)
+	{
+		// Setup
+		$metadata = ['key1' => "value1\n", 'MyName' => "\rAzurr", 'MyCompany' => "Micr\r\nosoft_"];
+		$this->expectException(get_class(new \InvalidArgumentException(Resources::INVALID_META_MSG)));
 
-    /**
-     * @depends testConstruct
-     */
-    public function testOnRejectedWithException($proxy)
-    {
-        // Setup
-        $this->expectException(\Exception::class);
-        $onRejected = self::getMethod('onRejected', $proxy);
+		// Test
+		$proxy->generateMetadataHeaders($metadata);
+	}
 
-        // Test
-        $onRejected->invokeArgs($proxy, [new \Exception('test message'), 200]);
-    }
+	#[\PHPUnit\Framework\Attributes\Depends('testConstruct')]
+	public function testOnRejectedWithException($proxy)
+	{
+		// Setup
+		$this->expectException(\Exception::class);
+		$onRejected = self::getMethod('onRejected', $proxy);
 
-    /**
-     * @depends testConstruct
-     */
-    public function testOnRejectedWithString($proxy)
-    {
-        // Setup
-        $message = 'test message';
-        $this->expectException(\RuntimeException::class);
-        $this->expectExceptionMessage($message);
-        $onRejected = self::getMethod('onRejected', $proxy);
+		// Test
+		$onRejected->invokeArgs($proxy, [new \Exception('test message'), 200]);
+	}
 
-        // Test
-        $onRejected->invokeArgs($proxy, [$message, 200]);
-    }
+	#[\PHPUnit\Framework\Attributes\Depends('testConstruct')]
+	public function testOnRejectedWithString($proxy)
+	{
+		// Setup
+		$message = 'test message';
+		$this->expectException(\RuntimeException::class);
+		$this->expectExceptionMessage($message);
+		$onRejected = self::getMethod('onRejected', $proxy);
 
-    /**
-     * @depends testConstruct
-     */
-    public function testOnRejectedWithRequestExceptionNullResponse($proxy)
-    {
-        // Setup
-        $this->expectException(RequestException::class);
-        $onRejected = self::getMethod('onRejected', $proxy);
+		// Test
+		$onRejected->invokeArgs($proxy, [$message, 200]);
+	}
 
-        $request = new Request('GET', 'http://www.bing.com');
-        $reason = new RequestException('test message', $request);
+	#[\PHPUnit\Framework\Attributes\Depends('testConstruct')]
+	public function testOnRejectedWithRequestExceptionNullResponse($proxy)
+	{
+		// Setup
+		$this->expectException(RequestException::class);
+		$onRejected = self::getMethod('onRejected', $proxy);
 
-        // Test
-        $onRejected->invokeArgs($proxy, [$reason, 200]);
-    }
+		$request = new Request('GET', 'http://www.bing.com');
+		$reason = new RequestException('test message', $request);
 
-    /**
-     * @depends testConstruct
-     */
-    public function testOnRejectedWithRequestExceptionUnexpectedResponse($proxy)
-    {
-        // Setup
-        $this->expectException(\AzureOSS\Storage\Common\Exceptions\ServiceException::class);
-        $onRejected = self::getMethod('onRejected', $proxy);
+		// Test
+		$onRejected->invokeArgs($proxy, [$reason, 200]);
+	}
 
-        $request = new Request('GET', 'http://www.bing.com');
-        $response = new Response(408, ['test_header' => 'test_header_value']);
-        $reason = new RequestException('test message', $request, $response);
+	#[\PHPUnit\Framework\Attributes\Depends('testConstruct')]
+	public function testOnRejectedWithRequestExceptionUnexpectedResponse($proxy)
+	{
+		// Setup
+		$this->expectException(\AzureOSS\Storage\Common\Exceptions\ServiceException::class);
+		$onRejected = self::getMethod('onRejected', $proxy);
 
-        // Test
-        $onRejected->invokeArgs($proxy, [$reason, 200]);
-    }
+		$request = new Request('GET', 'http://www.bing.com');
+		$response = new Response(408, ['test_header' => 'test_header_value']);
+		$reason = RequestException::create($request, $response);
 
-    /**
-     * @depends testConstruct
-     */
-    public function testOnRejectedWithRequestExceptionExpectedResponse($proxy)
-    {
-        // Setup
-        $onRejected = self::getMethod('onRejected', $proxy);
+		// Test
+		$onRejected->invokeArgs($proxy, [$reason, 200]);
+	}
 
-        $request = new Request('GET', 'http://www.bing.com');
-        $response = new Response(200, ['test_header' => 'test_header_value']);
-        $reason = new RequestException('test message', $request, $response);
+	#[\PHPUnit\Framework\Attributes\Depends('testConstruct')]
+	public function testOnRejectedWithRequestExceptionExpectedResponse($proxy)
+	{
+		// Setup
+		$onRejected = self::getMethod('onRejected', $proxy);
 
-        // Test
-        $actual = $onRejected->invokeArgs($proxy, [$reason, 200]);
+		$request = new Request('GET', 'http://www.bing.com');
+		$response = new Response(200, ['test_header' => 'test_header_value']);
+		$reason = RequestException::create($request, $response);
 
-        // Assert
-        self::assertSame($response, $actual);
-    }
+		// Test
+		$actual = $onRejected->invokeArgs($proxy, [$reason, 200]);
+
+		// Assert
+		self::assertSame($response, $actual);
+	}
 }

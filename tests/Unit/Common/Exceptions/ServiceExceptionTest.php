@@ -29,85 +29,82 @@ use AzureOSS\Storage\Tests\Framework\TestResources;
  */
 class ServiceExceptionTest extends \PHPUnit\Framework\TestCase
 {
-    public function testConstruct()
-    {
-        // Setup
-        $response = TestResources::getFailedResponse(400, 'test info');
+	public function testConstruct()
+	{
+		// Setup
+		$response = TestResources::getFailedResponse(400, 'test info');
 
-        // Test
-        $e = new ServiceException($response);
+		// Test
+		$e = new ServiceException($response);
 
-        // Assert
-        self::assertEquals(400, $e->getCode());
-        self::assertEquals('test info', $e->getErrorText());
-        self::assertEquals($response, $e->getResponse());
-    }
+		// Assert
+		self::assertEquals(400, $e->getCode());
+		self::assertEquals('test info', $e->getErrorText());
+		self::assertEquals($response, $e->getResponse());
+	}
 
-    public function testGetErrorText()
-    {
-        // Setup
-        $response = TestResources::getFailedResponse(210, 'test info');
-        $e = new ServiceException($response);
+	public function testGetErrorText()
+	{
+		// Setup
+		$response = TestResources::getFailedResponse(210, 'test info');
+		$e = new ServiceException($response);
 
-        // Test
-        $actualError = $e->getErrorText();
-        // Assert
-        self::assertEquals('test info', $actualError);
-    }
+		// Test
+		$actualError = $e->getErrorText();
+		// Assert
+		self::assertEquals('test info', $actualError);
+	}
 
-    public function testGetErrorMessage()
-    {
-        // Setup
-        $response = TestResources::getFailedResponse(210, 'test info');
-        $e = new ServiceException($response);
+	public function testGetErrorMessage()
+	{
+		// Setup
+		$response = TestResources::getFailedResponse(210, 'test info');
+		$e = new ServiceException($response);
 
-        // Test
-        $actualErrorMessage = $e->getErrorMessage();
+		// Test
+		$actualErrorMessage = $e->getErrorMessage();
 
-        // Assert
-        self::assertEquals($actualErrorMessage, TestResources::ERROR_MESSAGE);
-    }
+		// Assert
+		self::assertEquals($actualErrorMessage, TestResources::ERROR_MESSAGE);
+	}
 
-    public function testGetRequestID()
-    {
-        // Setup
-        $response = TestResources::getFailedResponse(210, 'test info');
-        $e = new ServiceException($response);
+	public function testGetRequestID()
+	{
+		// Setup
+		$response = TestResources::getFailedResponse(210, 'test info');
+		$e = new ServiceException($response);
 
-        // Assert
-        self::assertEquals($e->getRequestID(), TestResources::REQUEST_ID1);
-    }
+		// Assert
+		self::assertEquals($e->getRequestID(), TestResources::REQUEST_ID1);
+	}
 
-    public function testGetDate()
-    {
-        // Setup
-        $response = TestResources::getFailedResponse(210, 'test info');
-        $e = new ServiceException($response);
+	public function testGetDate()
+	{
+		// Setup
+		$response = TestResources::getFailedResponse(210, 'test info');
+		$e = new ServiceException($response);
 
-        // Assert
-        self::assertEquals($e->getDate(), TestResources::DATE1);
-    }
+		// Assert
+		self::assertEquals($e->getDate(), TestResources::DATE1);
+	}
 
-    public function testGetResponse()
-    {
-        // Setup
-        $response = TestResources::getFailedResponse(210, 'test info');
-        $e = new ServiceException($response);
+	public function testGetResponse()
+	{
+		// Setup
+		$response = TestResources::getFailedResponse(210, 'test info');
+		$e = new ServiceException($response);
 
-        // Assert
-        self::assertEquals($e->getResponse(), $response);
-    }
+		// Assert
+		self::assertEquals($e->getResponse(), $response);
+	}
 
-    public function testNoWarningForNonXmlErrorMessage()
-    {
-        // Warnings are silenced in parseErrorMessage once they are converted to exceptions
-        \PHPUnit\Framework\Error\Warning::$enabled = false;
+	public function testNoWarningForNonXmlErrorMessage()
+	{
+		// Setup
+		$response = TestResources::getFailedResponseJson(210, 'test info');
+		$e = new ServiceException($response);
 
-        // Setup
-        $response = TestResources::getFailedResponseJson(210, 'test info');
-        $e = new ServiceException($response);
-
-        // Assert
-        self::assertEquals($e->getErrorMessage(), TestResources::RESPONSE_BODY_JSON);
-    }
+		// Assert
+		self::assertEquals($e->getErrorMessage(), TestResources::RESPONSE_BODY_JSON);
+	}
 }

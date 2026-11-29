@@ -32,72 +32,68 @@ use GuzzleHttp\Psr7\Response;
  */
 class HistoryMiddlewareTest extends ReflectionTestBase
 {
-    public function testOnFulfilled()
-    {
-        $middleware = new HistoryMiddleware();
-        $onFulfilled = self::getMethod('onFulfilled', $middleware);
-        $request = new Request('GET', 'http://www.bing.com');
-        $callable = $onFulfilled->invokeArgs($middleware, [$request, []]);
-        $response = new Response();
-        $newResponse = $callable($response);
-        $entry = $middleware->getHistory()[0];
-        self::assertTrue(
-            $response === $entry['response']
-            && $request === $entry['request']
-            && [] === $entry['options'],
-            'History does not match the request, response and/or options',
-        );
-    }
+	public function testOnFulfilled()
+	{
+		$middleware = new HistoryMiddleware();
+		$onFulfilled = self::getMethod('onFulfilled', $middleware);
+		$request = new Request('GET', 'http://www.bing.com');
+		$callable = $onFulfilled->invokeArgs($middleware, [$request, []]);
+		$response = new Response();
+		$newResponse = $callable($response);
+		$entry = $middleware->getHistory()[0];
+		self::assertTrue(
+			$response === $entry['response'] && $request === $entry['request'] && [] === $entry['options'],
+			'History does not match the request, response and/or options',
+		);
+	}
 
-    public function testOnRejected()
-    {
-        $middleware = new HistoryMiddleware();
-        $onRejected = self::getMethod('onRejected', $middleware);
-        $request = new Request('GET', 'http://www.bing.com');
-        $callable = $onRejected->invokeArgs($middleware, [$request, []]);
-        $reason = new RequestException('test message', $request);
-        $promise = $callable($reason);
-        $entry = $middleware->getHistory()[0];
-        $newReason = null;
-        try {
-            $promise->wait();
-        } catch (RequestException $e) {
-            $newReason = $e;
-        }
-        self::assertTrue(
-            $newReason === $entry['reason']
-            && $request === $entry['request']
-            && [] === $entry['options'],
-            'History does not match the request, reason and/or options',
-        );
-    }
+	public function testOnRejected()
+	{
+		$middleware = new HistoryMiddleware();
+		$onRejected = self::getMethod('onRejected', $middleware);
+		$request = new Request('GET', 'http://www.bing.com');
+		$callable = $onRejected->invokeArgs($middleware, [$request, []]);
+		$reason = new RequestException('test message', $request);
+		$promise = $callable($reason);
+		$entry = $middleware->getHistory()[0];
+		$newReason = null;
+		try {
+			$promise->wait();
+		} catch (RequestException $e) {
+			$newReason = $e;
+		}
+		self::assertTrue(
+			$newReason === $entry['reason'] && $request === $entry['request'] && [] === $entry['options'],
+			'History does not match the request, reason and/or options',
+		);
+	}
 
-    public function testAddGetClearHistory()
-    {
-        $middleware = new HistoryMiddleware();
-        $request = new Request('GET', 'http://www.bing.com');
-        $response = new Response();
-        $options = [];
-        $reason = new RequestException('test message', $request);
+	public function testAddGetClearHistory()
+	{
+		$middleware = new HistoryMiddleware();
+		$request = new Request('GET', 'http://www.bing.com');
+		$response = new Response();
+		$options = [];
+		$reason = new RequestException('test message', $request);
 
-        $middleware->addHistory([
-            'request' => $request,
-            'response' => $response,
-            'options' => $options,
-        ]);
+		$middleware->addHistory([
+			'request' => $request,
+			'response' => $response,
+			'options' => $options,
+		]);
 
-        self::assertTrue(count($middleware->getHistory()) == 1, 'Wrong array size');
+		self::assertTrue(count($middleware->getHistory()) == 1, 'Wrong array size');
 
-        $middleware->addHistory([
-            'request' => $request,
-            'reason' => $reason,
-            'options' => $options,
-        ]);
+		$middleware->addHistory([
+			'request' => $request,
+			'reason' => $reason,
+			'options' => $options,
+		]);
 
-        self::assertTrue(count($middleware->getHistory()) == 2, 'Wrong array size');
+		self::assertTrue(count($middleware->getHistory()) == 2, 'Wrong array size');
 
-        $middleware->clearHistory();
+		$middleware->clearHistory();
 
-        self::assertTrue(count($middleware->getHistory()) == 0, 'Wrong array size');
-    }
+		self::assertTrue(count($middleware->getHistory()) == 0, 'Wrong array size');
+	}
 }

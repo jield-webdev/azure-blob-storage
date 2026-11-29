@@ -28,81 +28,73 @@ use AzureOSS\Storage\Common\Models\Range;
  */
 class RangeTest extends \PHPUnit\Framework\TestCase
 {
-    public function testConstruct()
-    {
-        // Setup
-        $expectedStart = 0;
-        $expectedEnd = 512;
+	public function testConstruct()
+	{
+		// Setup
+		$expectedStart = 0;
+		$expectedEnd = 512;
 
-        // Test
-        $actual = new Range($expectedStart, $expectedEnd);
+		// Test
+		$actual = new Range($expectedStart, $expectedEnd);
 
-        // Assert
-        self::assertEquals($expectedStart, $actual->getStart());
-        self::assertEquals($expectedEnd, $actual->getEnd());
+		// Assert
+		self::assertEquals($expectedStart, $actual->getStart());
+		self::assertEquals($expectedEnd, $actual->getEnd());
 
-        return $actual;
-    }
+		return $actual;
+	}
 
-    /**
-     * @depends testConstruct
-     */
-    public function testSetStart($obj)
-    {
-        // Setup
-        $expected = 10;
+	#[\PHPUnit\Framework\Attributes\Depends('testConstruct')]
+	public function testSetStart($obj)
+	{
+		// Setup
+		$expected = 10;
 
-        // Test
-        $obj->setStart($expected);
+		// Test
+		$obj->setStart($expected);
 
-        // Assert
-        self::assertEquals($expected, $obj->getStart());
-    }
+		// Assert
+		self::assertEquals($expected, $obj->getStart());
+	}
 
-    /**
-     * @depends testConstruct
-     */
-    public function testSetEnd($obj)
-    {
-        // Setup
-        $expected = 10;
+	#[\PHPUnit\Framework\Attributes\Depends('testConstruct')]
+	public function testSetEnd($obj)
+	{
+		// Setup
+		$expected = 10;
 
-        // Test
-        $obj->setEnd($expected);
+		// Test
+		$obj->setEnd($expected);
 
-        // Assert
-        self::assertEquals($expected, $obj->getEnd());
-    }
+		// Assert
+		self::assertEquals($expected, $obj->getEnd());
+	}
 
-    /**
-     * @depends testConstruct
-     */
-    public function testSetLength($obj)
-    {
-        // Setup
-        $expected = 10;
-        $start = $obj->getStart();
+	#[\PHPUnit\Framework\Attributes\Depends('testConstruct')]
+	public function testSetLength($obj)
+	{
+		// Setup
+		$expected = 10;
+		$start = $obj->getStart();
 
-        // Test
-        $obj->setLength($expected);
+		// Test
+		$obj->setLength($expected);
 
-        // Assert
-        self::assertEquals($start + $expected - 1, $obj->getEnd());
-    }
+		// Assert
+		self::assertEquals($start + $expected - 1, $obj->getEnd());
+	}
 
-    /**
-     * @depends testConstruct
-     */
-    public function testGetLength($obj)
-    {
-        // Setup
-        $expected = 10;
-        $obj->setLength($expected);
+	#[\PHPUnit\Framework\Attributes\Depends('testConstruct')]
+	public function testGetLength($obj)
+	{
+		// Setup
+		$expected = 10;
+		$obj->setLength($expected);
 
-        // Test
-        $actual = $obj->getLength();
+		// Test
+		$actual = $obj->getLength();
 
-        // Assert
-        self::assertEquals($expected, $actual);
-    }
+		// Assert
+		self::assertEquals($expected, $actual);
+	}
 }

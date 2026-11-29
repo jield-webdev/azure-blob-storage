@@ -28,10 +28,10 @@ use AzureOSS\Storage\Common\Exceptions\InvalidArgumentTypeException;
  */
 class InvalidArgumentTypeExceptionTest extends \PHPUnit\Framework\TestCase
 {
-    public function testConstruct()
-    {
-        $e = new InvalidArgumentTypeException('string');
+	public function testConstruct()
+	{
+		$e = new InvalidArgumentTypeException('string');
 
-        self::assertTrue(isset($e));
-    }
+		self::assertTrue(isset($e));
+	}
 }

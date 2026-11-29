@@ -30,18 +30,21 @@ use AzureOSS\Storage\Tests\Framework\TestResources;
  */
 class SetBlobMetadataResultTest extends \PHPUnit\Framework\TestCase
 {
-    public function testCreate()
-    {
-        // Setup
-        $sample = TestResources::ListBlobsOneEntry()['Blobs']['Blob']['Properties'];
-        $expectedDate = Utilities::rfc1123ToDateTime($sample['Last-Modified']);
+	public function testCreate()
+	{
+		// Setup
+		$sample = TestResources::ListBlobsOneEntry()['Blobs']['Blob']['Properties'];
+		$expectedDate = Utilities::rfc1123ToDateTime($sample['Last-Modified']);
 
-        // Test
-        $result = SetBlobMetadataResult::create($sample);
+		// Test
+		$result = SetBlobMetadataResult::create($sample);
 
-        // Assert
-        self::assertEquals($expectedDate, $result->getLastModified());
-        self::assertEquals($sample['Etag'], $result->getETag());
-        self::assertEquals(Utilities::toBoolean($sample['x-ms-request-server-encrypted']), $result->getRequestServerEncrypted());
-    }
+		// Assert
+		self::assertEquals($expectedDate, $result->getLastModified());
+		self::assertEquals($sample['Etag'], $result->getETag());
+		self::assertEquals(
+			Utilities::toBoolean($sample['x-ms-request-server-encrypted']),
+			$result->getRequestServerEncrypted(),
+		);
+	}
 }

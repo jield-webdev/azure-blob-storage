@@ -21,48 +21,31 @@ namespace AzureOSS\Storage\Tests\Unit\Common\Internal\Authentication;
 
 use AzureOSS\Storage\Common\Internal\Authentication\TokenAuthScheme;
 use AzureOSS\Storage\Common\Internal\Resources;
-use AzureOSS\Storage\Tests\Framework\ReflectionTestBase;
 use AzureOSS\Storage\Tests\Framework\TestResources;
 use GuzzleHttp\Psr7\Request;
-use GuzzleHttp\Psr7\Uri;
+use PHPUnit\Framework\TestCase;
 
 /**
  * Unit tests for TokenAuthScheme class.
  *
  * @see       https://github.com/azure/azure-storage-php
  */
-class TokenAuthSchemeTest extends ReflectionTestBase
+class TokenAuthSchemeTest extends TestCase
 {
-    public function testConstruct()
-    {
-        $bearerToken = '';
-        $mock = new TokenAuthScheme($bearerToken, TestResources::TOKEN_CS);
+	public function testSignsRequestsWithTheCurrentToken(): void
+	{
+		$bearerToken = '';
+		$scheme = new TokenAuthScheme($bearerToken);
+		$request = new Request('GET', TestResources::URI2);
+		self::assertSame(
+			'Bearer',
+			$scheme->signRequest($request)->getHeaderLine(Resources::AUTHENTICATION),
+		);
 
-        self::assertEquals('', $this->getProperty('tokenRef', $mock)->getValue($mock));
-        $bearerToken = 'changed';
-        self::assertEquals('changed', $this->getProperty('tokenRef', $mock)->getValue($mock));
-    }
-
-    public function testSignRequest()
-    {
-        $bearerToken = '';
-        $mock = new TokenAuthScheme($bearerToken, TestResources::TOKEN_CS);
-        $uri = new Uri(TestResources::URI2);
-        $request = new Request('Get', $uri, [], null);
-        $actual = $mock->signRequest($request);
-        self::assertArrayHasKey(strtolower(Resources::AUTHENTICATION), $actual->getHeaders());
-        self::assertEquals(
-            'Bearer', // Trims the trailing space
-            $actual->getHeaders()[strtolower(Resources::AUTHENTICATION)][0],
-        );
-
-        $bearerToken = 'changed';
-        $request = new Request('Get', $uri, [], null);
-        $actual = $mock->signRequest($request);
-        self::assertArrayHasKey(strtolower(Resources::AUTHENTICATION), $actual->getHeaders());
-        self::assertEquals(
-            'Bearer changed',
-            $actual->getHeaders()[strtolower(Resources::AUTHENTICATION)][0],
-        );
-    }
+		$bearerToken = TestResources::ACCOUNT_NAME;
+		self::assertSame(
+			'Bearer ' . TestResources::ACCOUNT_NAME,
+			$scheme->signRequest($request)->getHeaderLine(Resources::AUTHENTICATION),
+		);
+	}
 }

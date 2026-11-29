@@ -28,29 +28,29 @@ use AzureOSS\Storage\Blob\Models\Block;
  */
 class BlockTest extends \PHPUnit\Framework\TestCase
 {
-    public function testSetBlockId()
-    {
-        // Setup
-        $block = new Block();
-        $expected = '1234';
+	public function testSetBlockId()
+	{
+		// Setup
+		$block = new Block();
+		$expected = '1234';
 
-        // Test
-        $block->setBlockId($expected);
+		// Test
+		$block->setBlockId($expected);
 
-        // Assert
-        self::assertEquals($expected, $block->getBlockId());
-    }
+		// Assert
+		self::assertEquals($expected, $block->getBlockId());
+	}
 
-    public function testSetType()
-    {
-        // Setup
-        $block = new Block();
-        $expected = 'BlockType';
+	public function testSetType()
+	{
+		// Setup
+		$block = new Block();
+		$expected = 'BlockType';
 
-        // Test
-        $block->setType($expected);
+		// Test
+		$block->setType($expected);
 
-        // Assert
-        self::assertEquals($expected, $block->getType());
-    }
+		// Assert
+		self::assertEquals($expected, $block->getType());
+	}
 }

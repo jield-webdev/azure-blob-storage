@@ -29,26 +29,26 @@ use AzureOSS\Storage\Blob\Models\GetContainerACLResult;
  */
 class GetContainerACLResultTest extends \PHPUnit\Framework\TestCase
 {
-    public function testCreate()
-    {
-        // Setup
-        $sample = [];
-        $expectedETag = '0x8CAFB82EFF70C46';
-        $expectedDate = new \DateTime('Sun, 25 Sep 2011 19:42:18 GMT');
-        $expectedPublicAccess = 'container';
-        $expectedContainerACL = ContainerACL::create($expectedPublicAccess, $sample);
+	public function testCreate()
+	{
+		// Setup
+		$sample = [];
+		$expectedETag = '0x8CAFB82EFF70C46';
+		$expectedDate = new \DateTime('Sun, 25 Sep 2011 19:42:18 GMT');
+		$expectedPublicAccess = 'container';
+		$expectedContainerACL = ContainerACL::create($expectedPublicAccess, $sample);
 
-        // Test
-        $result = GetContainerACLResult::create(
-            $expectedPublicAccess,
-            $expectedETag,
-            $expectedDate,
-            $sample,
-        );
+		// Test
+		$result = GetContainerACLResult::create(
+			$expectedPublicAccess,
+			$expectedETag,
+			$expectedDate,
+			$sample,
+		);
 
-        // Assert
-        self::assertEquals($expectedContainerACL, $result->getContainerAcl());
-        self::assertEquals($expectedDate, $result->getLastModified());
-        self::assertEquals($expectedETag, $result->getETag());
-    }
+		// Assert
+		self::assertEquals($expectedContainerACL, $result->getContainerAcl());
+		self::assertEquals($expectedDate, $result->getLastModified());
+		self::assertEquals($expectedETag, $result->getETag());
+	}
 }

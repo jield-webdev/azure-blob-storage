@@ -28,16 +28,16 @@ use AzureOSS\Storage\Blob\Models\LeaseResult;
  */
 class LeaseResultTest extends \PHPUnit\Framework\TestCase
 {
-    public function testCreate()
-    {
-        // Setup
-        $expected = '0x8CAFB82EFF70C46';
-        $headers = ['x-ms-lease-id' => $expected];
+	public function testCreate()
+	{
+		// Setup
+		$expected = '0x8CAFB82EFF70C46';
+		$headers = ['x-ms-lease-id' => $expected];
 
-        // Test
-        $result = LeaseResult::create($headers);
+		// Test
+		$result = LeaseResult::create($headers);
 
-        // Assert
-        self::assertEquals($expected, $result->getLeaseId());
-    }
+		// Assert
+		self::assertEquals($expected, $result->getLeaseId());
+	}
 }

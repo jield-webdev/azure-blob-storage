@@ -30,97 +30,95 @@ use AzureOSS\Storage\Tests\Framework\TestResources;
  */
 class ListContainersResultTest extends \PHPUnit\Framework\TestCase
 {
-    public function testCreateWithEmpty()
-    {
-        // Setup
-        $sample = TestResources::listContainersEmpty();
+	public function testCreateWithEmpty()
+	{
+		// Setup
+		$sample = TestResources::listContainersEmpty();
 
-        // Test
-        $actual = ListContainersResult::create($sample);
+		// Test
+		$actual = ListContainersResult::create($sample);
 
-        // Assert
-        self::assertCount(0, $actual->getContainers());
-    }
+		// Assert
+		self::assertCount(0, $actual->getContainers());
+	}
 
-    public function testCreateWithOneEntry()
-    {
-        // Setup
-        $sample = TestResources::listContainersOneEntry();
+	public function testCreateWithOneEntry()
+	{
+		// Setup
+		$sample = TestResources::listContainersOneEntry();
+		$sample['@attributes']['ServiceEndpoint'] = 'https://example.com/account';
 
-        // Test
-        $actual = ListContainersResult::create($sample);
+		// Test
+		$actual = ListContainersResult::create($sample);
 
-        // Assert
-        $containers = $actual->getContainers();
-        self::assertCount(1, $containers);
-        self::assertEquals($sample['Containers']['Container']['Name'], $containers[0]->getName());
-        self::assertEquals(
-            $sample['@attributes']['ServiceEndpoint'] .
-                $sample['Containers']['Container']['Name'],
-            $containers[0]->getUrl(),
-        );
-        self::assertEquals(
-            Utilities::rfc1123ToDateTime(
-                $sample['Containers']['Container']['Properties']['Last-Modified'],
-            ),
-            $containers[0]->getProperties()->getLastModified(),
-        );
-        self::assertEquals(
-            $sample['Containers']['Container']['Properties']['Etag'],
-            $containers[0]->getProperties()->getETag(),
-        );
-        self::assertEquals($sample['Marker'], $actual->getMarker());
-        self::assertEquals($sample['MaxResults'], $actual->getMaxResults());
-        self::assertEquals($sample['NextMarker'], $actual->getNextMarker());
-    }
+		// Assert
+		$containers = $actual->getContainers();
+		self::assertCount(1, $containers);
+		self::assertEquals($sample['Containers']['Container']['Name'], $containers[0]->getName());
+		self::assertEquals(
+			$sample['@attributes']['ServiceEndpoint'] . '/' . $sample['Containers']['Container']['Name'],
+			$containers[0]->getUrl(),
+		);
+		self::assertEquals(
+			Utilities::rfc1123ToDateTime(
+				$sample['Containers']['Container']['Properties']['Last-Modified'],
+			),
+			$containers[0]->getProperties()->getLastModified(),
+		);
+		self::assertEquals(
+			$sample['Containers']['Container']['Properties']['Etag'],
+			$containers[0]->getProperties()->getETag(),
+		);
+		self::assertEquals($sample['Marker'], $actual->getMarker());
+		self::assertEquals($sample['MaxResults'], $actual->getMaxResults());
+		self::assertEquals($sample['NextMarker'], $actual->getNextMarker());
+	}
 
-    public function testCreateWithMultipleEntries()
-    {
-        // Setup
-        $sample = TestResources::listContainersMultipleEntries();
+	public function testCreateWithMultipleEntries()
+	{
+		// Setup
+		$sample = TestResources::listContainersMultipleEntries();
 
-        // Test
-        $actual = ListContainersResult::create($sample);
+		// Test
+		$actual = ListContainersResult::create($sample);
 
-        // Assert
-        $containers = $actual->getContainers();
-        self::assertCount(2, $containers);
-        self::assertEquals($sample['Containers']['Container'][0]['Name'], $containers[0]->getName());
-        self::assertEquals(
-            $sample['@attributes']['ServiceEndpoint'] .
-            $sample['Containers']['Container'][0]['Name'],
-            $containers[0]->getUrl(),
-        );
-        self::assertEquals(
-            Utilities::rfc1123ToDateTime($sample['Containers']['Container'][0]['Properties']['Last-Modified']),
-            $containers[0]->getProperties()->getLastModified(),
-        );
-        self::assertEquals(
-            $sample['Containers']['Container'][0]['Properties']['Etag'],
-            $containers[0]->getProperties()->getETag(),
-        );
-        self::assertEquals(
-            $sample['Containers']['Container'][1]['Name'],
-            $containers[1]->getName(),
-        );
-        self::assertEquals(
-            $sample['@attributes']['ServiceEndpoint'] .
-            $sample['Containers']['Container'][1]['Name'],
-            $containers[1]->getUrl(),
-        );
-        self::assertEquals(
-            Utilities::rfc1123ToDateTime($sample['Containers']['Container'][1]['Properties']['Last-Modified']),
-            $containers[1]->getProperties()->getLastModified(),
-        );
-        self::assertEquals(
-            $sample['Containers']['Container'][1]['Properties']['Etag'],
-            $containers[1]->getProperties()->getETag(),
-        );
-        self::assertEquals($sample['MaxResults'], $actual->getMaxResults());
-        self::assertEquals($sample['NextMarker'], $actual->getNextMarker());
-        self::assertEquals($sample['Prefix'], $actual->getPrefix());
-        self::assertEquals($sample['account'], $actual->getAccountName());
+		// Assert
+		$containers = $actual->getContainers();
+		self::assertCount(2, $containers);
+		self::assertEquals($sample['Containers']['Container'][0]['Name'], $containers[0]->getName());
+		self::assertEquals(
+			$sample['@attributes']['ServiceEndpoint'] . $sample['Containers']['Container'][0]['Name'],
+			$containers[0]->getUrl(),
+		);
+		self::assertEquals(
+			Utilities::rfc1123ToDateTime($sample['Containers']['Container'][0]['Properties']['Last-Modified']),
+			$containers[0]->getProperties()->getLastModified(),
+		);
+		self::assertEquals(
+			$sample['Containers']['Container'][0]['Properties']['Etag'],
+			$containers[0]->getProperties()->getETag(),
+		);
+		self::assertEquals(
+			$sample['Containers']['Container'][1]['Name'],
+			$containers[1]->getName(),
+		);
+		self::assertEquals(
+			$sample['@attributes']['ServiceEndpoint'] . $sample['Containers']['Container'][1]['Name'],
+			$containers[1]->getUrl(),
+		);
+		self::assertEquals(
+			Utilities::rfc1123ToDateTime($sample['Containers']['Container'][1]['Properties']['Last-Modified']),
+			$containers[1]->getProperties()->getLastModified(),
+		);
+		self::assertEquals(
+			$sample['Containers']['Container'][1]['Properties']['Etag'],
+			$containers[1]->getProperties()->getETag(),
+		);
+		self::assertEquals($sample['MaxResults'], $actual->getMaxResults());
+		self::assertEquals($sample['NextMarker'], $actual->getNextMarker());
+		self::assertEquals($sample['Prefix'], $actual->getPrefix());
+		self::assertEquals($sample['account'], $actual->getAccountName());
 
-        return $actual;
-    }
+		return $actual;
+	}
 }

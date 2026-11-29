@@ -28,16 +28,16 @@ use AzureOSS\Storage\Blob\Models\BreakLeaseResult;
  */
 class BreakLeaseResultTest extends \PHPUnit\Framework\TestCase
 {
-    public function testCreate()
-    {
-        // Setup
-        $expected = '10';
-        $headers = ['x-ms-lease-time' => $expected];
+	public function testCreate()
+	{
+		// Setup
+		$expected = '10';
+		$headers = ['x-ms-lease-time' => $expected];
 
-        // Test
-        $result = BreakLeaseResult::create($headers);
+		// Test
+		$result = BreakLeaseResult::create($headers);
 
-        // Assert
-        self::assertEquals($expected, $result->getLeaseTime());
-    }
+		// Assert
+		self::assertEquals($expected, $result->getLeaseTime());
+	}
 }

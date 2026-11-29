@@ -23,36 +23,12 @@ use AzureOSS\Storage\Common\Internal\StorageServiceSettings;
 use AzureOSS\Storage\Common\Internal\Utilities;
 use AzureOSS\Storage\Tests\Framework\BlobServiceRestProxyTestBase;
 
-class IntegrationTestBase extends BlobServiceRestProxyTestBase
+abstract class IntegrationTestBase extends BlobServiceRestProxyTestBase
 {
-    private static $isOneTimeSetup = false;
-
-    public function setUp(): void
-    {
-        parent::setUp();
-        if (!self::$isOneTimeSetup) {
-            self::$isOneTimeSetup = true;
-        }
-    }
-
-    public static function tearDownAfterClass(): void
-    {
-        if (self::$isOneTimeSetup) {
-            $integrationTestBase = new IntegrationTestBase();
-            $integrationTestBase->setUp();
-            if ($integrationTestBase->isEmulated()) {
-                $serviceProperties = BlobServiceFunctionalTestData::getDefaultServiceProperties();
-                $integrationTestBase->restProxy->setServiceProperties($serviceProperties);
-            }
-            self::$isOneTimeSetup = false;
-        }
-        parent::tearDownAfterClass();
-    }
-
-    protected function hasSecureEndpoint()
-    {
-        $settings = StorageServiceSettings::createFromConnectionString($this->connectionString);
-        $uri = $settings->getBlobEndpointUri();
-        return Utilities::startsWith($uri, 'https://');
-    }
+	protected function hasSecureEndpoint()
+	{
+		$settings = StorageServiceSettings::createFromConnectionString($this->connectionString);
+		$uri = $settings->getBlobEndpointUri();
+		return Utilities::startsWith($uri, 'https://');
+	}
 }

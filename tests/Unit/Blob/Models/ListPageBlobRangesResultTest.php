@@ -31,34 +31,34 @@ use AzureOSS\Storage\Tests\Framework\TestResources;
  */
 class ListPageBlobRangesResultTest extends \PHPUnit\Framework\TestCase
 {
-    public function testCreate()
-    {
-        // Setup
-        $headers = TestResources::listPageRangeHeaders();
-        $bodyArray = TestResources::listPageRangeBodyInArray();
-        // Prepare expected page range
-        $rawPageRanges = [];
-        if (!empty($bodyArray['PageRange'])) {
-            $rawPageRanges = Utilities::getArray($bodyArray['PageRange']);
-        }
+	public function testCreate()
+	{
+		// Setup
+		$headers = TestResources::listPageRangeHeaders();
+		$bodyArray = TestResources::listPageRangeBodyInArray();
+		// Prepare expected page range
+		$rawPageRanges = [];
+		if (!empty($bodyArray['PageRange'])) {
+			$rawPageRanges = Utilities::getArray($bodyArray['PageRange']);
+		}
 
-        $pageRanges = [];
-        foreach ($rawPageRanges as $value) {
-            $pageRanges[] = new Range(
-                (int) ($value['Start']),
-                (int) ($value['End']),
-            );
-        }
-        // Prepare expected last modified date
-        $expectedLastModified = Utilities::rfc1123ToDateTime($headers['Last-Modified']);
+		$pageRanges = [];
+		foreach ($rawPageRanges as $value) {
+			$pageRanges[] = new Range(
+				(int) $value['Start'],
+				(int) $value['End'],
+			);
+		}
+		// Prepare expected last modified date
+		$expectedLastModified = Utilities::rfc1123ToDateTime($headers['Last-Modified']);
 
-        // Test
-        $result = ListPageBlobRangesResult::create($headers, $bodyArray);
+		// Test
+		$result = ListPageBlobRangesResult::create($headers, $bodyArray);
 
-        //Assert
-        self::assertEquals($pageRanges, $result->getRanges());
-        self::assertEquals($expectedLastModified, $result->getLastModified());
-        self::assertEquals($headers['Etag'], $result->getETag());
-        self::assertEquals($headers['x-ms-blob-content-length'], $result->getContentLength());
-    }
+		//Assert
+		self::assertEquals($pageRanges, $result->getRanges());
+		self::assertEquals($expectedLastModified, $result->getLastModified());
+		self::assertEquals($headers['Etag'], $result->getETag());
+		self::assertEquals($headers['x-ms-blob-content-length'], $result->getContentLength());
+	}
 }

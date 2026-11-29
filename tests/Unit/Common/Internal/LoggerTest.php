@@ -19,9 +19,7 @@
 
 namespace AzureOSS\Storage\Tests\Unit\Common\Internal;
 
-use AzureOSS\Storage\Common\Internal\Resources;
 use AzureOSS\Storage\Common\Logger;
-use AzureOSS\Storage\Tests\Framework\VirtualFileSystem;
 
 /**
  * Unit tests for class Logger
@@ -30,35 +28,50 @@ use AzureOSS\Storage\Tests\Framework\VirtualFileSystem;
  */
 class LoggerTest extends \PHPUnit\Framework\TestCase
 {
-    public function testLogWithArray()
-    {
-        // Setup
-        $virtualPath = VirtualFileSystem::newFile(Resources::EMPTY_STRING);
-        $tip = 'This is array';
-        $expected = "$tip\nArray\n(\n)\n";
-        Logger::setLogFile($virtualPath);
+	private string $logPath;
 
-        // Test
-        Logger::log([], $tip);
+	#[\Override]
+	protected function setUp(): void
+	{
+		$path = tempnam(sys_get_temp_dir(), 'az-blob-log-');
+		self::assertIsString($path);
+		$this->logPath = $path;
+		Logger::setLogFile($path);
+	}
 
-        // Assert
-        $actual = file_get_contents($virtualPath);
-        self::assertEquals($expected, $actual);
-    }
+	#[\Override]
+	protected function tearDown(): void
+	{
+		if (isset($this->logPath)) {
+			unlink($this->logPath);
+		}
+	}
 
-    public function testLogWithString()
-    {
-        // Setup
-        $virtualPath = VirtualFileSystem::newFile(Resources::EMPTY_STRING);
-        $tip = 'This is string';
-        $expected = "$tip\nI'm a string\n";
-        Logger::setLogFile($virtualPath);
+	public function testLogWithArray()
+	{
+		// Setup
+		$tip = 'This is array';
+		$expected = "{$tip}\nArray\n(\n)\n";
 
-        // Test
-        Logger::log('I\'m a string', $tip);
+		// Test
+		Logger::log([], $tip);
 
-        // Assert
-        $actual = file_get_contents($virtualPath);
-        self::assertEquals($expected, $actual);
-    }
+		// Assert
+		$actual = file_get_contents($this->logPath);
+		self::assertEquals($expected, $actual);
+	}
+
+	public function testLogWithString()
+	{
+		// Setup
+		$tip = 'This is string';
+		$expected = "{$tip}\nI'm a string\n";
+
+		// Test
+		Logger::log('I\'m a string', $tip);
+
+		// Assert
+		$actual = file_get_contents($this->logPath);
+		self::assertEquals($expected, $actual);
+	}
 }

@@ -31,176 +31,179 @@ use AzureOSS\Storage\Tests\Framework\TestResources;
  */
 class MetricsTest extends \PHPUnit\Framework\TestCase
 {
-    public function testCreate()
-    {
-        // Setup
-        $sample = TestResources::getServicePropertiesSample();
+	public function testCreate()
+	{
+		// Setup
+		$sample = TestResources::getServicePropertiesSample();
 
-        // Test
-        $actual = Metrics::create($sample['HourMetrics']);
+		// Test
+		$actual = Metrics::create($sample['HourMetrics']);
 
-        // Assert
-        self::assertEquals(Utilities::toBoolean($sample['HourMetrics']['Enabled']), $actual->getEnabled());
-        self::assertEquals(Utilities::toBoolean($sample['HourMetrics']['IncludeAPIs']), $actual->getIncludeAPIs());
-        self::assertEquals(RetentionPolicy::create($sample['HourMetrics']['RetentionPolicy']), $actual->getRetentionPolicy());
-        self::assertEquals($sample['HourMetrics']['Version'], $actual->getVersion());
-    }
+		// Assert
+		self::assertEquals(Utilities::toBoolean($sample['HourMetrics']['Enabled']), $actual->getEnabled());
+		self::assertEquals(Utilities::toBoolean($sample['HourMetrics']['IncludeAPIs']), $actual->getIncludeAPIs());
+		self::assertEquals(
+			RetentionPolicy::create($sample['HourMetrics']['RetentionPolicy']),
+			$actual->getRetentionPolicy(),
+		);
+		self::assertEquals($sample['HourMetrics']['Version'], $actual->getVersion());
+	}
 
-    public function testGetRetentionPolicy()
-    {
-        // Setup
-        $sample = TestResources::getServicePropertiesSample();
-        $metrics = new Metrics();
-        $expected = RetentionPolicy::create($sample['HourMetrics']['RetentionPolicy']);
-        $metrics->setRetentionPolicy($expected);
+	public function testGetRetentionPolicy()
+	{
+		// Setup
+		$sample = TestResources::getServicePropertiesSample();
+		$metrics = new Metrics();
+		$expected = RetentionPolicy::create($sample['HourMetrics']['RetentionPolicy']);
+		$metrics->setRetentionPolicy($expected);
 
-        // Test
-        $actual = $metrics->getRetentionPolicy();
+		// Test
+		$actual = $metrics->getRetentionPolicy();
 
-        // Assert
-        self::assertEquals($expected, $actual);
-    }
+		// Assert
+		self::assertEquals($expected, $actual);
+	}
 
-    public function testSetRetentionPolicy()
-    {
-        // Setup
-        $sample = TestResources::getServicePropertiesSample();
-        $metrics = new Metrics();
-        $expected = RetentionPolicy::create($sample['HourMetrics']['RetentionPolicy']);
+	public function testSetRetentionPolicy()
+	{
+		// Setup
+		$sample = TestResources::getServicePropertiesSample();
+		$metrics = new Metrics();
+		$expected = RetentionPolicy::create($sample['HourMetrics']['RetentionPolicy']);
 
-        // Test
-        $metrics->setRetentionPolicy($expected);
+		// Test
+		$metrics->setRetentionPolicy($expected);
 
-        // Assert
-        $actual = $metrics->getRetentionPolicy();
-        self::assertEquals($expected, $actual);
-    }
+		// Assert
+		$actual = $metrics->getRetentionPolicy();
+		self::assertEquals($expected, $actual);
+	}
 
-    public function testGetVersion()
-    {
-        // Setup
-        $sample = TestResources::getServicePropertiesSample();
-        $metrics = new Metrics();
-        $expected = $sample['HourMetrics']['Version'];
-        $metrics->setVersion($expected);
+	public function testGetVersion()
+	{
+		// Setup
+		$sample = TestResources::getServicePropertiesSample();
+		$metrics = new Metrics();
+		$expected = $sample['HourMetrics']['Version'];
+		$metrics->setVersion($expected);
 
-        // Test
-        $actual = $metrics->getVersion();
+		// Test
+		$actual = $metrics->getVersion();
 
-        // Assert
-        self::assertEquals($expected, $actual);
-    }
+		// Assert
+		self::assertEquals($expected, $actual);
+	}
 
-    public function testSetVersion()
-    {
-        // Setup
-        $sample = TestResources::getServicePropertiesSample();
-        $metrics = new Metrics();
-        $expected = $sample['HourMetrics']['Version'];
+	public function testSetVersion()
+	{
+		// Setup
+		$sample = TestResources::getServicePropertiesSample();
+		$metrics = new Metrics();
+		$expected = $sample['HourMetrics']['Version'];
 
-        // Test
-        $metrics->setVersion($expected);
+		// Test
+		$metrics->setVersion($expected);
 
-        // Assert
-        $actual = $metrics->getVersion();
-        self::assertEquals($expected, $actual);
-    }
+		// Assert
+		$actual = $metrics->getVersion();
+		self::assertEquals($expected, $actual);
+	}
 
-    public function testGetEnabled()
-    {
-        // Setup
-        $sample = TestResources::getServicePropertiesSample();
-        $metrics = new Metrics();
-        $expected = Utilities::toBoolean($sample['HourMetrics']['Enabled']);
-        $metrics->setEnabled($expected);
+	public function testGetEnabled()
+	{
+		// Setup
+		$sample = TestResources::getServicePropertiesSample();
+		$metrics = new Metrics();
+		$expected = Utilities::toBoolean($sample['HourMetrics']['Enabled']);
+		$metrics->setEnabled($expected);
 
-        // Test
-        $actual = $metrics->getEnabled();
+		// Test
+		$actual = $metrics->getEnabled();
 
-        // Assert
-        self::assertEquals($expected, $actual);
-    }
+		// Assert
+		self::assertEquals($expected, $actual);
+	}
 
-    public function testSetEnabled()
-    {
-        // Setup
-        $sample = TestResources::getServicePropertiesSample();
-        $metrics = new Metrics();
-        $expected = Utilities::toBoolean($sample['HourMetrics']['Enabled']);
+	public function testSetEnabled()
+	{
+		// Setup
+		$sample = TestResources::getServicePropertiesSample();
+		$metrics = new Metrics();
+		$expected = Utilities::toBoolean($sample['HourMetrics']['Enabled']);
 
-        // Test
-        $metrics->setEnabled($expected);
+		// Test
+		$metrics->setEnabled($expected);
 
-        // Assert
-        $actual = $metrics->getEnabled();
-        self::assertEquals($expected, $actual);
-    }
+		// Assert
+		$actual = $metrics->getEnabled();
+		self::assertEquals($expected, $actual);
+	}
 
-    public function testGetIncludeAPIs()
-    {
-        // Setup
-        $sample = TestResources::getServicePropertiesSample();
-        $metrics = new Metrics();
-        $expected = Utilities::toBoolean($sample['HourMetrics']['IncludeAPIs']);
-        $metrics->setIncludeAPIs($expected);
+	public function testGetIncludeAPIs()
+	{
+		// Setup
+		$sample = TestResources::getServicePropertiesSample();
+		$metrics = new Metrics();
+		$expected = Utilities::toBoolean($sample['HourMetrics']['IncludeAPIs']);
+		$metrics->setIncludeAPIs($expected);
 
-        // Test
-        $actual = $metrics->getIncludeAPIs();
+		// Test
+		$actual = $metrics->getIncludeAPIs();
 
-        // Assert
-        self::assertEquals($expected, $actual);
-    }
+		// Assert
+		self::assertEquals($expected, $actual);
+	}
 
-    public function testSetIncludeAPIs()
-    {
-        // Setup
-        $sample = TestResources::getServicePropertiesSample();
-        $metrics = new Metrics();
-        $expected = Utilities::toBoolean($sample['HourMetrics']['IncludeAPIs']);
+	public function testSetIncludeAPIs()
+	{
+		// Setup
+		$sample = TestResources::getServicePropertiesSample();
+		$metrics = new Metrics();
+		$expected = Utilities::toBoolean($sample['HourMetrics']['IncludeAPIs']);
 
-        // Test
-        $metrics->setIncludeAPIs($expected);
+		// Test
+		$metrics->setIncludeAPIs($expected);
 
-        // Assert
-        $actual = $metrics->getIncludeAPIs();
-        self::assertEquals($expected, $actual);
-    }
+		// Assert
+		$actual = $metrics->getIncludeAPIs();
+		self::assertEquals($expected, $actual);
+	}
 
-    public function testToArray()
-    {
-        // Setup
-        $sample = TestResources::getServicePropertiesSample();
-        $metrics = Metrics::create($sample['HourMetrics']);
-        $expected = [
-            'Version' => $sample['HourMetrics']['Version'],
-            'Enabled' => $sample['HourMetrics']['Enabled'],
-            'IncludeAPIs' => $sample['HourMetrics']['IncludeAPIs'],
-            'RetentionPolicy' => $metrics->getRetentionPolicy()->toArray(),
-        ];
+	public function testToArray()
+	{
+		// Setup
+		$sample = TestResources::getServicePropertiesSample();
+		$metrics = Metrics::create($sample['HourMetrics']);
+		$expected = [
+			'Version' => $sample['HourMetrics']['Version'],
+			'Enabled' => $sample['HourMetrics']['Enabled'],
+			'IncludeAPIs' => $sample['HourMetrics']['IncludeAPIs'],
+			'RetentionPolicy' => $metrics->getRetentionPolicy()->toArray(),
+		];
 
-        // Test
-        $actual = $metrics->toArray();
+		// Test
+		$actual = $metrics->toArray();
 
-        // Assert
-        self::assertEquals($expected, $actual);
-    }
+		// Assert
+		self::assertEquals($expected, $actual);
+	}
 
-    public function testToArrayWithNotEnabled()
-    {
-        // Setup
-        $sample = TestResources::getServicePropertiesSample();
-        $sample['HourMetrics']['Enabled'] = 'false';
-        $metrics = Metrics::create($sample['HourMetrics']);
-        $expected = [
-            'Version' => $sample['HourMetrics']['Version'],
-            'Enabled' => $sample['HourMetrics']['Enabled'],
-            'RetentionPolicy' => $metrics->getRetentionPolicy()->toArray(),
-        ];
+	public function testToArrayWithNotEnabled()
+	{
+		// Setup
+		$sample = TestResources::getServicePropertiesSample();
+		$sample['HourMetrics']['Enabled'] = 'false';
+		$metrics = Metrics::create($sample['HourMetrics']);
+		$expected = [
+			'Version' => $sample['HourMetrics']['Version'],
+			'Enabled' => $sample['HourMetrics']['Enabled'],
+			'RetentionPolicy' => $metrics->getRetentionPolicy()->toArray(),
+		];
 
-        // Test
-        $actual = $metrics->toArray();
+		// Test
+		$actual = $metrics->toArray();
 
-        // Assert
-        self::assertEquals($expected, $actual);
-    }
+		// Assert
+		self::assertEquals($expected, $actual);
+	}
 }

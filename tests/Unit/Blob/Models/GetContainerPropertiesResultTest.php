@@ -30,20 +30,20 @@ use AzureOSS\Storage\Tests\Framework\TestResources;
  */
 class GetContainerPropertiesResultTest extends \PHPUnit\Framework\TestCase
 {
-    public function testCreate()
-    {
-        // Setup
-        $sample = TestResources::listBlobsOneEntry();
-        $expectedProperties = $sample['Blobs']['Blob']['Properties'];
-        $expectedDate = Utilities::rfc1123ToDateTime($expectedProperties['Last-Modified']);
-        $expectedProperties['x-ms-meta-'] = $sample['Blobs']['Blob']['Metadata'];
+	public function testCreate()
+	{
+		// Setup
+		$sample = TestResources::listBlobsOneEntry();
+		$expectedProperties = $sample['Blobs']['Blob']['Properties'];
+		$expectedDate = Utilities::rfc1123ToDateTime($expectedProperties['Last-Modified']);
+		$expectedProperties['x-ms-meta-'] = $sample['Blobs']['Blob']['Metadata'];
 
-        // Test
-        $result = GetContainerPropertiesResult::create($expectedProperties);
+		// Test
+		$result = GetContainerPropertiesResult::create($expectedProperties);
 
-        // Assert
-        self::assertEquals(['' => $expectedProperties['x-ms-meta-']], $result->getMetadata());
-        self::assertEquals($expectedDate, $result->getLastModified());
-        self::assertEquals($expectedProperties['Etag'], $result->getETag());
-    }
+		// Assert
+		self::assertEquals(['' => $expectedProperties['x-ms-meta-']], $result->getMetadata());
+		self::assertEquals($expectedDate, $result->getLastModified());
+		self::assertEquals($expectedProperties['Etag'], $result->getETag());
+	}
 }

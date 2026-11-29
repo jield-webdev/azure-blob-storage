@@ -31,50 +31,50 @@ use AzureOSS\Storage\Tests\Framework\TestResources;
  */
 class ListPageBlobRangesDiffResultTest extends \PHPUnit\Framework\TestCase
 {
-    public function testCreate()
-    {
-        // Setup
-        $headers = TestResources::listPageRangeHeaders();
-        $bodyArray = TestResources::listPageRangeDiffBodyInArray();
-        // Prepare expected page range
-        $rawPageRanges = [];
-        if (!empty($bodyArray['PageRange'])) {
-            $rawPageRanges = Utilities::getArray($bodyArray['PageRange']);
-        }
+	public function testCreate()
+	{
+		// Setup
+		$headers = TestResources::listPageRangeHeaders();
+		$bodyArray = TestResources::listPageRangeDiffBodyInArray();
+		// Prepare expected page range
+		$rawPageRanges = [];
+		if (!empty($bodyArray['PageRange'])) {
+			$rawPageRanges = Utilities::getArray($bodyArray['PageRange']);
+		}
 
-        $rawClearRanges = [];
-        if (!empty($bodyArray['ClearRange'])) {
-            $rawClearRanges = Utilities::getArray($bodyArray['ClearRange']);
-        }
+		$rawClearRanges = [];
+		if (!empty($bodyArray['ClearRange'])) {
+			$rawClearRanges = Utilities::getArray($bodyArray['ClearRange']);
+		}
 
-        $pageRanges = [];
+		$pageRanges = [];
 
-        foreach ($rawPageRanges as $value) {
-            $pageRanges[] = new RangeDiff(
-                (int) ($value['Start']),
-                (int) ($value['End']),
-                false,
-            );
-        }
+		foreach ($rawPageRanges as $value) {
+			$pageRanges[] = new RangeDiff(
+				(int) $value['Start'],
+				(int) $value['End'],
+				false,
+			);
+		}
 
-        foreach ($rawClearRanges as $value) {
-            $rawClearRanges[] = new RangeDiff(
-                (int) ($value['Start']),
-                (int) ($value['End']),
-                true,
-            );
-        }
+		foreach ($rawClearRanges as $value) {
+			$rawClearRanges[] = new RangeDiff(
+				(int) $value['Start'],
+				(int) $value['End'],
+				true,
+			);
+		}
 
-        // Prepare expected last modified date
-        $expectedLastModified = Utilities::rfc1123ToDateTime($headers['Last-Modified']);
+		// Prepare expected last modified date
+		$expectedLastModified = Utilities::rfc1123ToDateTime($headers['Last-Modified']);
 
-        // Test
-        $result = ListPageBlobRangesDiffResult::create($headers, $bodyArray);
+		// Test
+		$result = ListPageBlobRangesDiffResult::create($headers, $bodyArray);
 
-        //Assert
-        self::assertEquals($pageRanges, $result->getRanges());
-        self::assertEquals($expectedLastModified, $result->getLastModified());
-        self::assertEquals($headers['Etag'], $result->getETag());
-        self::assertEquals($headers['x-ms-blob-content-length'], $result->getContentLength());
-    }
+		//Assert
+		self::assertEquals($pageRanges, $result->getRanges());
+		self::assertEquals($expectedLastModified, $result->getLastModified());
+		self::assertEquals($headers['Etag'], $result->getETag());
+		self::assertEquals($headers['x-ms-blob-content-length'], $result->getContentLength());
+	}
 }

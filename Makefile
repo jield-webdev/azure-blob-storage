@@ -1,38 +1,34 @@
-.PHONY: build
-build: cs static test install ## Runs cs, static, and test targets
+COMPOSER ?= composer
+PHP ?= php
 
-# https://www.gnu.org/software/make/manual/html_node/Force-Targets.html
-always:
+.PHONY: build help install cs coverage test test-functional static baseline clean
 
-.PHONY: help
-help:
-	@grep -E '^[a-zA-Z0-9_-]+:.*?## .*$$' $(MAKEFILE_LIST) | sort | awk 'BEGIN {FS = ":.*?## "}; {printf "\033[36m%-30s\033[0m %s\n", $$1, $$2}'
+build: install ## Installs dependencies and runs the development checks
+	$(COMPOSER) check
 
-.PHONY: install
-install: ## Fixes coding standard issues with php-cs-fixer
-	docker compose run phpfpm composer install
+help: ## Lists the available targets
+	@awk 'BEGIN {FS = ":.*## "} /^[a-zA-Z0-9_-]+:.*## / {printf "%-20s %s\n", $$1, $$2}' $(MAKEFILE_LIST)
 
-.PHONY: cs
-cs: ## Fixes coding standard issues with php-cs-fixer
-	docker compose run phpfpm vendor/bin/php-cs-fixer fix --diff --verbose
+install: ## Installs Composer dependencies
+	$(COMPOSER) install
 
-.PHONY: coverage
-coverage: ## Collects coverage with phpunit
-	docker compose run phpfpm vendor/bin/phpunit --coverage-text --coverage-clover=.build/logs/clover.xml
+cs: ## Checks formatting and code style with Mago
+	$(COMPOSER) cs
 
-.PHONY: test
-test: ## Runs tests with phpunit
-	docker compose run phpfpm vendor/bin/phpunit
+coverage: ## Collects coverage with PHPUnit
+	$(PHP) vendor/bin/phpunit --coverage-text --coverage-clover=.build/logs/clover.xml
 
-.PHONY: static
-static: ## Runs static analyzers
-	docker compose run phpfpm vendor/bin/phpstan --memory-limit=2G
+test: ## Runs the unit tests
+	$(COMPOSER) test
 
-.PHONY: baseline
-baseline: ## Generate baseline files
-	docker compose run phpfpm vendor/bin/phpstan --memory-limit=2G --generate-baseline
+test-functional: ## Runs the opt-in Azure functional tests
+	$(COMPOSER) test-functional
 
-.PHONY: clean
-clean:   ## Cleans up build and vendor files
-	rm -rf vendor composer.lock .build
+static: ## Runs PHPStan
+	$(COMPOSER) phpstan
 
+baseline: ## Generates a PHPStan baseline
+	$(COMPOSER) phpstan -- --generate-baseline
+
+clean: ## Removes build and vendor files
+	rm -rf .build vendor

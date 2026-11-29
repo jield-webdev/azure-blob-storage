@@ -30,21 +30,24 @@ use AzureOSS\Storage\Tests\Framework\TestResources;
  */
 class CreateBlobPagesResultTest extends \PHPUnit\Framework\TestCase
 {
-    public function testCreate()
-    {
-        // Setup
-        $sample = TestResources::listBlobsOneEntry();
-        $expected = $sample['Blobs']['Blob']['Properties'];
-        $expectedDate = Utilities::rfc1123ToDateTime($expected['Last-Modified']);
+	public function testCreate()
+	{
+		// Setup
+		$sample = TestResources::listBlobsOneEntry();
+		$expected = $sample['Blobs']['Blob']['Properties'];
+		$expectedDate = Utilities::rfc1123ToDateTime($expected['Last-Modified']);
 
-        // Test
-        $actual = CreateBlobPagesResult::create($expected);
+		// Test
+		$actual = CreateBlobPagesResult::create($expected);
 
-        // Assert
-        self::assertEquals($expectedDate, $actual->getLastModified());
-        self::assertEquals($expected['Etag'], $actual->getETag());
-        self::assertEquals($expected['Content-MD5'], $actual->getContentMD5());
-        self::assertEquals((int) ($expected['x-ms-blob-sequence-number']), $actual->getSequenceNumber());
-        self::assertEquals(Utilities::toBoolean($expected['x-ms-request-server-encrypted']), $actual->getRequestServerEncrypted());
-    }
+		// Assert
+		self::assertEquals($expectedDate, $actual->getLastModified());
+		self::assertEquals($expected['Etag'], $actual->getETag());
+		self::assertEquals($expected['Content-MD5'], $actual->getContentMD5());
+		self::assertEquals((int) $expected['x-ms-blob-sequence-number'], $actual->getSequenceNumber());
+		self::assertEquals(
+			Utilities::toBoolean($expected['x-ms-request-server-encrypted']),
+			$actual->getRequestServerEncrypted(),
+		);
+	}
 }

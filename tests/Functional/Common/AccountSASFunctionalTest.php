@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * LICENSE: The MIT License (the "License")
  * you may not use this file except in compliance with the License.
@@ -12,307 +14,81 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  *
- * PHP version 5
- *
  * @see      https://github.com/azure/azure-storage-php
  */
 
 namespace AzureOSS\Storage\Tests\Functional\Common;
 
+use AzureOSS\Storage\Blob\BlobRestProxy;
+use AzureOSS\Storage\Blob\Models\ListContainersOptions;
+use AzureOSS\Storage\Common\SharedAccessSignatureHelper;
 use AzureOSS\Storage\Tests\Framework\SASFunctionalTestBase;
-use AzureOSS\Storage\Tests\Framework\TestResources;
 
-/**
- * Tests for account SAS proxy tests.
- *
- * @see      https://github.com/azure/azure-storage-php
- */
-class AccountSASFunctionalTest extends SASFunctionalTestBase
+final class AccountSASFunctionalTest extends SASFunctionalTestBase
 {
-    public function testAccountSASPositive()
-    {
-        $helper = new SharedAccessSignatureHelperMock(
-            $this->serviceSettings->getName(),
-            $this->serviceSettings->getKey(),
-        );
+	public function testAccountSasAllowsBlobLifecycle(): void
+	{
+		$proxy = $this->createAccountSasProxy('rwdlc');
+		$container = $this->createTestContainer($proxy);
 
-        //Full permission
-        $this->initializeProxiesWithAccountSASfromArray(
-            $helper,
-            TestResources::getInterestingAccountSASTestCase(
-                'pucaldwr',
-                'ftqb',
-                'ocs',
-            ),
-        );
+		$options = new ListContainersOptions();
+		$options->setPrefix($container);
+		$containers = $proxy->listContainers($options)->getContainers();
+		self::assertCount(1, $containers);
+		self::assertSame($container, $containers[0]->getName());
 
-        //Validate 'rwdlc'
-        $container = TestResources::getInterestingName('con');
-        $count0 = count($this->blobRestProxy->listContainers()->getContainers());
-        $this->safeCreateContainer($container);
-        $count1 = count($this->blobRestProxy->listContainers()->getContainers());
-        self::assertEquals(
-            $count0 + 1,
-            $count1,
-            sprintf('Expected %d container(s), listed %d container(s).', $count0 + 1, $count1),
-        );
-        $blob = TestResources::getInterestingName('blob');
-        $content = 'test content';
-        $this->blobRestProxy->createBlockBlob($container, $blob, $content);
-        $getContent = stream_get_contents($this->blobRestProxy->getBlob($container, $blob)->getContentStream());
-        self::assertEquals($content, $getContent, "Expected {$content}, got {$getContent}.");
-        $this->safeDeleteContainer($container);
-        $count1 = count($this->blobRestProxy->listContainers()->getContainers());
-        self::assertEquals(
-            $count0,
-            $count1,
-            sprintf('Expected %d container(s), listed %d container(s).', $count0, $count1),
-        );
+		$content = 'account SAS content';
+		$proxy->createBlockBlob($container, 'blob', $content);
+		$this->assertBlobContent($proxy, $container, 'blob', $content);
 
-        $share = TestResources::getInterestingName('share');
-        $count0 = count($this->fileRestProxy->listShares()->getShares());
-        $this->safeCreateShare($share);
-        $count1 = count($this->fileRestProxy->listShares()->getShares());
-        self::assertEquals(
-            $count0 + 1,
-            $count1,
-            sprintf('Expected %d share(s), listed %d share(s).', $count0 + 1, $count1),
-        );
-        $file = TestResources::getInterestingName('file');
-        $content = 'test content';
-        $this->fileRestProxy->createFileFromContent($share, $file, $content);
-        $getContent = stream_get_contents($this->fileRestProxy->getFile($share, $file)->getContentStream());
-        self::assertEquals($content, $getContent, "Expected {$content}, got {$getContent}.");
-        $this->safeDeleteShare($share);
-        $count1 = count($this->fileRestProxy->listShares()->getShares());
-        self::assertEquals(
-            $count0,
-            $count1,
-            sprintf('Expected %d share(s), listed %d share(s).', $count0, $count1),
-        );
+		$proxy->deleteBlob($container, 'blob');
+		$proxy->deleteContainer($container);
+		self::assertSame([], $proxy->listContainers($options)->getContainers());
+	}
 
-        //Validate 'aup'
-        $queue = TestResources::getInterestingName('queue');
-        $count0 = count($this->queueRestProxy->listQueues()->getQueues());
-        $this->safeCreateQueue($queue);
-        $count1 = count($this->queueRestProxy->listQueues()->getQueues());
-        self::assertEquals(
-            $count0 + 1,
-            $count1,
-            sprintf('Expected %d queue(s), listed %d queue(s).', $count0 + 1, $count1),
-        );
-        $message = TestResources::getInterestingName('message');
-        $content = 'test content';
-        $this->queueRestProxy->createMessage($queue, $content);
-        $messages = $this->queueRestProxy->listMessages($queue)->getQueueMessages();
-        $found = false;
-        $resultMessage = null;
-        foreach ($messages as $value) {
-            if ($value->getMessageText() === $content) {
-                $found = true;
-                $resultMessage = $value;
-                break;
-            }
-        }
-        self::assertTrue($found, 'Created message not found in the specified queue');
-        $count3 = count($messages);
-        $this->queueRestProxy->deleteMessage(
-            $queue,
-            $resultMessage->getMessageId(),
-            $resultMessage->getPopReceipt(),
-        );
-        $count1 = count($this->queueRestProxy->listMessages($queue)->getQueueMessages());
-        self::assertEquals(
-            $count3 - 1,
-            $count1,
-            sprintf('Expected %d messages(s), listed %d messages(s).', $count3 - 1, $count1),
-        );
-        $this->safeDeleteQueue($queue);
-        $count1 = count($this->queueRestProxy->listQueues()->getQueues());
-        self::assertEquals(
-            $count0,
-            $count1,
-            sprintf('Expected %d queue(s), listed %d queue(s).', $count0, $count1),
-        );
-    }
+	public function testAccountSasForAnotherServiceCannotListContainers(): void
+	{
+		$queueProxy = $this->createAccountSasProxy('l', 'q');
 
-    public function testAccountSASSSNegative()
-    {
-        $helper = new SharedAccessSignatureHelperMock(
-            $this->serviceSettings->getName(),
-            $this->serviceSettings->getKey(),
-        );
+		$this->assertSasForbidden($queueProxy->listContainers(...), 'AuthorizationServiceMismatch');
+	}
 
-        //qtf permission
-        $this->initializeProxiesWithAccountSASfromArray(
-            $helper,
-            TestResources::getInterestingAccountSASTestCase(
-                'pucaldwr',
-                'ftq',
-                'ocs',
-            ),
-        );
+	public function testAccountSasWithoutServiceResourceCannotListContainers(): void
+	{
+		$objectProxy = $this->createAccountSasProxy('l', 'b', 'o');
 
-        $reflection = $this;
-        //Validate cannot access blob service
-        $this->validateServiceExceptionErrorMessage(
-            'not authorized to perform this operation',
-            static function () use ($reflection) {
-                $reflection->blobRestProxy->listContainers();
-            },
-            'Error: access not blocked for blob service.',
-        );
-        //Validate can access table, file and queue service
-        $this->tableRestProxy->queryTables();
-        $this->queueRestProxy->listQueues();
-        $this->fileRestProxy->listShares();
+		$this->assertSasForbidden($objectProxy->listContainers(...), 'AuthorizationResourceTypeMismatch');
+	}
 
-        //btf permission
-        $this->initializeProxiesWithAccountSASfromArray(
-            $helper,
-            TestResources::getInterestingAccountSASTestCase(
-                'pucaldwr',
-                'btf',
-                'ocs',
-            ),
-        );
+	public function testAccountSasWithoutReadOrDeletePermissionRejectsBlobOperations(): void
+	{
+		$container = $this->createTestContainer();
+		$writeProxy = $this->createAccountSasProxy('wc');
+		$writeProxy->createBlockBlob($container, 'blob', 'write-only SAS content');
 
-        //Validate cannot access queue service
-        $this->validateServiceExceptionErrorMessage(
-            'not authorized to perform this operation',
-            static function () use ($reflection) {
-                $reflection->queueRestProxy->listQueues();
-            },
-            'Error: access not blocked for queue service.',
-        );
-        //Validate can access blob, file and table service
-        $this->tableRestProxy->queryTables();
-        $this->blobRestProxy->listContainers();
-        $this->fileRestProxy->listShares();
+		$this->assertSasForbidden(
+			static fn() => $writeProxy->getBlob($container, 'blob'),
+			'AuthorizationPermissionMismatch',
+		);
+		$this->assertSasForbidden(
+			static fn() => $writeProxy->deleteBlob($container, 'blob'),
+			'AuthorizationPermissionMismatch',
+		);
+	}
 
-        //bqf permission
-        $this->initializeProxiesWithAccountSASfromArray(
-            $helper,
-            TestResources::getInterestingAccountSASTestCase(
-                'pucaldwr',
-                'fqb',
-                'ocs',
-            ),
-        );
+	private function createAccountSasProxy(
+		string $permissions,
+		string $service = 'b',
+		string $resources = 'sco',
+	): BlobRestProxy {
+		$helper = new SharedAccessSignatureHelper($this->accountName, $this->accountKey);
 
-        //Validate cannot access table service
-        $this->validateServiceExceptionErrorMessage(
-            'not authorized to perform this operation',
-            static function () use ($reflection) {
-                $reflection->tableRestProxy->queryTables();
-            },
-            'Error: access not blocked for table service.',
-        );
-        //Validate can access blob, queue and file service
-        $this->queueRestProxy->listQueues();
-        $this->blobRestProxy->listContainers();
-        $this->fileRestProxy->listShares();
-
-        //btq permission
-        $this->initializeProxiesWithAccountSASfromArray(
-            $helper,
-            TestResources::getInterestingAccountSASTestCase(
-                'pucaldwr',
-                'qtb',
-                'ocs',
-            ),
-        );
-
-        //Validate cannot access file service
-        $this->validateServiceExceptionErrorMessage(
-            'not authorized to perform this operation',
-            static function () use ($reflection) {
-                $reflection->fileRestProxy->listShares();
-            },
-            'Error: access not blocked for file service.',
-        );
-        //Validate can access blob, table and queue service
-        $this->queueRestProxy->listQueues();
-        $this->blobRestProxy->listContainers();
-        $this->tableRestProxy->queryTables();
-    }
-
-    public function testAccountSASSPNegative()
-    {
-        $helper = new SharedAccessSignatureHelperMock(
-            $this->serviceSettings->getName(),
-            $this->serviceSettings->getKey(),
-        );
-
-        $reflection = $this;
-        //rdaup permit
-        $this->initializeProxiesWithAccountSASfromArray(
-            $helper,
-            TestResources::getInterestingAccountSASTestCase(
-                'rdaup',
-                'btqf',
-                'ocs',
-            ),
-        );
-        $this->validateServiceExceptionErrorMessage(
-            'not authorized to perform this operation',
-            static function () use ($reflection) {
-                $reflection->queueRestProxy->listQueues();
-            },
-            'Error: access not blocked for list queue operation.',
-        );
-        $this->validateServiceExceptionErrorMessage(
-            'not authorized to perform this operation',
-            static function () use ($reflection) {
-                $reflection->queueRestProxy->createQueue('exceptionqueue');
-            },
-            'Error: access not blocked for create queue operation.',
-        );
-
-        //wlcu permit
-        $this->initializeProxiesWithAccountSASfromArray(
-            $helper,
-            TestResources::getInterestingAccountSASTestCase(
-                'wlcu',
-                'btqf',
-                'ocs',
-            ),
-        );
-        $container = TestResources::getInterestingName('container');
-        $blob = TestResources::getInterestingName('blob');
-        $this->safeCreateContainer($container);
-        $this->blobRestProxy->createBlockBlob($container, $blob, 'test message');
-        $this->validateServiceExceptionErrorMessage(
-            'not authorized to perform this operation',
-            static function () use ($reflection, $container, $blob) {
-                $reflection->blobRestProxy->getBlob($container, $blob);
-            },
-            'Error: access not blocked for get blob operation.',
-        );
-        $this->validateServiceExceptionErrorMessage(
-            'not authorized to perform this operation',
-            static function () use ($reflection, $container, $blob) {
-                $reflection->blobRestProxy->deleteBlob($container, $blob);
-            },
-            'Error: access not blocked for delete blob operation.',
-        );
-    }
-
-    private function initializeProxiesWithAccountSASfromArray($helper, $testCase)
-    {
-        $sas = $helper->generateAccountSharedAccessSignatureToken(
-            $testCase['signedVersion'],
-            $testCase['signedPermissions'],
-            $testCase['signedService'],
-            $testCase['signedResourceType'],
-            $testCase['signedExpiry'],
-            $testCase['signedStart'],
-            $testCase['signedIP'],
-            $testCase['signedProtocol'],
-        );
-
-        $accountName = $helper->getAccountName();
-
-        $this->initializeProxiesWithSASandAccountName($sas, $accountName);
-    }
+		return $this->createProxyWithSAS($helper->generateAccountSharedAccessSignatureToken(
+			'2016-05-31',
+			$permissions,
+			$service,
+			$resources,
+			$this->sasExpiry(),
+		));
+	}
 }

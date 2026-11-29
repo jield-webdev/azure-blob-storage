@@ -28,97 +28,97 @@ use AzureOSS\Storage\Blob\Models\ListContainersOptions;
  */
 class ListContainersOptionsTest extends \PHPUnit\Framework\TestCase
 {
-    public function testSetPrefix()
-    {
-        // Setup
-        $options = new ListContainersOptions();
-        $expected = 'myprefix';
+	public function testSetPrefix()
+	{
+		// Setup
+		$options = new ListContainersOptions();
+		$expected = 'myprefix';
 
-        // Test
-        $options->setPrefix($expected);
+		// Test
+		$options->setPrefix($expected);
 
-        // Assert
-        self::assertEquals($expected, $options->getPrefix());
-    }
+		// Assert
+		self::assertEquals($expected, $options->getPrefix());
+	}
 
-    public function testGetPrefix()
-    {
-        // Setup
-        $options = new ListContainersOptions();
-        $expected = 'myprefix';
-        $options->setPrefix($expected);
+	public function testGetPrefix()
+	{
+		// Setup
+		$options = new ListContainersOptions();
+		$expected = 'myprefix';
+		$options->setPrefix($expected);
 
-        // Test
-        $actual = $options->getPrefix();
+		// Test
+		$actual = $options->getPrefix();
 
-        // Assert
-        self::assertEquals($expected, $actual);
-    }
+		// Assert
+		self::assertEquals($expected, $actual);
+	}
 
-    public function testSetMarker()
-    {
-        // Setup
-        $options = new ListContainersOptions();
-        $expected = 'mymarker';
+	public function testSetMarker()
+	{
+		// Setup
+		$options = new ListContainersOptions();
+		$expected = 'mymarker';
 
-        // Test
-        $options->setMarker($expected);
+		// Test
+		$options->setMarker($expected);
 
-        // Assert
-        self::assertEquals($expected, $options->getNextMarker());
-    }
+		// Assert
+		self::assertEquals($expected, $options->getNextMarker());
+	}
 
-    public function testSetMaxResults()
-    {
-        // Setup
-        $options = new ListContainersOptions();
-        $expected = '3';
+	public function testSetMaxResults()
+	{
+		// Setup
+		$options = new ListContainersOptions();
+		$expected = '3';
 
-        // Test
-        $options->setMaxResults($expected);
+		// Test
+		$options->setMaxResults($expected);
 
-        // Assert
-        self::assertEquals($expected, $options->getMaxResults());
-    }
+		// Assert
+		self::assertEquals($expected, $options->getMaxResults());
+	}
 
-    public function testGetMaxResults()
-    {
-        // Setup
-        $options = new ListContainersOptions();
-        $expected = '3';
-        $options->setMaxResults($expected);
+	public function testGetMaxResults()
+	{
+		// Setup
+		$options = new ListContainersOptions();
+		$expected = '3';
+		$options->setMaxResults($expected);
 
-        // Test
-        $actual = $options->getMaxResults();
+		// Test
+		$actual = $options->getMaxResults();
 
-        // Assert
-        self::assertEquals($expected, $actual);
-    }
+		// Assert
+		self::assertEquals($expected, $actual);
+	}
 
-    public function testSetIncludeMetadata()
-    {
-        // Setup
-        $options = new ListContainersOptions();
-        $expected = true;
+	public function testSetIncludeMetadata()
+	{
+		// Setup
+		$options = new ListContainersOptions();
+		$expected = true;
 
-        // Test
-        $options->setIncludeMetadata($expected);
+		// Test
+		$options->setIncludeMetadata($expected);
 
-        // Assert
-        self::assertEquals($expected, $options->getIncludeMetadata());
-    }
+		// Assert
+		self::assertEquals($expected, $options->getIncludeMetadata());
+	}
 
-    public function testGetIncludeMetadata()
-    {
-        // Setup
-        $options = new ListContainersOptions();
-        $expected = true;
-        $options->setIncludeMetadata($expected);
+	public function testGetIncludeMetadata()
+	{
+		// Setup
+		$options = new ListContainersOptions();
+		$expected = true;
+		$options->setIncludeMetadata($expected);
 
-        // Test
-        $actual = $options->getIncludeMetadata();
+		// Test
+		$actual = $options->getIncludeMetadata();
 
-        // Assert
-        self::assertEquals($expected, $actual);
-    }
+		// Assert
+		self::assertEquals($expected, $actual);
+	}
 }

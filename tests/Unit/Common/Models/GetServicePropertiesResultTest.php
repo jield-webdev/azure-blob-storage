@@ -30,14 +30,14 @@ use AzureOSS\Storage\Tests\Framework\TestResources;
  */
 class GetServicePropertiesResultTest extends \PHPUnit\Framework\TestCase
 {
-    public function testCreate()
-    {
-        // Test
-        $result = GetServicePropertiesResult::create(TestResources::getServicePropertiesSample());
-        $expected = ServiceProperties::create(TestResources::getServicePropertiesSample());
+	public function testCreate()
+	{
+		// Test
+		$result = GetServicePropertiesResult::create(TestResources::getServicePropertiesSample());
+		$expected = ServiceProperties::create(TestResources::getServicePropertiesSample());
 
-        // Assert
-        self::assertTrue(isset($result));
-        self::assertEquals($expected, $result->getValue());
-    }
+		// Assert
+		self::assertTrue(isset($result));
+		self::assertEquals($expected, $result->getValue());
+	}
 }

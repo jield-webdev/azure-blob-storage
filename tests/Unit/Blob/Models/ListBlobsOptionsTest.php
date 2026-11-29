@@ -28,205 +28,205 @@ use AzureOSS\Storage\Blob\Models\ListBlobsOptions;
  */
 class ListBlobsOptionsTest extends \PHPUnit\Framework\TestCase
 {
-    public function testSetPrefix()
-    {
-        // Setup
-        $options = new ListBlobsOptions();
-        $expected = 'myprefix';
+	public function testSetPrefix()
+	{
+		// Setup
+		$options = new ListBlobsOptions();
+		$expected = 'myprefix';
 
-        // Test
-        $options->setPrefix($expected);
+		// Test
+		$options->setPrefix($expected);
 
-        // Assert
-        self::assertEquals($expected, $options->getPrefix());
-    }
+		// Assert
+		self::assertEquals($expected, $options->getPrefix());
+	}
 
-    public function testGetPrefix()
-    {
-        // Setup
-        $options = new ListBlobsOptions();
-        $expected = 'myprefix';
-        $options->setPrefix($expected);
+	public function testGetPrefix()
+	{
+		// Setup
+		$options = new ListBlobsOptions();
+		$expected = 'myprefix';
+		$options->setPrefix($expected);
 
-        // Test
-        $actual = $options->getPrefix();
+		// Test
+		$actual = $options->getPrefix();
 
-        // Assert
-        self::assertEquals($expected, $actual);
-    }
+		// Assert
+		self::assertEquals($expected, $actual);
+	}
 
-    public function testSetDelimiter()
-    {
-        // Setup
-        $options = new ListBlobsOptions();
-        $expected = 'mydelimiter';
+	public function testSetDelimiter()
+	{
+		// Setup
+		$options = new ListBlobsOptions();
+		$expected = 'mydelimiter';
 
-        // Test
-        $options->setDelimiter($expected);
+		// Test
+		$options->setDelimiter($expected);
 
-        // Assert
-        self::assertEquals($expected, $options->getDelimiter());
-    }
+		// Assert
+		self::assertEquals($expected, $options->getDelimiter());
+	}
 
-    public function testGetDelimiter()
-    {
-        // Setup
-        $options = new ListBlobsOptions();
-        $expected = 'mydelimiter';
-        $options->setDelimiter($expected);
+	public function testGetDelimiter()
+	{
+		// Setup
+		$options = new ListBlobsOptions();
+		$expected = 'mydelimiter';
+		$options->setDelimiter($expected);
 
-        // Test
-        $actual = $options->getDelimiter();
+		// Test
+		$actual = $options->getDelimiter();
 
-        // Assert
-        self::assertEquals($expected, $actual);
-    }
+		// Assert
+		self::assertEquals($expected, $actual);
+	}
 
-    public function testSetMarker()
-    {
-        // Setup
-        $options = new ListBlobsOptions();
-        $expected = 'mymarker';
+	public function testSetMarker()
+	{
+		// Setup
+		$options = new ListBlobsOptions();
+		$expected = 'mymarker';
 
-        // Test
-        $options->setMarker($expected);
+		// Test
+		$options->setMarker($expected);
 
-        // Assert
-        self::assertEquals($expected, $options->getNextMarker());
-    }
+		// Assert
+		self::assertEquals($expected, $options->getNextMarker());
+	}
 
-    public function testSetMaxResults()
-    {
-        // Setup
-        $options = new ListBlobsOptions();
-        $expected = 3;
+	public function testSetMaxResults()
+	{
+		// Setup
+		$options = new ListBlobsOptions();
+		$expected = 3;
 
-        // Test
-        $options->setMaxResults($expected);
+		// Test
+		$options->setMaxResults($expected);
 
-        // Assert
-        self::assertEquals($expected, $options->getMaxResults());
-    }
+		// Assert
+		self::assertEquals($expected, $options->getMaxResults());
+	}
 
-    public function testGetMaxResults()
-    {
-        // Setup
-        $options = new ListBlobsOptions();
-        $expected = 3;
-        $options->setMaxResults($expected);
+	public function testGetMaxResults()
+	{
+		// Setup
+		$options = new ListBlobsOptions();
+		$expected = 3;
+		$options->setMaxResults($expected);
 
-        // Test
-        $actual = $options->getMaxResults();
+		// Test
+		$actual = $options->getMaxResults();
 
-        // Assert
-        self::assertEquals($expected, $actual);
-    }
+		// Assert
+		self::assertEquals($expected, $actual);
+	}
 
-    public function testSetIncludeMetadata()
-    {
-        // Setup
-        $options = new ListBlobsOptions();
-        $expected = true;
+	public function testSetIncludeMetadata()
+	{
+		// Setup
+		$options = new ListBlobsOptions();
+		$expected = true;
 
-        // Test
-        $options->setIncludeMetadata($expected);
+		// Test
+		$options->setIncludeMetadata($expected);
 
-        // Assert
-        self::assertEquals($expected, $options->getIncludeMetadata());
-    }
+		// Assert
+		self::assertEquals($expected, $options->getIncludeMetadata());
+	}
 
-    public function testGetIncludeMetadata()
-    {
-        // Setup
-        $options = new ListBlobsOptions();
-        $expected = true;
-        $options->setIncludeMetadata($expected);
+	public function testGetIncludeMetadata()
+	{
+		// Setup
+		$options = new ListBlobsOptions();
+		$expected = true;
+		$options->setIncludeMetadata($expected);
 
-        // Test
-        $actual = $options->getIncludeMetadata();
+		// Test
+		$actual = $options->getIncludeMetadata();
 
-        // Assert
-        self::assertEquals($expected, $actual);
-    }
+		// Assert
+		self::assertEquals($expected, $actual);
+	}
 
-    public function testSetIncludeSnapshots()
-    {
-        // Setup
-        $options = new ListBlobsOptions();
-        $expected = true;
+	public function testSetIncludeSnapshots()
+	{
+		// Setup
+		$options = new ListBlobsOptions();
+		$expected = true;
 
-        // Test
-        $options->setIncludeSnapshots($expected);
+		// Test
+		$options->setIncludeSnapshots($expected);
 
-        // Assert
-        self::assertEquals($expected, $options->getIncludeSnapshots());
-    }
+		// Assert
+		self::assertEquals($expected, $options->getIncludeSnapshots());
+	}
 
-    public function testGetIncludeSnapshots()
-    {
-        // Setup
-        $options = new ListBlobsOptions();
-        $expected = true;
-        $options->setIncludeSnapshots($expected);
+	public function testGetIncludeSnapshots()
+	{
+		// Setup
+		$options = new ListBlobsOptions();
+		$expected = true;
+		$options->setIncludeSnapshots($expected);
 
-        // Test
-        $actual = $options->getIncludeSnapshots();
+		// Test
+		$actual = $options->getIncludeSnapshots();
 
-        // Assert
-        self::assertEquals($expected, $actual);
-    }
+		// Assert
+		self::assertEquals($expected, $actual);
+	}
 
-    public function testSetIncludeUncommittedBlobs()
-    {
-        // Setup
-        $options = new ListBlobsOptions();
-        $expected = true;
+	public function testSetIncludeUncommittedBlobs()
+	{
+		// Setup
+		$options = new ListBlobsOptions();
+		$expected = true;
 
-        // Test
-        $options->setIncludeUncommittedBlobs($expected);
+		// Test
+		$options->setIncludeUncommittedBlobs($expected);
 
-        // Assert
-        self::assertEquals($expected, $options->getIncludeUncommittedBlobs());
-    }
+		// Assert
+		self::assertEquals($expected, $options->getIncludeUncommittedBlobs());
+	}
 
-    public function testGetIncludeUncommittedBlobs()
-    {
-        // Setup
-        $options = new ListBlobsOptions();
-        $expected = true;
-        $options->setIncludeUncommittedBlobs($expected);
+	public function testGetIncludeUncommittedBlobs()
+	{
+		// Setup
+		$options = new ListBlobsOptions();
+		$expected = true;
+		$options->setIncludeUncommittedBlobs($expected);
 
-        // Test
-        $actual = $options->getIncludeUncommittedBlobs();
+		// Test
+		$actual = $options->getIncludeUncommittedBlobs();
 
-        // Assert
-        self::assertEquals($expected, $actual);
-    }
+		// Assert
+		self::assertEquals($expected, $actual);
+	}
 
-    public function testSetIncludeDeleted()
-    {
-        // Setup
-        $options = new ListBlobsOptions();
-        $expected = true;
+	public function testSetIncludeDeleted()
+	{
+		// Setup
+		$options = new ListBlobsOptions();
+		$expected = true;
 
-        // Test
-        $options->setIncludeDeleted($expected);
+		// Test
+		$options->setIncludeDeleted($expected);
 
-        // Assert
-        self::assertEquals($expected, $options->getIncludeDeleted());
-    }
+		// Assert
+		self::assertEquals($expected, $options->getIncludeDeleted());
+	}
 
-    public function testGetIncludeDeleted()
-    {
-        // Setup
-        $options = new ListBlobsOptions();
-        $expected = true;
-        $options->setIncludeDeleted($expected);
+	public function testGetIncludeDeleted()
+	{
+		// Setup
+		$options = new ListBlobsOptions();
+		$expected = true;
+		$options->setIncludeDeleted($expected);
 
-        // Test
-        $actual = $options->getIncludeDeleted();
+		// Test
+		$actual = $options->getIncludeDeleted();
 
-        // Assert
-        self::assertEquals($expected, $actual);
-    }
+		// Assert
+		self::assertEquals($expected, $actual);
+	}
 }

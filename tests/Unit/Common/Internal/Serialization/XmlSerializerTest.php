@@ -30,96 +30,97 @@ use AzureOSS\Storage\Tests\Framework\TestResources;
  */
 class XmlSerializerTest extends \PHPUnit\Framework\TestCase
 {
-    public function testUnserialize()
-    {
-        // Setup
-        $xmlSerializer = new XmlSerializer();
-        $propertiesSample = TestResources::getServicePropertiesSample();
-        $properties = ServiceProperties::create($propertiesSample);
-        $xml = $properties->toXml($xmlSerializer);
-        $expected = $properties->toArray();
-        // Test
-        $actual = $xmlSerializer->unserialize($xml);
+	public function testUnserialize()
+	{
+		// Setup
+		$xmlSerializer = new XmlSerializer();
+		$propertiesSample = TestResources::getServicePropertiesSample();
+		$properties = ServiceProperties::create($propertiesSample);
+		$xml = $properties->toXml($xmlSerializer);
+		$expected = $properties->toArray();
+		// Test
+		$actual = $xmlSerializer->unserialize($xml);
 
-        self::assertEquals($propertiesSample, $actual);
-    }
+		self::assertEquals($propertiesSample, $actual);
+	}
 
-    public function testSerialize()
-    {
-        // Setup
-        $xmlSerializer = new XmlSerializer();
-        $propertiesSample = TestResources::getServicePropertiesSample();
-        $properties = ServiceProperties::create($propertiesSample);
-        $expected = $properties->toXml($xmlSerializer);
-        $array = $properties->toArray();
-        $serializerProperties = [XmlSerializer::ROOT_NAME => 'StorageServiceProperties'];
+	public function testSerialize()
+	{
+		// Setup
+		$xmlSerializer = new XmlSerializer();
+		$propertiesSample = TestResources::getServicePropertiesSample();
+		$properties = ServiceProperties::create($propertiesSample);
+		$expected = $properties->toXml($xmlSerializer);
+		$array = $properties->toArray();
+		$serializerProperties = [XmlSerializer::ROOT_NAME => 'StorageServiceProperties'];
 
-        // Test
-        $actual = $xmlSerializer->serialize($array, $serializerProperties);
+		// Test
+		$actual = $xmlSerializer->serialize($array, $serializerProperties);
 
-        self::assertEquals($expected, $actual);
-    }
+		self::assertEquals($expected, $actual);
+	}
 
-    public function testSerializeAttribute()
-    {
-        // Setup
-        $xmlSerializer = new XmlSerializer();
-        $expected = '<?xml version="1.0" encoding="UTF-8"?>' . "\n" .
-            '<Object field1="value1" field2="value2"/>' . "\n";
+	public function testSerializeAttribute()
+	{
+		// Setup
+		$xmlSerializer = new XmlSerializer();
+		$expected =
+			'<?xml version="1.0" encoding="UTF-8"?>' . "\n" . '<Object field1="value1" field2="value2"/>' . "\n";
 
-        $object = [
-            '@attributes' => [
-                'field1' => 'value1',
-                'field2' => 'value2',
-            ],
-        ];
-        $serializerProperties = [XmlSerializer::ROOT_NAME => 'Object'];
+		$object = [
+			'@attributes' => [
+				'field1' => 'value1',
+				'field2' => 'value2',
+			],
+		];
+		$serializerProperties = [XmlSerializer::ROOT_NAME => 'Object'];
 
-        // Test
-        $actual = $xmlSerializer->serialize($object, $serializerProperties);
+		// Test
+		$actual = $xmlSerializer->serialize($object, $serializerProperties);
 
-        self::assertEquals($expected, $actual);
-    }
+		self::assertEquals($expected, $actual);
+	}
 
-    public function testObjectSerializeSucceess()
-    {
-        // Setup
-        $expected = "<DummyClass/>\n";
-        $target = new DummyClass();
+	public function testObjectSerializeSucceess()
+	{
+		// Setup
+		$expected = "<DummyClass/>\n";
+		$target = new DummyClass();
 
-        // Test
-        $actual = XmlSerializer::objectSerialize($target, 'DummyClass');
+		// Test
+		$actual = XmlSerializer::objectSerialize($target, 'DummyClass');
 
-        // Assert
-        self::assertEquals(
-            $expected,
-            $actual,
-        );
-    }
+		// Assert
+		self::assertEquals(
+			$expected,
+			$actual,
+		);
+	}
 
-    public function testObjectSerializeSucceessWithAttributes()
-    {
-        // Setup
-        $expected = "<DummyClass testAttribute=\"testAttributeValue\"/>\n";
-        $target = new DummyClass();
-        $target->addAttribute('testAttribute', 'testAttributeValue');
+	public function testObjectSerializeSucceessWithAttributes()
+	{
+		// Setup
+		$expected = "<DummyClass testAttribute=\"testAttributeValue\"/>\n";
+		$target = new DummyClass();
+		$target->addAttribute('testAttribute', 'testAttributeValue');
 
-        // Test
-        $actual = XmlSerializer::objectSerialize($target, 'DummyClass');
+		// Test
+		$actual = XmlSerializer::objectSerialize($target, 'DummyClass');
 
-        // Assert
-        self::assertEquals(
-            $expected,
-            $actual,
-        );
-    }
+		// Assert
+		self::assertEquals(
+			$expected,
+			$actual,
+		);
+	}
 
-    public function testObjectSerializeInvalidObject()
-    {
-        // Setup
-        $this->expectException(get_class(new \InvalidArgumentException()));
-        // Test
-        $actual = XmlSerializer::objectSerialize(null, null);
-        // Assert
-    }
+	public function testObjectSerializeInvalidObject()
+	{
+		// Setup
+		$this->expectException(get_class(new \InvalidArgumentException()));
+		// Test
+		$actual = XmlSerializer::objectSerialize(null, null);
+
+		// Assert
+	}
 }
